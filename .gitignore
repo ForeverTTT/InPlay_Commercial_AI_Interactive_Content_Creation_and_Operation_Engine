@@ -3,3 +3,8 @@ doc/课程提交文档_不做参考/
 
 # Office 临时文件
 ~$*
+
+# 本地配置（含密钥），只提交 .env.example
+.env
+.env.*
+!.env.example

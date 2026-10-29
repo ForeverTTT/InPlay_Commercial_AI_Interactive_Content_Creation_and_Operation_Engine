@@ -1,6 +1,6 @@
 # InPlay 数据库设计
 
-> 对应文档：`InPlay_MVP方案.md`（功能和接口）、`InPlay_Agent架构方案.md`（生成引擎）、`InPlay_界面设计.md`（界面）。本文件是数据层的唯一依据，**取代 MVP 方案第 8 节"数据模型"**。
+> 对应文档：`InPlay_MVP方案.md`（功能和接口）、`InPlay_Agent架构方案.md`（生成引擎）、`InPlay_界面设计.md`（界面）、`InPlay_工程架构设计.md`（代码结构、repo 类、迁移文件划分）。本文件是数据层的唯一依据，**取代 MVP 方案第 8 节"数据模型"**。
 >
 > 最后更新：2026-10-28
 
@@ -20,7 +20,7 @@
 10. [统计和数据飞轮](#10-统计和数据飞轮)
 11. [约束、触发器和业务规则的分工](#11-约束触发器和业务规则的分工)
 12. [行级安全（RLS）](#12-行级安全rls)
-13. [文件存储（Supabase Storage）](#13-文件存储supabase-storage)
+13. [图片存储（存在数据库里）](#13-图片存储存在数据库里)
 14. [指标的计算口径（SQL）](#14-指标的计算口径sql)
 15. [定时任务](#15-定时任务)
 16. [Redis 设计](#16-redis-设计)
@@ -33,17 +33,17 @@
 
 | 组件 | 选型 | 负责什么 |
 |---|---|---|
-| **主数据库** | Supabase（托管 PostgreSQL，新加坡区域） | 所有业务数据、发布快照、游玩事件、统计；唯一的数据来源 |
-| **登录** | Supabase Auth | **只接 Google 登录**；签发 JWT，由 FastAPI 验证。游玩不需要登录 |
-| **文件** | Supabase Storage | 角色头像、场景图、封面 |
+| **主数据库** | Supabase（托管 PostgreSQL 17，东京区域），**只当数据库用** | 所有业务数据、发布快照、游玩事件、统计，以及头像和场景图本身；唯一的数据来源 |
+| **身份** | 不做登录 | 浏览器生成游客 ID，请求头 `X-InPlay-User` 带上；后端第一次见到时自动建 `profiles`。不用 Supabase Auth |
+| **图片** | 存在 `assets` 表里（webp 二进制） | 后端接口 `/api/assets/{id}` 提供；不用 Supabase Storage（见第 13 节） |
 | **定时任务** | worker 里的 arq cron | 流失判定、任务对账、每日汇总、社区排序、改进提示（见第 15 节）；不用 pg_cron |
-| **Redis** | Redis 7，**不做持久化**，和后端部署在同一台服务器的 docker-compose 里 | P0 做 3 件事：生成事件流、任务队列、分布式锁；P1 再加逐字流式输出和限流（见第 16 节） |
+| **Redis** | Redis 7，**不做持久化**，在本机用 Docker 运行（端口只绑定 127.0.0.1） | P0 做 3 件事：生成事件流、任务队列、分布式锁；P1 再加逐字流式输出和限流（见第 16 节） |
 
 **访问路径**
-- **FastAPI 和 worker**：用 service role 连接数据库，所有读写都经过它们。
-- **前端**：只直连 Supabase 做两件事——Google 登录、加载图片。社区和其他业务数据全部走后端接口。
-- **部署**：Next.js、FastAPI、worker、Redis 用 docker-compose 部署在同一台香港服务器上，Caddy 提供 HTTPS，接口走同域的 `/api`。
-- 国内访问 `*.supabase.co` 的速度需要实测；如果图片加载不稳定，由后端或 CDN 代理。Google 登录在国内需要代理才能打开，所以**游玩设计成不需要登录**，评审至少能直接玩。
+- **FastAPI 和 worker**：用数据库连接串（`postgres` 用户）直接连数据库，所有读写都经过它们。
+- **前端**：**不直连 Supabase 的任何东西**，所有数据和图片都经过后端接口。
+- **运行方式**：MVP 只在本地运行。Next.js、FastAPI、worker 在本机运行，Redis 用 Docker；Next.js 把同域的 `/api` 代理到 FastAPI。不部署公网。
+- **为什么只用数据库**：国内网络访问不了 `<ref>.supabase.co`（Supabase 的登录、Storage、前端接口都走这个域名，TLS 握手时连接被重置），但能访问数据库连接地址 `*.pooler.supabase.com` 和管理接口 `api.supabase.com`。只用数据库，开发和演示都不需要 VPN。
 
 ---
 
@@ -62,7 +62,7 @@
 ## 3. 表的全景
 
 ```
-auth.users ──1:1── profiles
+profiles（游客）
      │
      └──1:N── stories ──┬──1:N── story_briefs           （意图理解的产物）
                          ├──1:N── plot_outlines          （故事线架构的产物）
@@ -130,18 +130,21 @@ create type hint_severity   as enum ('info', 'warn', 'critical');
 
 ## 5. 用户
 
-用户的账号存在 Supabase Auth 自带的 `auth.users` 里，我们只建一张资料表。
+MVP 不做登录，`profiles` 就是游客表。
 
 ```sql
 create table profiles (
-  id          uuid primary key references auth.users(id) on delete cascade,
-  nickname    text not null,
-  avatar_url  text,
-  created_at  timestamptz not null default now(),
-  updated_at  timestamptz not null default now()
+  id            uuid primary key,              -- 浏览器生成的游客 ID（uuid v4）
+  nickname      text not null,                 -- 默认"旅人 + 4 位数字"，可以在"我的"侧栏修改
+  is_system     boolean not null default false, -- 示范故事挂在一个系统游客名下
+  created_at    timestamptz not null default now(),
+  last_seen_at  timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
 );
 ```
-第一次用 Google 登录时，由触发器自动创建一行 `profiles`，昵称和头像取 Google 账号的名字和头像。
+- 后端收到带 `X-InPlay-User` 的请求时，如果这个 ID 还不存在，就 `insert … on conflict do nothing` 建一行（不需要单独的注册接口）。
+- 游客 ID 必须是合法的 uuid v4，否则返回 401。
+- **没有密码，知道游客 ID 就等于拥有这个身份**。MVP 只在本地预览，可以接受；以后接入账号登录时，把游客的作品迁到正式账号下。
 
 ---
 
@@ -303,9 +306,8 @@ create table assets (
   story_id       uuid not null references stories(id) on delete cascade,
   owner_kind     asset_owner not null,
   owner_id       uuid not null,              -- character_id / node_id
-  bucket         text not null default 'story-assets',
-  path           text not null,              -- 见第 13 节
-  url            text not null,
+  content_type   text not null default 'image/webp',
+  data           bytea,                      -- 图片本身（webp）；生成中为空
   prompt         text,
   ref_asset_ids  uuid[] not null default '{}',  -- 生成时用的参考图（角色头像）
   seed           bigint,
@@ -319,6 +321,7 @@ create table assets (
   created_at     timestamptz not null default now()
 );
 create index on assets (owner_kind, owner_id, created_at desc);
+-- 图片地址不存库，统一由 id 拼出：/api/assets/{id}
 
 alter table characters add foreign key (avatar_asset_id) references assets(id) on delete set null;
 alter table nodes      add foreign key (image_asset_id)  references assets(id) on delete set null;
@@ -336,8 +339,10 @@ create table generation_jobs (
   system       job_system not null,
   target_id    uuid,                          -- 单节点或单角色任务的对象
   status       job_status not null default 'queued',
+  params       jsonb not null default '{}',   -- 任务参数，例如 {"only": "characters"}、{"node_id": ..., "instruction": ...}
   progress     jsonb not null default '{}',   -- {done: 12, total: 18, step: "graph_builder"}
   thread_id    text,                          -- P1 起 checkpointer 使用，等于 job_id
+  heartbeat_at timestamptz,                   -- worker 每 30 秒更新一次；reconcile_jobs 用它判断任务是否卡死
   attempts     integer not null default 0,
   error        text,
   cost_cents   integer not null default 0,
@@ -440,8 +445,7 @@ create table play_sessions (
   id                uuid primary key default gen_random_uuid(),
   story_id          uuid not null references stories(id) on delete cascade,
   story_version_id  uuid not null references story_versions(id) on delete cascade,
-  user_id           uuid references profiles(id) on delete set null,   -- 登录用户才有，只用于本人的"我的游玩"
-  anon_id           text not null,                                     -- 匿名 ID（localStorage）
+  player_id         uuid not null references profiles(id) on delete cascade,  -- 玩家的游客 ID
   source            play_source not null default 'direct',
   is_author         boolean not null default false,                    -- 作者自己玩的局
   status            session_status not null default 'playing',
@@ -455,13 +459,13 @@ create table play_sessions (
   duration_ms       integer
 );
 create index on play_sessions (story_version_id, started_at);
-create index on play_sessions (user_id, started_at desc) where user_id is not null;
+create index on play_sessions (player_id, started_at desc);
 create index on play_sessions (status, last_event_at) where status = 'playing';
 ```
 - **只记录正式游玩**。试玩在浏览器里读取草稿播放，不写这张表，也不上报埋点。
 - **统计口径**：只统计 `is_author = false` 的局。
-- **玩家**：`coalesce(user_id::text, anon_id)`，登录用户换设备也算同一个人。
-- **一局怎么结束**：到达结局 → `completed`；"再玩一次 / 重新开始"时前端调用 `end {reason: restart}` → `abandoned`；30 分钟没有新事件 → `dropped`（由 `mark_dropped` 判定）。
+- **玩家**：`player_id`（游客 ID）。同一个人换浏览器会算成两个玩家。
+- **一局怎么结束**：到达结局 → `completed`；"再玩一次 / 重新开始"时前端调用 `end {player_id, reason: restart}` → `abandoned`；30 分钟没有新事件 → `dropped`（由 `mark_dropped` 判定）。
 
 ### 9.2 `play_events` 埋点事件
 ```sql
@@ -488,11 +492,11 @@ create index on play_events (story_version_id, edge_id) where type = 'choice';
 ### 9.3 我的游玩（视图）
 ```sql
 create view user_endings as
-select user_id, story_id, ending_node,
+select player_id, story_id, ending_node,
        min(ended_at) as first_reached_at, count(*) as times
 from play_sessions
-where user_id is not null and status = 'completed'
-group by user_id, story_id, ending_node;
+where status = 'completed'
+group by player_id, story_id, ending_node;
 ```
 
 ---
@@ -648,24 +652,27 @@ for each row execute function forbid_locked_character_change();
 
 ## 12. 行级安全（RLS）
 
-**所有表都开启 RLS，并且不建任何策略，也就是对前端拒绝一切访问**。FastAPI 和 worker 用 service role，会绕过 RLS。
+**所有表都开启 RLS，并且不建任何策略**。我们的前端完全不连 Supabase，这一步只是兜底：Supabase 项目自带一个对外的数据接口（PostgREST），万一 anon key 泄露，别人也读不到任何表。FastAPI 和 worker 用 `postgres` 用户直连数据库，不受 RLS 影响。
 
-前端只用 Supabase 做 Google 登录和加载 Storage 里的公开图片，**不直连任何业务表**。社区列表、游玩数据、作者的统计全部经过 FastAPI，由 API 检查可见性和"是否为作品所有者"。
+社区列表、游玩数据、作者的统计、图片全部经过 FastAPI，由 API 检查可见性和"是否为作品所有者（当前游客）"。
 
 ---
 
-## 13. 文件存储（Supabase Storage）
+## 13. 图片存储（存在数据库里）
+
+不用 Supabase Storage（国内网络访问不了 `*.supabase.co`），头像和场景图直接存在 `assets.data` 里。
 
 | 项 | 设计 |
 |---|---|
-| Bucket | 一个公开读的 `story-assets`，路径中带随机 uuid，外人猜不到草稿图片的地址 |
-| 路径 | 头像：`{story_id}/characters/{character_id}/{asset_id}.webp`；场景图：`{story_id}/nodes/{node_id}/{asset_id}.webp`（封面直接用场景图，不单独存） |
-| 格式和尺寸 | 统一转成 webp；头像 768×1024，场景图最长边 1600；单张约 150–300 KB |
-| 写入 | 只有 worker 用 service role 上传 |
-| 清理 | 重绘后被替换、**并且没有被任何发布版本的 `graph_json` 引用**的旧图片，30 天后由定时任务删除（已发布的版本必须一直能看到当时的图）；故事删除时删除整个 `{story_id}/` 目录 |
-| 国内访问 | 如果直连太慢，由后端或 CDN 代理图片地址 |
+| 格式和尺寸 | 统一转成 webp（质量 80）；头像 600×800，场景图 1280×720；单张约 60–150 KB |
+| 写入 | worker 拿到 OpenRouter 返回的图片 → Pillow 转 webp、缩放 → `insert into assets (…, data)` → 把 `characters.avatar_asset_id` / `nodes.image_asset_id` 指过去 |
+| 读取 | `GET /api/assets/{id}`：返回 `data`，`Content-Type: image/webp`，`Cache-Control: public, max-age=31536000, immutable`（同一个 id 的图片永远不变，重绘会产生新 id）；不需要游客 ID |
+| 图片地址 | 不存库，统一是相对地址 `/api/assets/{id}`；草稿、版本快照、事件里都用这个 |
+| 参考图 | 生图时从数据库读出角色头像，转成 base64 data URL 传给 OpenRouter（`input_references`），不需要公网地址 |
+| 查询 | **列表和统计查询绝不能 `select *` 带上 `data` 列**；repo 里只有 `AssetRepo.get_bytes(id)` 读这一列 |
+| 清理 | 重绘后被替换、**并且没有被任何发布版本的 `graph_json` 引用**的旧图片，30 天后由定时任务删除（已发布的版本必须一直能看到当时的图）；故事删除时级联删除 |
 
-**体积估算**：20 个故事 × 约 20 张图 × 250 KB ≈ 100 MB。
+**体积估算**：一个故事最多约 26 张图 × 100 KB ≈ 2.6 MB。免费版数据库 500 MB，留出 100 MB 给其他表，大约能存 **150 个故事**（含重绘约 100 个）。快满时在 Supabase 后台能看到用量，可以清理测试故事或升级付费版。
 
 ---
 
@@ -680,7 +687,7 @@ for each row execute function forbid_locked_character_change();
 ```sql
 select count(*)                                                            as plays,
        count(*) filter (where status = 'playing')                          as playing,
-       count(distinct coalesce(user_id::text, anon_id))                    as players,
+       count(distinct player_id)                                           as players,
        avg((status = 'completed')::int) filter (where status <> 'playing') as completion_rate,
        avg(duration_ms) filter (where status <> 'playing')                 as avg_duration_ms,
        avg(nodes_visited)                                                  as avg_nodes
@@ -691,7 +698,7 @@ where story_version_id = :v and not is_author;
 **边流量**
 ```sql
 with s as (
-  select id, coalesce(user_id::text, anon_id) as player, status from play_sessions
+  select id, player_id as player, status from play_sessions
   where story_version_id = :v and not is_author
 ),
 c as (
@@ -722,7 +729,7 @@ group by edge_id, from_node;
 | 任务 | 频率 | 做什么 | 期 |
 |---|---|---|---|
 | `mark_dropped` | 每 5 分钟 | `status = 'playing'` 且 `last_event_at` 超过 30 分钟的局 → `dropped`，结束时间设为最后一次事件时间 | P0 |
-| `reconcile_jobs` | 每 5 分钟，以及 worker 启动时 | `queued` / `running` 但超过 15 分钟没更新的任务 → 重新投递或标记为失败 | P0 |
+| `reconcile_jobs` | 每 5 分钟，以及 worker 启动时 | `running` 且 `heartbeat_at` 超过 3 分钟没更新（worker 已经挂了）→ 尝试次数 < 2 则改回 `queued` 重新投递，否则标记失败；`queued` 超过 10 分钟没被执行 → 重新投递 | P0 |
 | `aggregate_daily` | 每天 00:10 | 写入 `*_stats_daily`、`path_stats` | P1 |
 | `update_community_scores` | 每小时 | 更新 `community_scores` | P1 |
 | `generate_hints` | 每天 | 按规则生成 `improvement_hints` | P1 |
@@ -740,7 +747,7 @@ group by edge_id, from_node;
 | 2 | **任务队列**（含定时任务） | arq 的 `fast` 和 `bulk` 两个队列；arq cron | arq 内部结构 | `keep_result = 60` 秒 | P0 |
 | 3 | **分布式锁** | `ip:{env}:lock:story:{story_id}:gen`（10 分钟）、`ip:{env}:lock:node:{node_id}:render`（3 分钟） | String，`SET NX PX` | 自动过期 | P0 |
 | 4 | **逐字流式输出**（续写、叙述者面板、追问） | `ip:{env}:job:{job_id}:tokens` | Pub/Sub 频道 | 不存储 | P1 |
-| 5 | **生成限流** | `ip:{env}:rl:gen:{user_id}:{yyyymmdd}`（2 天）、`ip:{env}:rl:fill:{user_id}:{yyyymmddHHMM}`（2 分钟） | String，`INCR` | 自动过期 | P1 |
+| 5 | **生成限流** | `ip:{env}:rl:gen:{player_id}:{yyyymmdd}`（2 天）、`ip:{env}:rl:fill:{player_id}:{yyyymmddHHMM}`（2 分钟） | String，`INCR` | 自动过期 | P1 |
 
 **fast 队列**：`complete_character`、`avatar`、`fill_node`、`render_node`。**bulk 队列**：`intent_characters`、`storyline`、`visual`。
 
@@ -753,11 +760,11 @@ appendonly no
 save ""
 maxmemory 128mb
 maxmemory-policy volatile-lru
-bind 0.0.0.0                 # 只在 docker-compose 的内网里可见
+bind 0.0.0.0                 # 容器内监听所有地址；对外只靠下面的端口映射控制
 protected-mode yes
 requirepass ${REDIS_PASSWORD}
 ```
-- API、worker、Redis 在同一个 docker-compose 内网里，Redis **不映射端口到宿主机**，外网访问不到。
+- 本地开发时 API 和 worker 跑在宿主机上，所以 `docker-compose.dev.yml` 把端口**只映射到 `127.0.0.1:6379`**，同一局域网的其他电脑访问不到。
 - Docker 只挂载配置文件，不挂载数据目录；容器日志限制为 10 MB × 2 个文件。
 
 ### 16.4 Redis 丢了怎么办
@@ -789,13 +796,12 @@ worker：
 |---|---|
 | FastAPI 连接 | asyncpg，走 Supabase 的连接池；如果用 transaction 模式（6543 端口），要关闭预编译语句缓存（`statement_cache_size=0`） |
 | worker 连接 | asyncpg，同样可以走连接池；P1 如果启用 checkpointer，它需要直连或 session 模式（5432 端口），因为要用预编译语句和长连接 |
-| Google 登录 | 在 Google Cloud 建 OAuth 客户端，把回调地址设为 Supabase 的 `/auth/v1/callback`；Supabase 里只启用 Google 这一种登录方式；前端回调页是 `/auth/callback` |
-| 部署 | docker-compose：web（Next.js）、api（FastAPI）、worker（arq + LangGraph）、redis、caddy（HTTPS），部署在同一台香港服务器上 |
-| 迁移 | 用 Supabase CLI 的 SQL 迁移文件（`supabase/migrations/*.sql`），因为 RLS 和触发器都是原生 SQL；后端的 SQLAlchemy 模型只做映射，不自动生成迁移 |
-| 环境 | 本地开发用 `supabase start`（Docker 版 Supabase）；线上用托管项目；两边执行同一套迁移 |
-| 种子数据 | `supabase/seed.sql`：2–3 个示范故事（挂在一个系统账号名下），让社区一开始就有内容可玩 |
+| 运行 | 本地：`pnpm dev` 启动 web（Next.js）、api（FastAPI）、两个 worker（arq + LangGraph），Redis 用 Docker；公网部署不在 MVP 范围 |
+| 迁移 | SQL 迁移文件放在 `db/migrations/*.sql`，由我们自己的脚本 `pnpm db:migrate` 按文件名顺序执行（记录在 `schema_migrations` 表里，执行过的不再执行），连接用 `DATABASE_URL_DIRECT`；不依赖 Supabase CLI。后端的 SQLAlchemy 模型只做映射，不自动生成迁移 |
+| 环境 | 开发共用**一个**托管项目（不在本地跑 Supabase）；自动化测试用 Docker 起的临时 Postgres 17 执行同一套迁移，不连线上库（迁移里没有任何 Supabase 专有的东西，普通 Postgres 就能跑） |
+| 种子数据 | `db/seed.sql`（`pnpm db:seed`）：2–3 个示范故事（挂在 `is_system = true` 的系统游客名下），让社区一开始就有内容可玩 |
 | 备份 | 依靠 Supabase 托管的每日备份；答辩前额外手动导出一次 |
-| 免费版限制 | 闲置一段时间会被暂停，存储和流量也有上限（以官网为准）。中期报告和答辩前确认项目处于活跃状态；用户实验期间考虑升级付费版（约每月 25 美元），已作为可选项列入项目思路第 14 节的预算 |
+| 免费版限制 | 闲置一段时间会被暂停；数据库 500 MB（图片也算在里面，见第 13 节），流量也有上限（以官网为准）。中期报告和答辩前确认项目处于活跃状态；用户实验期间考虑升级付费版（约每月 25 美元），已作为可选项列入项目思路第 14 节的预算 |
 
 ---
 
@@ -803,6 +809,6 @@ worker：
 
 | 期 | 表和功能 |
 |---|---|
-| **P0**（11 月 2 日） | `profiles` `stories` `story_briefs` `plot_outlines` `story_messages` `characters` `nodes` `edges` `assets` `generation_jobs` `llm_calls` `story_versions` `play_sessions` `play_events`；角色锁定触发器；RLS 全部拒绝；Storage bucket；Google 登录；`mark_dropped` 和 `reconcile_jobs` 两个定时任务；Redis 的事件流、任务队列、锁 |
+| **P0**（11 月 2 日） | `profiles` `stories` `story_briefs` `plot_outlines` `story_messages` `characters` `nodes` `edges` `assets` `generation_jobs` `llm_calls` `story_versions` `play_sessions` `play_events`；角色锁定触发器；RLS 全部拒绝；图片存数据库和 `/api/assets` 接口；游客身份；`mark_dropped` 和 `reconcile_jobs` 两个定时任务；Redis 的事件流、任务队列、锁 |
 | **P1**（11 月底） | `share_links` `story_stats_daily` `node_stats_daily` `edge_stats_daily` `path_stats` `improvement_hints` `community_scores`；视图 `user_endings`；`aggregate_daily`、`update_community_scores`、`generate_hints`、`cleanup`；Redis 的逐字流式输出和限流；（可选）LangGraph checkpoint |
 | **P2**（12 月中） | `story_features` `generation_defaults` `content_reports`；`update_generation_defaults` |

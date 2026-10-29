@@ -1,6 +1,6 @@
 # InPlay MVP 方案
 
-> 对应文档：`InPlay_项目思路.md`（产品全貌）、`InPlay_Agent架构方案.md`（生成引擎）、`InPlay_界面设计.md`（界面和路由）、`InPlay_数据库设计.md`（数据层）。本文件只描述 MVP：要做哪些界面、功能、架构、接口、工作流和文件结构，以及它怎么一步步扩展成完整的产品。
+> 对应文档：`InPlay_项目思路.md`（产品全貌）、`InPlay_Agent架构方案.md`（生成引擎）、`InPlay_界面设计.md`（界面和路由）、`InPlay_数据库设计.md`（数据层）、`InPlay_工程架构设计.md`（代码结构、类和接口签名、错误码、验收标准）。本文件只描述 MVP：要做哪些界面、功能、架构、接口、工作流和文件结构，以及它怎么一步步扩展成完整的产品。
 >
 > 最后更新：2026-10-28
 
@@ -14,7 +14,7 @@
 4. [故事结构规则](#4-故事结构规则)
 5. [游玩](#5-游玩)
 6. [数据与数据飞轮](#6-数据与数据飞轮)
-7. [系统架构与部署](#7-系统架构与部署)
+7. [系统架构与运行方式](#7-系统架构与运行方式)
 8. [数据模型](#8-数据模型)
 9. [故事地图格式与流式事件](#9-故事地图格式与流式事件)
 10. [接口模块](#10-接口模块)
@@ -30,12 +30,12 @@
 > 一个电脑网页应用。用户在大厅输入故事想法 → AI 整理出故事设定，并生成角色和头像 → 确认锁定 → AI 生成故事地图（DAG），地图一幕一幕展开，用户可以编辑 → 生成场景图 → 试玩 → 发布到社区 → 任何人都能玩 → 作者在故事地图的数据视图和**数据看板**上看到自己作品的统计（每一条边的流量、每个节点、每条路线），据此修改、再发布，形成数据飞轮。
 
 **一个身份**：每个用户既能玩也能创作，不区分 B 端和 C 端。
-**登录**：只接 Google 登录（Supabase Auth）。游玩不需要登录，打开就能玩；创作和看数据需要登录。
-**不做**：场景模板、手机端、外部平台发布、自动生成第二版和 A/B 测试、参考素材上传、配音、视频、实时 NPC 对话、Dify。
+**身份**：MVP 不做登录。浏览器第一次打开时生成一个游客 ID（存在 localStorage），之后每个请求都带上；"我的作品""我的游玩""只能看自己作品的数据"都按这个 ID 判断。换浏览器或清空浏览器数据，就相当于换了一个人。
+**不做**：场景模板、手机端、外部平台发布、自动生成第二版和 A/B 测试、参考素材上传、配音、视频、实时 NPC 对话、Dify、公网部署（不买服务器和域名，MVP 只在本地预览）。
 
 | 期 | 截止 | 目标 |
 |---|---|---|
-| **P0** | 11 月 2 日 18:00（中期报告） | 端到端最小链路跑通并部署（见下表） |
+| **P0** | 11 月 2 日 18:00（中期报告） | 端到端最小链路在本地跑通（`pnpm dev` 后用浏览器打开 `localhost:3000` 预览；不部署公网，见下表） |
 | **P1** | 11 月底 | 追问；设定、角色、故事线的审查循环和连贯性检查；叙述者面板（局部改写）；逐字流式输出；生成限流；分享短链；数据看板补齐路线、版本对比、改进提示、我的游玩、导出；社区完成率排序和热度分数；图片一致性检查；视觉打磨；用户实验 |
 | **P2** | 12 月中 | 数据飞轮第三层（汇总数据反哺生成）；洞察 agent 写数据总结；结局动作（优惠券、学习报告）；消融实验 |
 
@@ -58,7 +58,7 @@
 
 | 界面 | 路由 | 内容 |
 |---|---|---|
-| **大厅** | `/` | 顶部一个大输入框"每个故事，都从一句话开始"；下方社区故事墙（大封面卡片，显示游玩次数和完成率；按最新、最热排序，P1 加完成率）；顶栏"数据看板"和头像（没登录时显示"登录"）；头像打开"我的"侧栏：我的作品（带状态、游玩数和完成率）、玩过的故事、数据看板入口。登录用弹窗，只有"使用 Google 登录" |
+| **大厅** | `/` | 顶部一个大输入框"每个故事，都从一句话开始"；下方社区故事墙（大封面卡片，显示游玩次数和完成率；按最新、最热排序，P1 加完成率）；顶栏"数据看板"和游客头像；头像打开"我的"侧栏：游客昵称、我的作品（带状态、游玩数和完成率）、玩过的故事、数据看板入口。没有登录 |
 | **故事工坊** | `/studio/[id]` | 全屏故事地图。顶部：设定标题、步骤条（Ⅰ 角色 Ⅱ 故事线 Ⅲ 画面 Ⅳ 试玩与发布）、"编辑 / 数据"切换、"有未发布的修改"标记；右侧抽屉：编辑设定、角色或节点，数据模式下显示所点节点或边的数据，并可一键跳到数据看板；底部：规则校验提示条；左下：叙述者面板（P1） |
 | **数据看板** | `/dashboard`、`/dashboard/[storyId]` | 用户自己的数据中心（只能看自己的作品）。`/dashboard` 有"全部作品"和"我的游玩"两个分页；`/dashboard/[storyId]` 有概览、**边流量**、节点、路线、版本对比、改进提示。详见 6.2 |
 | **游玩** | `/play/[storyId]?mode=live\|preview` | 全屏场景图，底部对白和角色头像，选项以文字列表出现；正式游玩永远播放当前发布版本；试玩（preview）只有作者能用，读取草稿，不写数据库 |
@@ -88,7 +88,7 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
 
 | 步骤 | 用户做什么 | 系统做什么 |
 |---|---|---|
-| ① 说出想法 | 在大厅输入想法（需要登录） | 创建故事，投递 `intent_characters` 任务：意图理解整理出故事设定（标题、一句话简介、基调、画风等），接着生成角色 |
+| ① 说出想法 | 在大厅输入想法 | 创建故事，投递 `intent_characters` 任务：意图理解整理出故事设定（标题、一句话简介、基调、画风等），接着生成角色 |
 | ② 角色 | 在设定卡里修改标题、简介、基调、画风（基调和画风在角色确认后锁定；标题和简介之后随时可改）；修改、删除、新增角色（总数 2–6 个）；新增的角色可以点"续写简介"补全空字段、点"重绘头像"；**所有头像都生成好后**才能点"确认角色" | 流式生成 3–5 个角色（名字、身份、性格、简介、外貌描述）和头像；修改外貌或画风后不自动重绘，只提示"可以重绘头像"；确认后**锁定**，后端拒绝之后的修改，并自动投递 `storyline` 任务 |
 | ③ 故事线 | 生成期间地图**只能看、不能改**；生成完成后拖拽、加节点、加选项、删除、改文字，对空节点点"续写这一段"；**没有结构错误、并且每个节点的内容都写好**后，点"确认故事线" | 按幕生成骨架（节点和边），完整校验，自动修复 1 轮，再按拓扑层并行写每个节点的内容，全部流式推送；确认后自动投递 `visual` 任务 |
 | ④ 画面 | 等待节点缩略图逐个亮起；可以对单个节点重绘；之后修改过的节点显示"待重绘"，点"重绘 N 个节点" | 用角色头像作参考图、加统一画风，为待重绘的节点生成场景图（哪些修改会变成待重绘，见 W3） |
@@ -140,7 +140,7 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
 - 所有内容在发布前已生成，**游玩时不调用大模型**，每次游玩成本接近 0。
 - **正式游玩（live）**：永远播放当前发布版本，写入游玩记录和埋点；作者本人的局不计入统计。
 - **试玩（preview）**：只有作者能用，故事线生成完成后随时可以试玩；直接读取草稿在浏览器里播放，**不写数据库、不上报埋点**；可以从任意节点开始。
-- **不需要登录**。用 Google 登录后，玩过的故事会出现在"我的游玩"。
+- **不需要登录**。玩过的故事按游客 ID 记录，出现在"我的游玩"。
 - **合规标识**：标题画面和结局页底部有一行小字"本故事由 AI 辅助生成"。
 - 不公开的故事只能通过链接进入；下架的故事不能玩。
 
@@ -158,7 +158,7 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
 | `ending_reach` | 到达结局 | node_id、结局类型 |
 | `heartbeat` | 每 15 秒一次 | node_id（只用来更新最后活跃时间，不入库） |
 
-- **隐私**：不收集个人信息。未登录的玩家使用匿名 ID（存在 localStorage）；登录玩家的游玩记录只用于本人的"我的游玩"。作者只能看到汇总统计，看不到具体某个人。开始游玩前告知数据用途。
+- **隐私**：不收集任何个人信息，不需要账号。玩家用游客 ID（存在 localStorage）；游玩记录只用于本人的"我的游玩"和作者看到的汇总统计，作者看不到具体某个人。开始游玩前告知数据用途。
 - 每个事件带 uuid，重复上报会去重；前端批量上报，关闭页面时用 `sendBeacon` 补报。
 - **一局怎么结束**
   - 到达结局 = **完成**（completed）。
@@ -216,7 +216,7 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
 
 **指标口径**
 - **游玩次数** = 开始的局数（包括进行中的局）。
-- **独立玩家数** = 不同玩家数：登录用户按用户 id 算，未登录的按匿名 id 算（`coalesce(user_id, anon_id)`）。
+- **独立玩家数** = 不同游客 ID 数。
 - **完成率** = 完成的局 ÷ 已结束的局（完成 + 流失 + 放弃）。进行中的局不算。
 - **平均时长** = 已结束的局从开始到结束的时间。
 - **流失** = 只算 `dropped`，记在最后到达的节点；放弃不计入节点流失。
@@ -242,30 +242,31 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
 
 ---
 
-## 7. 系统架构与部署
+## 7. 系统架构与运行方式
 
 ```
 ┌──────── 前端 Next.js：大厅 / 故事工坊 / 数据看板 / 游玩 ────────────┐
 │  故事地图：React Flow + 自动布局（编辑图层 + 数据图层）                  │
-│  SSE 接收  埋点 SDK  图规则校验（TS 版）  Supabase Auth（Google 登录）    │
+│  SSE 接收  埋点 SDK  图规则校验（TS 版）  游客 ID（localStorage）         │
 └───────────────┬────────────────────────────────────────────────┘
                 │ 同域 /api：REST + SSE
 ┌───────────────▼──────────────── 后端 FastAPI ──────────────────────┐
 │  路由：stories / characters / graph / render / jobs / publish /       │
 │        community / play / analytics / me                             │
-│  服务：JWT 验证、图规则校验、版本快照、事件写入、指标计算                  │
+│  服务：游客身份、图规则校验、版本快照、事件写入、指标计算、图片读取        │
 └───────┬───────────────────────────────────────────────────┬──────┘
         │ Redis：arq 任务队列（fast / bulk）、生成事件流、锁           │
 ┌───────▼───────── worker：LangGraph 引擎 + arq 定时任务 ─────────┐   │
 │ ① 意图理解 → ② 角色设计 → ③ 故事设计 → ④ 画面生产（见 Agent 方案） │   │
 │ 定时任务：流失判定、任务对账（P0）；每日汇总、社区分数、改进提示（P1） │   │
 └──────────────────────────────────────────────────────────────┘   │
-┌──── Supabase：Postgres（唯一的数据来源）+ Auth（Google）+ Storage（图片）──┘
+┌──── Supabase Postgres（唯一的数据来源，图片也存在里面）─────────────────┘
 ```
 
-- **部署**：Next.js、FastAPI、worker、Redis 用 docker-compose 部署在**同一台香港服务器**上，Caddy 提供 HTTPS；前端和接口同一个域名，接口走 `/api`，避免跨域。数据库、登录和图片用托管的 Supabase（新加坡区域）。
-- **前端只直连 Supabase 做两件事**：Google 登录、加载图片。社区和其他业务数据全部经过后端接口。
-- 大模型统一走 OpenAI 兼容接口（DeepSeek / Qwen）；生图用通义万相或即梦，**需要先验证是否支持"参考图 + 固定种子"**（见项目思路第 22 节）。
+- **运行方式：MVP 只在本地运行**。`pnpm dev` 一条命令在本机启动 Next.js（3000 端口，把 `/api` 代理到 FastAPI 的 8000 端口，避免跨域）、FastAPI、两个 worker 和 Redis（Docker）；数据库用托管的 Supabase（东京区域）。不买服务器、不配域名；以后需要公开链接时再按工程架构设计 14.3 部署。
+- **Supabase 只当数据库用**：国内网络访问不了 `*.supabase.co`（Supabase 的登录、图片存储、前端接口都走这个域名），但能访问数据库连接地址 `*.pooler.supabase.com`。所以不用 Supabase 的登录和 Storage，**图片存进数据库**，前端通过 `/api/assets/{id}` 加载；前端不直连 Supabase 的任何东西。
+- 大模型、生图、内容审核都通过 **OpenRouter**（一个 Key）：文字用 DeepSeek（强模型 deepseek-v4-pro，中档和审核 deepseek-v4-flash），生图用 Qwen Image 2.1 Turbo（支持参考图和固定种子）。模型 id 和价格见 `InPlay_配置指南.md` 第 4 节。
+- 开发和线上共用**一个** Supabase 项目；自动化测试用本地临时 Postgres，不连线上库。
 - 生成是异步任务，进度和内容通过 SSE 推送；断线重连时前端先拉快照，再接增量。
 - 定时任务全部由 worker 里的 arq cron 执行，不用 pg_cron。
 - 每次模型调用记录 token 数和图片数，用于计算单故事成本。
@@ -278,8 +279,8 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
 
 | 分组 | 表 | 期 |
 |---|---|---|
-| 用户 | `profiles`（账号在 Supabase Auth，Google 登录） | P0 |
-| 创作 | `stories`（含 stage、revision、visibility）`story_briefs` `plot_outlines` `story_messages` `characters` `nodes` `edges` `assets` | P0 |
+| 用户 | `profiles`（游客，id 就是浏览器生成的游客 ID） | P0 |
+| 创作 | `stories`（含 stage、revision、visibility）`story_briefs` `plot_outlines` `story_messages` `characters` `nodes` `edges` `assets`（图片二进制也存在这里） | P0 |
 | 生成 | `generation_jobs` `llm_calls` | P0 |
 | 发布 | `story_versions`（不可变快照，含坐标和草稿修订号） | P0 |
 | | `share_links` | P1 |
@@ -301,7 +302,7 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
   "schema_version": "1.0",
   "story": { "title": "...", "logline": "...", "tone": "...", "art_style": "..." },
   "characters": [
-    { "id": "c-1", "name": "Lena", "role": "学伴", "bio": "...", "avatar_url": "https://..." }
+    { "id": "c-1", "name": "Lena", "role": "学伴", "bio": "...", "avatar_url": "/api/assets/a-1" }
   ],
   "start_node": "n-1",
   "nodes": [
@@ -310,14 +311,14 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
       "narration": "场景描述……",
       "lines": [{ "speaker": "c-1", "text": "你好，我是你的学伴。" }],
       "character_ids": ["c-1"],
-      "image_url": "https://...",
+      "image_url": "/api/assets/a-7",
       "is_ending": false, "ending_type": null,
       "pos": { "x": 0, "y": 0 }
     },
     {
       "id": "n-9", "title": "顺利入住", "act_ref": "act3",
       "narration": "……", "lines": [], "character_ids": [],
-      "image_url": "https://...",
+      "image_url": "/api/assets/a-15",
       "is_ending": true, "ending_type": "good",
       "pos": { "x": 1200, "y": 80 }
     }
@@ -326,19 +327,20 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
 }
 ```
 - `lines[].speaker` 是角色 id，旁白为 `null`。
+- 图片地址都是相对地址 `/api/assets/{asset_id}`，图片本身存在数据库里。
 - `pos` 是发布时的坐标：用户拖过的节点用用户的坐标，其余用自动布局的结果。数据视图按它排版。
 
-**流式事件**
+**流式事件**（下面是简写，完整字段见 `InPlay_工程架构设计.md` 第 5.8 节，例如 `node_added` 带完整的节点对象，每条事件都带写库后的 `revision`）
 
 大模型按幕分块输出（每一幕一个 `GraphChunk`），内容按节点输出。后端校验、写库后，把它们拆成单条事件经 SSE 推给前端；前端按 80ms 的间隔依次浮现。断线重连时，前端先拉快照（`GET /stories/{id}/graph`），再接增量，重复的事件按 id 去重。
 ```json
 {"type":"brief_ready","brief":{"title":"...","logline":"...","tone":"...","art_style":"..."}}
 {"type":"character_added","id":"c-1","name":"...","role":"...","bio":"..."}
-{"type":"avatar_ready","id":"c-1","url":"https://..."}
+{"type":"avatar_ready","id":"c-1","url":"/api/assets/a-1"}
 {"type":"node_added","id":"n-3","title":"房东的邮件","act_ref":"act1","is_ending":false}
 {"type":"edge_added","id":"e-5","from":"n-3","to":"n-4","label":"先转定金"}
 {"type":"node_content","id":"n-3","narration":"...","lines":[{"speaker":"c-1","text":"..."}]}
-{"type":"image_ready","id":"n-3","url":"https://..."}
+{"type":"image_ready","id":"n-3","url":"/api/assets/a-9"}
 {"type":"validation","ok":false,"issues":[{"target":"n-5","rule":"out_degree","message":"只有 1 个选项"}]}
 {"type":"stage_changed","stage":"storyline"}
 {"type":"error","message":"..."}
@@ -349,19 +351,20 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
 
 ## 10. 接口模块
 
-所有接口都在同域的 `/api` 下，需要登录的接口用 Supabase 签发的 JWT。
+所有接口都在同域的 `/api` 下；每个请求带请求头 `X-InPlay-User: <游客 ID>`。
 
 | 模块 | 接口 | 期 |
 |---|---|---|
-| 登录 | 前端用 Supabase Auth 完成 Google 登录，后端只验证 JWT；`GET /me` | P0 |
+| 身份 | 没有登录接口；后端收到新的游客 ID 时自动建一条 `profiles`。`GET /me`、`PATCH /me {nickname}` | P0 |
+| 图片 | `GET /assets/{id}`（从数据库读 webp，长期缓存，不需要游客 ID） | P0 |
 | stories | `POST /stories {idea}`（创建故事，并投递 `intent_characters` 任务）`GET /stories/{id}` `PATCH /stories/{id}`（标题、简介随时可改；基调、画风在角色锁定后拒绝修改；可见性发布后才有意义）`DELETE /stories/{id}`（软删除）`GET /stories/{id}/graph`（草稿快照：设定、角色、节点、边；试玩也用它） | P0 |
 | characters | `POST /stories/{id}/characters/regenerate` `POST /stories/{id}/characters` `PATCH/DELETE /characters/{cid}` `POST /characters/{cid}/complete`（续写简介，只补空字段）`POST /characters/{cid}/avatar`（重绘头像）`POST /stories/{id}/characters/confirm`（锁定，并投递 `storyline` 任务） | P0 |
-| graph | `POST /stories/{id}/storyline/regenerate` `POST/PATCH/DELETE /nodes` `POST/PATCH/DELETE /edges`（都带 revision，冲突返回 409；生成期间返回 423）`POST /nodes/{nid}/fill`（续写这一段）`POST /stories/{id}/graph/validate` `POST /stories/{id}/storyline/confirm`（投递 `visual` 任务） | P0 |
+| graph | `POST /stories/{id}/storyline/regenerate` `POST/PATCH/DELETE /nodes` `POST/PATCH/DELETE /edges`（都带 revision，冲突返回 409；生成期间返回 423）`PUT /stories/{id}/positions`（拖动后的坐标，不检查也不增加 revision）`POST /nodes/{nid}/fill`（续写这一段）`POST /stories/{id}/graph/validate` `POST /stories/{id}/storyline/confirm`（投递 `visual` 任务） | P0 |
 | render | `POST /stories/{id}/render`（重绘所有待重绘的节点）`POST /nodes/{nid}/render` | P0 |
 | jobs | `GET /jobs/{id}` `GET /jobs/{id}/stream`（SSE）`GET /stories/{id}/jobs/active` | P0 |
-| publish | `POST /stories/{id}/publish {cover_node_id, title, logline, visibility}` `GET /stories/{id}/versions` | P0 |
+| publish | `POST /stories/{id}/publish/check {revision}`（发布弹窗打开时的检查）`POST /stories/{id}/publish {revision, cover_node_id, title, logline, visibility, positions}`（`positions` 是没拖过的节点的自动布局坐标）`GET /stories/{id}/versions` | P0 |
 | community | `GET /community/stories?sort=new\|hot` `GET /community/stories/{id}` | P0（P1 加 `sort=completion`） |
-| play | `GET /play/{storyId}`（当前版本的快照；下架的返回 404）`POST /play/sessions {story_id, source, anon_id}` `POST /play/sessions/{sid}/events`（批量）`POST /play/sessions/{sid}/end {reason: "restart"}` | P0 |
+| play | `GET /play/{storyId}`（当前版本的快照；下架的返回 404）`POST /play/sessions {story_id, version_id, source}`（玩家取自请求头）`POST /play/sessions/{sid}/events {player_id, events}`（批量；兼容 sendBeacon，所以游客 ID 放在请求体里）`POST /play/sessions/{sid}/end {player_id, reason: "restart"}` | P0 |
 | analytics（只能看自己的作品；都支持 `?version=&range=today\|7d\|30d\|all`） | `GET /analytics/stories/{id}/map`（地图数据视图用：节点和边的统计、热门路线）`GET /analytics/stories/{id}/summary`（概览指标、结局分布、来源）`GET /analytics/stories/{id}/trend`（每日趋势）`GET /analytics/stories/{id}/edges?sort=&from_node=`（边流量表）`GET /analytics/stories/{id}/edges/{eid}/trend`（单条边的每日流量）`GET /analytics/stories/{id}/nodes`（节点表）`GET /analytics/overview`（全部作品） | P0 |
 | | `GET /analytics/stories/{id}/paths`（路线排行和漏斗）`GET /analytics/stories/{id}/export?table=edges\|nodes\|paths`（CSV）`GET /analytics/stories/{id}/compare?a=&b=`（版本对比）`GET /analytics/stories/{id}/hints`（改进提示） | P1 |
 | me | `GET /me/stories`（带状态、游玩数和完成率） | P0 |
@@ -370,7 +373,7 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
 | narrator | `POST /stories/{id}/narrator {message, node_ids}`（叙述者面板：只改写所选节点的内容，不改结构） | P1 |
 | share | `POST /stories/{id}/share`（生成短链）`GET /s/{code}` | P1 |
 
-P0 的分享链接就是 `/play/{storyId}?src=link`。
+P0 的分享链接就是 `/play/{storyId}?src=link`。另有 `GET /api/healthz`（启动检查）。完整的请求和响应字段、错误码见 `InPlay_工程架构设计.md` 第 8 节。
 
 ---
 
@@ -403,6 +406,8 @@ P0 的分享链接就是 `/play/{storyId}?src=link`。
 
 ## 12. 文件结构与扩展点
 
+下面是概要；精确到文件的结构以 `InPlay_工程架构设计.md` 第 3 节为准（例如引擎实际放在 Python 包 `packages/engine/inplay_engine/` 下）。
+
 ```
 inplay/
 ├─ apps/
@@ -413,10 +418,9 @@ inplay/
 │  │  │  ├─ dashboard/page.tsx              # 数据看板：全部作品 / 我的游玩
 │  │  │  ├─ dashboard/[storyId]/page.tsx    # 数据看板：单个作品（分页）
 │  │  │  ├─ play/[storyId]/page.tsx         # 游玩
-│  │  │  ├─ auth/callback/route.ts          # Google 登录回调
 │  │  │  └─ s/[code]/route.ts               # 分享短链重定向（P1）
 │  │  ├─ components/
-│  │  │  ├─ lobby/        输入框、故事墙、"我的"侧栏、登录弹窗
+│  │  │  ├─ lobby/        输入框、故事墙、"我的"侧栏
 │  │  │  ├─ workshop/
 │  │  │  │  ├─ stepper/        步骤条、编辑 / 数据切换、未发布修改标记
 │  │  │  │  ├─ brief/          设定卡
@@ -428,7 +432,7 @@ inplay/
 │  │  │  ├─ dashboard/    作品列表、指标卡、趋势图、结局分布、边流量表、节点表、路线漏斗、版本对比、改进提示、我的游玩、小地图联动
 │  │  │  ├─ player/       标题画面、场景、对白、选项、结局、小地图；nodes/ 按节点类型注册
 │  │  │  └─ ui/           设计系统（颜色变量、按钮、浮层、图表主题）
-│  │  └─ lib/  api/  sse/  auth/（Supabase 客户端）  graph/（布局、规则校验）  tracking/（埋点 SDK）
+│  │  └─ lib/  api/  sse/  identity/（游客 ID）  graph/（布局、规则校验）  tracking/（埋点 SDK）
 │  └─ api/                                  # FastAPI
 │     └─ app/
 │        ├─ routes/       stories characters graph render jobs publish community play analytics me
@@ -436,18 +440,19 @@ inplay/
 │        ├─ db/           SQLAlchemy 映射（不生成迁移）
 │        ├─ schemas/      请求、响应
 │        ├─ workers/      arq：generation.py（fast / bulk 队列）  cron.py（定时任务）
-│        └─ core/         配置、JWT 验证、功能开关
+│        └─ core/         配置、游客身份、功能开关
 ├─ packages/
 │  ├─ engine/           生成引擎，目录细节见 Agent 架构方案第 10 节
 │  │  ├─ contracts/  llm/  tools/  systems/  orchestrator/
 │  │  ├─ ending_actions/   预留：优惠券、学习报告（P2）
 │  │  └─ connectors/       预留：外部平台分发
 │  └─ story-schema/     从 contracts 导出的 JSON Schema 和 TS 类型
-├─ supabase/
-│  ├─ migrations/       SQL 迁移（表、索引、RLS、触发器）
+├─ db/
+│  ├─ migrations/       SQL 迁移（表、索引、RLS、触发器），由 `pnpm db:migrate` 按顺序执行
 │  └─ seed.sql          示范故事
 ├─ eval/                测试集、baseline 脚本、指标计算、消融（直接调用引擎）
-├─ infra/               docker-compose（web、api、worker、redis、caddy）、redis.conf、部署脚本
+├─ infra/               docker-compose.dev.yml（redis、测试用 postgres）、redis.conf
+├─ scripts/             dev（一键启动）、check-env（检查配置）、db（迁移和种子）
 └─ doc/                 项目思路、MVP 方案、Agent 架构、界面设计、数据库设计
 ```
 
@@ -485,8 +490,8 @@ inplay/
 |---|---|
 | Linhan Li | 产品和统筹；`engine/contracts`（故事地图格式）、事件格式、接口约定；用户测试 |
 | Yitong Guo | `engine/systems/intent`、`characters`、`story`：设定、角色、故事线、场景内容、校验和自动修复 |
-| Yuntian Bao | `engine/systems/visual`、`engine/tools/image.py`、`engine/llm/`；Supabase Storage；成本记录 |
+| Yuntian Bao | `engine/systems/visual`、`engine/tools/image.py`、`engine/llm/`；图片存储和 `/assets` 接口；成本记录 |
 | Yijia Li | 游玩运行时、埋点 SDK、`analytics` 接口、地图数据视图、**数据看板**、arq 定时任务 |
-| Kexin Wang | 前端框架、设计系统和视觉风格、故事地图编辑器、Google 登录、部署 |
+| Kexin Wang | 前端框架、设计系统和视觉风格、故事地图编辑器、游客身份、本地一键启动和 README |
 | Xin Zhou | `eval/`：测试集、baseline、指标、消融；中期报告的测试部分 |
 | Yujia Fan | 示范故事想法、内容安全规则、演示脚本 |

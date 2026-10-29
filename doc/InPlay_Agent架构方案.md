@@ -1,6 +1,6 @@
 # InPlay Agent 架构方案
 
-> 对应文档：`InPlay_项目思路.md`（产品全貌）、`InPlay_MVP方案.md`（MVP 的界面、接口、工作流）、`InPlay_数据库设计.md`（数据层）。本文件只描述生成引擎：agent 怎么用 LangGraph 搭建、每个 agent 输出什么、agent 之间怎么通信。
+> 对应文档：`InPlay_项目思路.md`（产品全貌）、`InPlay_MVP方案.md`（MVP 的界面、接口、工作流）、`InPlay_数据库设计.md`（数据层）、`InPlay_工程架构设计.md`（引擎的端口接口、依赖容器、各系统入口函数的代码签名）。本文件只描述生成引擎：agent 怎么用 LangGraph 搭建、每个 agent 输出什么、agent 之间怎么通信。
 >
 > 最后更新：2026-10-28
 
@@ -294,7 +294,7 @@ START → topo_planner（代码：按拓扑序把节点分层）
 
 ```
 START → select_dirty_nodes（代码：只挑 image_status = dirty 的节点）
-     ──Send(每个节点一个)──▶ prompt_builder（LLM → ImagePrompt：构图、光线、出场角色 → 对应的参考头像 url）
+     ──Send(每个节点一个)──▶ prompt_builder（LLM → ImagePrompt：构图、光线、出场角色 → 对应的参考头像 asset id）
                            ─▶ image_generator（工具：统一画风 + 参考图 + 固定种子）─▶ 写库，推送 image_ready
                            ─▶ (P1) image_checker（用视觉模型检查人物是否和头像一致，不一致就重画一次）
      ─▶ END（第一次完成时 stage = rendered）
@@ -307,7 +307,7 @@ START → select_dirty_nodes（代码：只挑 image_status = dirty 的节点）
 | image_generator | 工具节点 | 调用生图接口，固定种子；推送 `image_ready` | P0 |
 | image_checker | 视觉模型 | 检查画面里的人物是否和头像一致，不一致就重画一次 | P1 |
 
-**参考图能力需要先验证**：如果通义万相和即梦都不支持"参考图 + 固定种子"，就降级为"详细的外貌描述 + 固定画风 + 固定种子"，并在评估里如实报告角色一致性的分数。
+**生图服务**：通过 OpenRouter 调用 `qwen/qwen-image-2.1-turbo`，支持最多 4 张参考图和固定种子，所以一个场景最多用 4 个出场角色的头像作参考。头像存在数据库里，生图时读出来转成 base64 传过去；生成的图片也直接存回数据库（见数据库设计第 13 节）。效果不理想时换 OpenRouter 上其他支持参考图的模型（只改配置），或加强外貌描述；评估里如实报告角色一致性的分数。
 
 ---
 
@@ -342,6 +342,8 @@ class RunState(TypedDict):
 | `brief_ready` | ① brief_composer | P0 |
 | `character_added` / `avatar_ready` | ② cast_assembler / avatar_generator | P0 |
 | `node_added` / `edge_added` | ③ graph_builder、apply_patch | P0 |
+| `node_removed` / `edge_removed` | ③ apply_patch（修复补丁删除节点或边时） | P0 |
+| `progress` | 各系统（例如"画面 12 / 18"） | P0 |
 | `node_content` | ③ scene_writer | P0 |
 | `validation` | ③ graph_validator（P1 起加 continuity_checker） | P0 |
 | `image_ready` | ④ image_generator | P0 |
@@ -380,11 +382,14 @@ API 收到请求后，写一条 `generation_jobs`（唯一索引防止重复）�
 
 | 节点 | 模型 |
 |---|---|
-| brief_composer、plot_planner、graph_builder、graph_repairer | 强模型（例如 DeepSeek-V3 或 Qwen-Max） |
+| brief_composer、plot_planner、graph_builder、graph_repairer | 强模型（`deepseek/deepseek-v4-pro`，经 OpenRouter） |
 | character_writer、scene_writer、character_completer | 中档或便宜模型，并行调用 |
 | 各种 reviewer、continuity_checker（P1） | 中档模型；规则能做的检查一律用代码做 |
 | safety_gate、发布前的内容安全 | 审核接口或小模型 |
-| image_checker（P1） | 视觉模型（Qwen-VL） |
+| image_checker（P1） | 视觉模型（`qwen/qwen3-vl-30b-a3b-instruct`，经 OpenRouter） |
+| avatar_generator、image_generator | 生图模型（`qwen/qwen-image-2.1-turbo`，经 OpenRouter） |
+
+所有模型都通过 OpenRouter 调用，模型 id 在 `.env` 里配置（见 `InPlay_配置指南.md` 第 4 节）；中档和便宜档默认都是 `deepseek/deepseek-v4-flash`。
 
 - 每个系统都设置最大循环轮数：repairer 1 轮（P0）；reviewer 2 轮、continuity 1 轮（P1），防止死循环和成本失控。
 - `CostLedger` 记录每个节点的 token 数和图片数，用来汇报"每个故事的创作成本"（目标 ≤ 5 元，不含重绘）。
