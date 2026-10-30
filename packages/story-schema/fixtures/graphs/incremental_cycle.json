@@ -1,0 +1,100 @@
+{
+  "name": "incremental_cycle",
+  "mode": "incremental",
+  "characters": [
+    "c1",
+    "c2"
+  ],
+  "graph": {
+    "story_id": "s1",
+    "revision": 1,
+    "nodes": [
+      {
+        "id": "n1",
+        "key": "n1",
+        "title": "n1",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": true,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n1"
+      },
+      {
+        "id": "n2",
+        "key": "n2",
+        "title": "n2",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n2"
+      },
+      {
+        "id": "n3",
+        "key": "n3",
+        "title": "n3",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n3"
+      }
+    ],
+    "edges": [
+      {
+        "id": "n1-n2",
+        "key": "n1-n2",
+        "from_node": "n1",
+        "to_node": "n2",
+        "label": "去n2"
+      },
+      {
+        "id": "n2-n1",
+        "key": "n2-n1",
+        "from_node": "n2",
+        "to_node": "n1",
+        "label": "去n1"
+      }
+    ]
+  },
+  "expected": [
+    {
+      "code": "cycle",
+      "severity": "error",
+      "target": null
+    }
+  ]
+}

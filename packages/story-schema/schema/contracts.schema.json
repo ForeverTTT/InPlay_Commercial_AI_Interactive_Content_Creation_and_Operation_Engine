@@ -1,0 +1,1939 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "InPlayContracts",
+  "type": "object",
+  "properties": {
+    "StoryBrief": {
+      "$ref": "#/$defs/StoryBrief"
+    },
+    "CharacterProfile": {
+      "$ref": "#/$defs/CharacterProfile"
+    },
+    "CharacterBible": {
+      "$ref": "#/$defs/CharacterBible"
+    },
+    "PlotOutline": {
+      "$ref": "#/$defs/PlotOutline"
+    },
+    "GraphNode": {
+      "$ref": "#/$defs/GraphNode"
+    },
+    "GraphEdge": {
+      "$ref": "#/$defs/GraphEdge"
+    },
+    "StoryGraph": {
+      "$ref": "#/$defs/StoryGraph"
+    },
+    "DialogueLine": {
+      "$ref": "#/$defs/DialogueLine"
+    },
+    "SceneContent": {
+      "$ref": "#/$defs/SceneContent"
+    },
+    "VisualBrief": {
+      "$ref": "#/$defs/VisualBrief"
+    },
+    "Issue": {
+      "$ref": "#/$defs/Issue"
+    },
+    "ValidationReport": {
+      "$ref": "#/$defs/ValidationReport"
+    },
+    "PublishedGraph": {
+      "$ref": "#/$defs/PublishedGraph"
+    },
+    "BriefReady": {
+      "$ref": "#/$defs/BriefReady"
+    },
+    "CharacterAdded": {
+      "$ref": "#/$defs/CharacterAdded"
+    },
+    "CharacterUpdated": {
+      "$ref": "#/$defs/CharacterUpdated"
+    },
+    "AvatarReady": {
+      "$ref": "#/$defs/AvatarReady"
+    },
+    "NodeAdded": {
+      "$ref": "#/$defs/NodeAdded"
+    },
+    "EdgeAdded": {
+      "$ref": "#/$defs/EdgeAdded"
+    },
+    "NodeRemoved": {
+      "$ref": "#/$defs/NodeRemoved"
+    },
+    "EdgeRemoved": {
+      "$ref": "#/$defs/EdgeRemoved"
+    },
+    "NodeContent": {
+      "$ref": "#/$defs/NodeContent"
+    },
+    "ImageReady": {
+      "$ref": "#/$defs/ImageReady"
+    },
+    "Validation": {
+      "$ref": "#/$defs/Validation"
+    },
+    "Progress": {
+      "$ref": "#/$defs/Progress"
+    },
+    "StageChanged": {
+      "$ref": "#/$defs/StageChanged"
+    },
+    "JobError": {
+      "$ref": "#/$defs/JobError"
+    },
+    "JobDone": {
+      "$ref": "#/$defs/JobDone"
+    }
+  },
+  "$defs": {
+    "Act": {
+      "properties": {
+        "key": {
+          "description": "幕的 key，例如 act1",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "beats": {
+          "items": {
+            "$ref": "#/$defs/Beat"
+          },
+          "title": "Beats",
+          "type": "array"
+        },
+        "planned_nodes": {
+          "default": 4,
+          "description": "这一幕计划的节点数",
+          "title": "Planned Nodes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "beats"
+      ],
+      "title": "Act",
+      "type": "object"
+    },
+    "ArtStyle": {
+      "properties": {
+        "description": {
+          "description": "画风描述，可以直接拼进生图提示词，例如：电影感写实插画，冷暖对比光线",
+          "title": "Description",
+          "type": "string"
+        },
+        "palette": {
+          "description": "2–4 个主色调的十六进制色值，例如 #1E2A38",
+          "items": {
+            "type": "string"
+          },
+          "title": "Palette",
+          "type": "array"
+        },
+        "negative": {
+          "default": "",
+          "description": "不希望出现的画面元素",
+          "title": "Negative",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "title": "ArtStyle",
+      "type": "object"
+    },
+    "AvatarReady": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "avatar_ready",
+          "default": "avatar_ready",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "id",
+        "url"
+      ],
+      "title": "AvatarReady",
+      "type": "object"
+    },
+    "Beat": {
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "summary"
+      ],
+      "title": "Beat",
+      "type": "object"
+    },
+    "BranchPoint": {
+      "properties": {
+        "beat_key": {
+          "title": "Beat Key",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "rejoin_beat": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rejoin Beat"
+        }
+      },
+      "required": [
+        "beat_key",
+        "options"
+      ],
+      "title": "BranchPoint",
+      "type": "object"
+    },
+    "BriefReady": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "brief_ready",
+          "default": "brief_ready",
+          "title": "Type",
+          "type": "string"
+        },
+        "brief": {
+          "$ref": "#/$defs/StoryBrief"
+        }
+      },
+      "required": [
+        "job_id",
+        "brief"
+      ],
+      "title": "BriefReady",
+      "type": "object"
+    },
+    "CharacterAdded": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "character_added",
+          "default": "character_added",
+          "title": "Type",
+          "type": "string"
+        },
+        "character": {
+          "$ref": "#/$defs/CharacterProfile"
+        }
+      },
+      "required": [
+        "job_id",
+        "character"
+      ],
+      "title": "CharacterAdded",
+      "type": "object"
+    },
+    "CharacterBible": {
+      "properties": {
+        "locked": {
+          "title": "Locked",
+          "type": "boolean"
+        },
+        "characters": {
+          "items": {
+            "$ref": "#/$defs/CharacterProfile"
+          },
+          "title": "Characters",
+          "type": "array"
+        }
+      },
+      "required": [
+        "locked",
+        "characters"
+      ],
+      "title": "CharacterBible",
+      "type": "object"
+    },
+    "CharacterProfile": {
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "key": {
+          "description": "临时 key，例如 c1、c2",
+          "title": "Key",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "description": "身份，例如：留学生、房东",
+          "title": "Role",
+          "type": "string"
+        },
+        "narrative_function": {
+          "default": "other",
+          "enum": [
+            "protagonist",
+            "ally",
+            "antagonist",
+            "mentor",
+            "foil",
+            "other"
+          ],
+          "title": "Narrative Function",
+          "type": "string"
+        },
+        "personality": {
+          "description": "2–4 个性格关键词",
+          "items": {
+            "type": "string"
+          },
+          "title": "Personality",
+          "type": "array"
+        },
+        "motivation": {
+          "default": "",
+          "title": "Motivation",
+          "type": "string"
+        },
+        "secret": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret"
+        },
+        "speech_style": {
+          "default": "",
+          "description": "说话风格，写对白时会用到",
+          "title": "Speech Style",
+          "type": "string"
+        },
+        "relationships": {
+          "items": {
+            "$ref": "#/$defs/Relation"
+          },
+          "title": "Relationships",
+          "type": "array"
+        },
+        "bio": {
+          "default": "",
+          "description": "两三句话的简介",
+          "title": "Bio",
+          "type": "string"
+        },
+        "appearance": {
+          "default": "",
+          "description": "外貌描述：年龄、发型、服装、标志性特征，用于生成头像",
+          "title": "Appearance",
+          "type": "string"
+        },
+        "is_user_created": {
+          "default": false,
+          "title": "Is User Created",
+          "type": "boolean"
+        },
+        "avatar_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Avatar Url"
+        },
+        "sort_order": {
+          "default": 0,
+          "title": "Sort Order",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "role"
+      ],
+      "title": "CharacterProfile",
+      "type": "object"
+    },
+    "CharacterUpdated": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "character_updated",
+          "default": "character_updated",
+          "title": "Type",
+          "type": "string"
+        },
+        "character": {
+          "$ref": "#/$defs/CharacterProfile"
+        }
+      },
+      "required": [
+        "job_id",
+        "character"
+      ],
+      "title": "CharacterUpdated",
+      "type": "object"
+    },
+    "DialogueLine": {
+      "properties": {
+        "speaker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "说话角色的 id；旁白为 null",
+          "title": "Speaker"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "DialogueLine",
+      "type": "object"
+    },
+    "EdgeAdded": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "edge_added",
+          "default": "edge_added",
+          "title": "Type",
+          "type": "string"
+        },
+        "edge": {
+          "$ref": "#/$defs/GraphEdge"
+        }
+      },
+      "required": [
+        "job_id",
+        "edge"
+      ],
+      "title": "EdgeAdded",
+      "type": "object"
+    },
+    "EdgeRemoved": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "edge_removed",
+          "default": "edge_removed",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "id"
+      ],
+      "title": "EdgeRemoved",
+      "type": "object"
+    },
+    "EndingPlan": {
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "ending_type": {
+          "enum": [
+            "good",
+            "neutral",
+            "bad"
+          ],
+          "title": "Ending Type",
+          "type": "string"
+        },
+        "trigger": {
+          "title": "Trigger",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "ending_type",
+        "trigger"
+      ],
+      "title": "EndingPlan",
+      "type": "object"
+    },
+    "GraphEdge": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "from_node": {
+          "title": "From Node",
+          "type": "string"
+        },
+        "to_node": {
+          "title": "To Node",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "sort_order": {
+          "default": 0,
+          "title": "Sort Order",
+          "type": "integer"
+        },
+        "source": {
+          "default": "ai",
+          "enum": [
+            "ai",
+            "user"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "from_node",
+        "to_node",
+        "label"
+      ],
+      "title": "GraphEdge",
+      "type": "object"
+    },
+    "GraphNode": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary"
+        },
+        "act_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Act Ref"
+        },
+        "beat_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Beat Ref"
+        },
+        "narration": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Narration"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/DialogueLine"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "character_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Character Ids",
+          "type": "array"
+        },
+        "mood": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mood"
+        },
+        "choice_setup": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Choice Setup"
+        },
+        "visual_brief": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualBrief"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "is_start": {
+          "default": false,
+          "title": "Is Start",
+          "type": "boolean"
+        },
+        "is_ending": {
+          "default": false,
+          "title": "Is Ending",
+          "type": "boolean"
+        },
+        "ending_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "good",
+                "neutral",
+                "bad"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ending Type"
+        },
+        "content_status": {
+          "default": "empty",
+          "enum": [
+            "empty",
+            "writing",
+            "ready",
+            "failed"
+          ],
+          "title": "Content Status",
+          "type": "string"
+        },
+        "image_status": {
+          "default": "none",
+          "enum": [
+            "none",
+            "dirty",
+            "rendering",
+            "ready",
+            "failed"
+          ],
+          "title": "Image Status",
+          "type": "string"
+        },
+        "image_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image Url"
+        },
+        "source": {
+          "default": "ai",
+          "enum": [
+            "ai",
+            "user"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "pos": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "title"
+      ],
+      "title": "GraphNode",
+      "type": "object"
+    },
+    "ImageReady": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "image_ready",
+          "default": "image_ready",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "id",
+        "url"
+      ],
+      "title": "ImageReady",
+      "type": "object"
+    },
+    "Issue": {
+      "properties": {
+        "code": {
+          "enum": [
+            "cycle",
+            "no_start",
+            "multi_start",
+            "out_degree_low",
+            "out_degree_high",
+            "ending_has_out_edges",
+            "too_few_endings",
+            "unreachable",
+            "dead_end",
+            "duplicate_edge",
+            "self_loop",
+            "unknown_speaker",
+            "unknown_character",
+            "empty_content",
+            "missing_image",
+            "image_dirty",
+            "moderation_blocked",
+            "node_count_range",
+            "ending_count_range",
+            "depth_range"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "title": "Issue",
+      "type": "object"
+    },
+    "JobDone": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "done",
+          "default": "done",
+          "title": "Type",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "done",
+            "failed",
+            "cancelled"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "status"
+      ],
+      "title": "JobDone",
+      "type": "object"
+    },
+    "JobError": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "error",
+          "default": "error",
+          "title": "Type",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        }
+      },
+      "required": [
+        "job_id",
+        "code",
+        "message"
+      ],
+      "title": "JobError",
+      "type": "object"
+    },
+    "NodeAdded": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "node_added",
+          "default": "node_added",
+          "title": "Type",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/GraphNode"
+        }
+      },
+      "required": [
+        "job_id",
+        "node"
+      ],
+      "title": "NodeAdded",
+      "type": "object"
+    },
+    "NodeContent": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "node_content",
+          "default": "node_content",
+          "title": "Type",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/GraphNode"
+        }
+      },
+      "required": [
+        "job_id",
+        "node"
+      ],
+      "title": "NodeContent",
+      "type": "object"
+    },
+    "NodeRemoved": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "node_removed",
+          "default": "node_removed",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "id"
+      ],
+      "title": "NodeRemoved",
+      "type": "object"
+    },
+    "PlotOutline": {
+      "properties": {
+        "central_conflict": {
+          "title": "Central Conflict",
+          "type": "string"
+        },
+        "acts": {
+          "description": "3 幕",
+          "items": {
+            "$ref": "#/$defs/Act"
+          },
+          "title": "Acts",
+          "type": "array"
+        },
+        "branch_plan": {
+          "items": {
+            "$ref": "#/$defs/BranchPoint"
+          },
+          "title": "Branch Plan",
+          "type": "array"
+        },
+        "endings_plan": {
+          "description": "3–5 个结局",
+          "items": {
+            "$ref": "#/$defs/EndingPlan"
+          },
+          "title": "Endings Plan",
+          "type": "array"
+        },
+        "must_include_coverage": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Must Include Coverage",
+          "type": "object"
+        }
+      },
+      "required": [
+        "central_conflict",
+        "acts",
+        "endings_plan"
+      ],
+      "title": "PlotOutline",
+      "type": "object"
+    },
+    "Point": {
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "Point",
+      "type": "object"
+    },
+    "Progress": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "progress",
+          "default": "progress",
+          "title": "Type",
+          "type": "string"
+        },
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        },
+        "done": {
+          "default": 0,
+          "title": "Done",
+          "type": "integer"
+        },
+        "total": {
+          "default": 0,
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "job_id",
+        "step"
+      ],
+      "title": "Progress",
+      "type": "object"
+    },
+    "PublishedCharacter": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "bio": {
+          "default": "",
+          "title": "Bio",
+          "type": "string"
+        },
+        "avatar_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Avatar Url"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role"
+      ],
+      "title": "PublishedCharacter",
+      "type": "object"
+    },
+    "PublishedEdge": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "from": {
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "sort_order": {
+          "default": 0,
+          "title": "Sort Order",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "label"
+      ],
+      "title": "PublishedEdge",
+      "type": "object"
+    },
+    "PublishedGraph": {
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "story": {
+          "$ref": "#/$defs/PublishedStory"
+        },
+        "characters": {
+          "items": {
+            "$ref": "#/$defs/PublishedCharacter"
+          },
+          "title": "Characters",
+          "type": "array"
+        },
+        "start_node": {
+          "title": "Start Node",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/PublishedNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/PublishedEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        }
+      },
+      "required": [
+        "story",
+        "characters",
+        "start_node",
+        "nodes",
+        "edges"
+      ],
+      "title": "PublishedGraph",
+      "type": "object"
+    },
+    "PublishedNode": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "act_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Act Ref"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/DialogueLine"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "character_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Character Ids",
+          "type": "array"
+        },
+        "image_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Image Url"
+        },
+        "is_ending": {
+          "default": false,
+          "title": "Is Ending",
+          "type": "boolean"
+        },
+        "ending_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "good",
+                "neutral",
+                "bad"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ending Type"
+        },
+        "pos": {
+          "$ref": "#/$defs/Point"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "narration",
+        "image_url",
+        "pos"
+      ],
+      "title": "PublishedNode",
+      "type": "object"
+    },
+    "PublishedStory": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "logline": {
+          "default": "",
+          "title": "Logline",
+          "type": "string"
+        },
+        "tone": {
+          "default": "",
+          "title": "Tone",
+          "type": "string"
+        },
+        "art_style": {
+          "default": "",
+          "title": "Art Style",
+          "type": "string"
+        },
+        "palette": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Palette",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "PublishedStory",
+      "type": "object"
+    },
+    "Relation": {
+      "properties": {
+        "target": {
+          "description": "生成时是对方角色的 key，写库后是角色 uuid",
+          "title": "Target",
+          "type": "string"
+        },
+        "relation": {
+          "description": "关系，例如：室友、暗中竞争",
+          "title": "Relation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "relation"
+      ],
+      "title": "Relation",
+      "type": "object"
+    },
+    "SafetyFlags": {
+      "properties": {
+        "allowed": {
+          "default": true,
+          "title": "Allowed",
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "title": "SafetyFlags",
+      "type": "object"
+    },
+    "SceneContent": {
+      "properties": {
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "narration": {
+          "description": "场景描述，100–250 字，第二人称或第三人称",
+          "title": "Narration",
+          "type": "string"
+        },
+        "lines": {
+          "description": "3–8 句对白",
+          "items": {
+            "$ref": "#/$defs/DialogueLine"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "mood": {
+          "title": "Mood",
+          "type": "string"
+        },
+        "choice_setup": {
+          "description": "让出边的选项在剧情上顺理成章的铺垫",
+          "title": "Choice Setup",
+          "type": "string"
+        },
+        "visual_brief": {
+          "$ref": "#/$defs/VisualBrief"
+        }
+      },
+      "required": [
+        "node_id",
+        "narration",
+        "lines",
+        "mood",
+        "choice_setup",
+        "visual_brief"
+      ],
+      "title": "SceneContent",
+      "type": "object"
+    },
+    "Setting": {
+      "properties": {
+        "time": {
+          "description": "故事发生的时间",
+          "title": "Time",
+          "type": "string"
+        },
+        "place": {
+          "description": "故事发生的地点",
+          "title": "Place",
+          "type": "string"
+        },
+        "world_rules": {
+          "description": "世界里的规则或背景事实",
+          "items": {
+            "type": "string"
+          },
+          "title": "World Rules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "time",
+        "place"
+      ],
+      "title": "Setting",
+      "type": "object"
+    },
+    "StageChanged": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "stage_changed",
+          "default": "stage_changed",
+          "title": "Type",
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "idea",
+            "characters",
+            "characters_locked",
+            "storyline",
+            "storyline_confirmed",
+            "rendered",
+            "published"
+          ],
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "stage"
+      ],
+      "title": "StageChanged",
+      "type": "object"
+    },
+    "StoryBrief": {
+      "properties": {
+        "title_candidates": {
+          "description": "2–3 个标题备选，每个不超过 15 个字",
+          "items": {
+            "type": "string"
+          },
+          "title": "Title Candidates",
+          "type": "array"
+        },
+        "title": {
+          "description": "当前采用的标题，默认等于第一个候选",
+          "title": "Title",
+          "type": "string"
+        },
+        "logline": {
+          "description": "一句话简介，不超过 60 字",
+          "title": "Logline",
+          "type": "string"
+        },
+        "genre": {
+          "title": "Genre",
+          "type": "string"
+        },
+        "purpose": {
+          "enum": [
+            "entertain",
+            "educate",
+            "promote",
+            "other"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "setting": {
+          "$ref": "#/$defs/Setting"
+        },
+        "tone": {
+          "description": "基调，例如：紧张而温暖",
+          "title": "Tone",
+          "type": "string"
+        },
+        "themes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Themes",
+          "type": "array"
+        },
+        "must_include": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Must Include",
+          "type": "array"
+        },
+        "must_avoid": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Must Avoid",
+          "type": "array"
+        },
+        "target_shape": {
+          "$ref": "#/$defs/TargetShape"
+        },
+        "art_style": {
+          "$ref": "#/$defs/ArtStyle"
+        },
+        "language": {
+          "default": "zh",
+          "title": "Language",
+          "type": "string"
+        },
+        "open_questions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Open Questions",
+          "type": "array"
+        },
+        "safety": {
+          "$ref": "#/$defs/SafetyFlags"
+        }
+      },
+      "required": [
+        "title_candidates",
+        "title",
+        "logline",
+        "genre",
+        "purpose",
+        "setting",
+        "tone",
+        "art_style"
+      ],
+      "title": "StoryBrief",
+      "type": "object"
+    },
+    "StoryGraph": {
+      "properties": {
+        "story_id": {
+          "title": "Story Id",
+          "type": "string"
+        },
+        "revision": {
+          "default": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/GraphNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/GraphEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        }
+      },
+      "required": [
+        "story_id"
+      ],
+      "title": "StoryGraph",
+      "type": "object"
+    },
+    "TargetShape": {
+      "properties": {
+        "node_count": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Node Count",
+          "type": "array"
+        },
+        "ending_count": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Ending Count",
+          "type": "array"
+        },
+        "depth": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Depth",
+          "type": "array"
+        },
+        "minutes": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Minutes",
+          "type": "array"
+        }
+      },
+      "title": "TargetShape",
+      "type": "object"
+    },
+    "Validation": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "validation",
+          "default": "validation",
+          "title": "Type",
+          "type": "string"
+        },
+        "report": {
+          "$ref": "#/$defs/ValidationReport"
+        }
+      },
+      "required": [
+        "job_id",
+        "report"
+      ],
+      "title": "Validation",
+      "type": "object"
+    },
+    "ValidationReport": {
+      "properties": {
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "title": "ValidationReport",
+      "type": "object"
+    },
+    "VisualBrief": {
+      "properties": {
+        "setting": {
+          "description": "场景：地点、时间、天气",
+          "title": "Setting",
+          "type": "string"
+        },
+        "characters_present": {
+          "description": "画面里出现的角色 id",
+          "items": {
+            "type": "string"
+          },
+          "title": "Characters Present",
+          "type": "array"
+        },
+        "composition": {
+          "default": "",
+          "description": "构图，例如：中景，主角在画面左侧",
+          "title": "Composition",
+          "type": "string"
+        },
+        "lighting": {
+          "default": "",
+          "description": "光线",
+          "title": "Lighting",
+          "type": "string"
+        },
+        "mood": {
+          "default": "",
+          "description": "氛围",
+          "title": "Mood",
+          "type": "string"
+        }
+      },
+      "required": [
+        "setting"
+      ],
+      "title": "VisualBrief",
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# 评估配置（项目思路第 17 节、Agent 架构方案第 9 节）
+# 每个配置 = 一组 FeatureFlags；run_generation.py --config <名字> 运行。
+# baseline_b 不走多 agent 引擎，而是 baselines/single_prompt.py：单个提示词让模型直接写出整个故事（没有角色锁定、结构规则和核验）。
+
+full:
+  description: 完整系统（P0 线上配置）
+  flags: {}
+
+no_character_lock:
+  description: 去掉角色锁定（生成故事线时不提供角色设定，让模型自由创造角色）
+  flags: {character_lock: false}
+
+no_graph_validator:
+  description: 去掉结构校验和修复
+  flags: {graph_validator: false}
+
+no_reference_images:
+  description: 生图不用头像作参考（角色一致性对比；需要 --images）
+  flags: {reference_images: false}
+
+baseline_b:
+  description: baseline (b)：单个提示词生成整个故事
+  baseline: single_prompt

@@ -1,0 +1,52 @@
+"""依赖容器（工程架构设计 10.2）。LangGraph 节点通过 config["configurable"]["deps"] 拿到它。"""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+from typing import Any
+
+from langchain_core.runnables import RunnableConfig
+
+from .contracts import Progress
+from .llm import CostLedger, LLMSettings, StructuredCaller
+from .orchestrator.flags import FeatureFlags
+from .ports import AssetStore, Clock, EventSink, JobCancelled, StoryStore, SystemClock
+from .tools.image import ImageClient
+from .tools.moderation import Moderator
+from .tools.prompts import PromptLibrary
+
+
+@dataclass
+class EngineDeps:
+    store: StoryStore
+    assets: AssetStore
+    events: EventSink
+    llm: StructuredCaller
+    images: ImageClient
+    moderation: Moderator
+    prompts: PromptLibrary
+    flags: FeatureFlags
+    settings: LLMSettings
+    job_id: str
+    story_id: str
+    clock: Clock = field(default_factory=SystemClock)
+    ledger: CostLedger = field(default_factory=CostLedger)
+    image_sem: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(8))
+
+    def event(self, cls, **kw) -> Any:
+        return cls(job_id=self.job_id, **kw)
+
+    async def emit(self, cls, **kw) -> None:
+        await self.events.emit(self.event(cls, **kw))
+
+    async def progress(self, step: str, label: str, done: int = 0, total: int = 0) -> None:
+        await self.store.update_progress(self.job_id, {"step": step, "label": label, "done": done, "total": total})
+        await self.emit(Progress, step=step, label=label, done=done, total=total)
+
+    async def check_cancelled(self) -> None:
+        if await self.store.is_cancelled(self.job_id):
+            raise JobCancelled(self.job_id)
+
+
+def deps_of(config: RunnableConfig) -> EngineDeps:
+    return config["configurable"]["deps"]

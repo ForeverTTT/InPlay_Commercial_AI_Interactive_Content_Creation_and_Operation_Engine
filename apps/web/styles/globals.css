@@ -1,0 +1,263 @@
+@import "./tokens.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-family: Inter, "Noto Sans SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: rgba(200, 164, 100, 0.35);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+*:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+@layer components {
+  /* 小标签：无衬线、12 号、字距 0.12em（界面设计 4.2） */
+  .tag {
+    @apply font-sans text-xs tracking-label text-t2;
+  }
+  .num {
+    font-family: Inter, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .panel {
+    @apply bg-bg1 border border-line;
+  }
+  .hairline {
+    border-color: var(--line);
+  }
+  .fade-bottom {
+    background: var(--fade-bottom);
+  }
+  .underline-input {
+    @apply w-full bg-transparent border-0 border-b border-line text-t1 outline-none transition-colors duration-mid ease-cine;
+  }
+  .underline-input:focus {
+    border-color: var(--gold);
+  }
+  .underline-input::placeholder {
+    color: var(--text-3);
+  }
+}
+
+/* 加载占位：慢慢扫过的微光（不用旋转圈） */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(232, 228, 218, 0.06) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: shimmer 2.4s var(--ease) infinite;
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* 场景图缓慢推镜：12 秒内从 1.00 放大到 1.05 */
+.kenburns {
+  animation: kenburns 12s linear forwards;
+  transform-origin: 50% 45%;
+}
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+/* 生成中的内容依次浮现：透明度 0 → 1，向上移动 8px */
+.rise {
+  animation: rise 240ms var(--ease) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-in {
+  animation: fadein 480ms var(--ease) both;
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 地图画布：淡淡的等高线纹理（不透明度 4%） */
+.contour {
+  background-color: var(--bg-0);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'><g fill='none' stroke='%23E8E4DA' stroke-opacity='0.04' stroke-width='1'><path d='M-50 120 C 80 60, 160 180, 300 120 S 520 40, 650 130'/><path d='M-50 170 C 90 110, 170 230, 310 170 S 530 90, 650 180'/><path d='M-50 260 C 60 210, 180 330, 300 270 S 540 200, 650 280'/><path d='M-50 330 C 100 280, 200 390, 320 340 S 520 280, 650 350'/><path d='M-50 430 C 70 380, 190 500, 300 440 S 520 380, 650 450'/><path d='M-50 500 C 90 450, 210 560, 320 510 S 540 450, 650 520'/><circle cx='430' cy='300' r='60'/><circle cx='430' cy='300' r='100'/><circle cx='130' cy='460' r='45'/></g></svg>");
+}
+.vignette {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(5, 6, 7, 0.65) 100%);
+}
+
+/* React Flow 覆盖：只保留我们自己的样式 */
+.react-flow__attribution {
+  display: none;
+}
+.react-flow__handle {
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--bg-2);
+  border: 1px solid var(--teal);
+  opacity: 0;
+  transition: opacity 120ms var(--ease);
+}
+.react-flow__node:hover .react-flow__handle,
+.react-flow__node.selected .react-flow__handle {
+  opacity: 1;
+}
+.react-flow__minimap {
+  background: var(--bg-1) !important;
+  border: 1px solid var(--line);
+}
+.react-flow__selection {
+  background: rgba(200, 164, 100, 0.06);
+  border: 1px solid var(--gold);
+}
+.react-flow__edge-path {
+  transition: stroke 240ms var(--ease), stroke-width 240ms var(--ease);
+}
+.react-flow__pane {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kenburns,
+  .rise,
+  .shimmer::after {
+    animation: none !important;
+  }
+  .flow-dot {
+    display: none;
+  }
+}
+
+/* 只做电脑网页端（界面设计 12）：小于 1024 宽显示提示 */
+@media (max-width: 1023px) {
+  .desktop-only {
+    display: none;
+  }
+  .narrow-notice {
+    display: flex !important;
+  }
+}
+
+/* 边上的光点：沿路径移动（FlowEdge 里用 SVG animateMotion） */
+.flow-dot {
+  pointer-events: none;
+}
+
+/* 地图节点发光：外圈 box-shadow（地图里唯一允许的阴影，界面设计 4.3） */
+.node-glow {
+  transition: box-shadow 240ms var(--ease), border-color 240ms var(--ease), opacity 240ms var(--ease);
+}
+.node-glow.teal {
+  box-shadow: var(--glow-teal);
+}
+.node-glow.teal:hover {
+  box-shadow: 0 0 24px rgba(111, 168, 168, 0.48), 0 0 2px rgba(111, 168, 168, 0.7);
+}
+.node-glow.gold {
+  box-shadow: var(--glow-gold);
+}
+.node-glow.ember {
+  box-shadow: var(--glow-ember);
+}
+
+/* 打字机光标 */
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--gold);
+  opacity: 0.7;
+}
+
+/* 黑场过渡 */
+.blackout {
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  pointer-events: none;
+  transition: opacity 300ms var(--ease);
+  z-index: 75;
+}
+
+/* 节点在依次浮现时的错开动画 */
+.stagger > * {
+  animation: rise 240ms var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > * {
+    animation: none !important;
+  }
+}
+
+/* 小地图里的节点颜色（SVG 属性不能用 var()，用 class 覆盖） */
+.react-flow__minimap-node {
+  fill: var(--line);
+}
+.react-flow__minimap-node.mm-teal {
+  fill: var(--teal);
+  fill-opacity: 0.55;
+}
+.react-flow__minimap-node.mm-gold {
+  fill: var(--gold);
+}
+.react-flow__minimap-node.mm-ember {
+  fill: var(--ember);
+}
+.react-flow__minimap-mask {
+  fill: rgba(5, 6, 7, 0.6);
+}
+.react-flow__node {
+  cursor: pointer;
+}
+.react-flow__node.draggable {
+  cursor: grab;
+}
+.react-flow__edge.selectable {
+  cursor: pointer;
+}

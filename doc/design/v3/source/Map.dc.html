@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>InPlay 故事地图</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&amp;family=Cinzel:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Serif+SC:wght@600;700;900&amp;display=swap">
+<style>
+body{margin:0;background:#07080a}
+a{color:inherit;text-decoration:none}a:hover{opacity:0.8}
+</style>
+</helmet>
+<div style="--bg: #07080a; --bg2: #0d0f12; --bg3: #14171b; --ink: #ede5d5; --ink2: #bdb4a3; --ink3: #8d8577; --ink4: #5b564e; --line: rgba(237,229,213,0.10); --line2: rgba(237,229,213,0.20); --gold: #c9a35b; --gold-text: #d9b46c; --teal: #5f9ea0; --ember: #c4553d; --moss: #86a86f; --good: #a3c48e; --bad: #e3907b; --d0: #35576a; --d1: #5f9ea0; --d2: #c9a35b; --d3: #c4553d; --glass: rgba(13,15,18,0.52); --glass-line: rgba(237,229,213,0.14); --glass-hi: rgba(255,255,255,0.10); --shadow: rgba(0,0,0,0.55); --btn-top: #e6c788; --btn-bot: #b38a45; --btn-ink: #0b0906; --btn-hi: rgba(255,248,230,0.55); --scrim: 7,8,10; --grain-mode: overlay; --grain-op: 0.10; --grade-a: rgba(24,72,82,0.30); --grade-b: rgba(150,92,30,0.18); --photo: contrast(1.08) saturate(0.86) brightness(0.92); --flare: rgba(140,190,205,0.55); position: relative; min-height: 900px; height: 900px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Noto Sans SC', system-ui, sans-serif; font-weight: 300; display: flex; flex-direction: column">
+
+  <header style="position: relative; z-index: 2; flex: none; height: 64px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); background: var(--bg)">
+    <div style="display: flex; align-items: center; gap: 16px; min-width: 0">
+      <a href="#" aria-label="InPlay 首页" style="display: flex; align-items: center; gap: 10px; color: var(--ink)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="fill: none; stroke: var(--gold); stroke-width: 1.2"><circle cx="12" cy="12" r="10.5"></circle><path d="M10 8.2 L16 12 L10 15.8 Z" style="fill: var(--gold); stroke: none"></path></svg><span style="font-family: 'Cinzel Decorative', serif; font-size: 19px; font-weight: 700; letter-spacing: 0.06em">InPlay</span></a>
+      <span aria-hidden="true" style="width: 1px; height: 18px; background: var(--line2)"></span>
+      <span style="font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 700; letter-spacing: 0.06em; color: var(--ink)">慕尼黑没有童话</span>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">DRAFT · SAVED</span>
+    </div>
+    <ol aria-label="创作步骤" style="margin: 0; padding: 0; list-style: none; display: flex; align-items: center; gap: 30px; font-size: 13px; font-weight: 400; letter-spacing: 0.16em">
+      <li style="display: flex; align-items: baseline; gap: 8px; color: var(--ink3)"><span style="font-family: Cinzel, serif; font-size: 14px; font-weight: 700; color: var(--gold-text)">I</span>设定</li>
+      <li style="display: flex; align-items: baseline; gap: 8px; color: var(--ink3)"><span style="font-family: Cinzel, serif; font-size: 14px; font-weight: 700; color: var(--gold-text)">II</span>角色</li>
+      <li aria-current="step" style="position: relative; display: flex; align-items: baseline; gap: 8px; padding: 6px 0; color: var(--ink)"><span style="font-family: Cinzel, serif; font-size: 14px; font-weight: 700; color: var(--gold-text)">III</span>故事线<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold); box-shadow: 0 0 8px var(--gold)"></span></li>
+      <li style="display: flex; align-items: baseline; gap: 8px; color: var(--ink4)"><span style="font-family: Cinzel, serif; font-size: 14px; font-weight: 700">IV</span>画面</li>
+      <li style="display: flex; align-items: baseline; gap: 8px; color: var(--ink4)"><span style="font-family: Cinzel, serif; font-size: 14px; font-weight: 700">V</span>发布</li>
+    </ol>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <button type="button" aria-label="切换到浅色模式" style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); color: var(--ink2); cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+      <button type="button" style="height: 38px; padding: 0 18px; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); color: var(--ink); font-size: 13px; font-weight: 400; letter-spacing: 0.14em; cursor: pointer">试玩</button>
+      <button type="button" style="height: 38px; padding: 0 18px; border: none; border-radius: 2px; background: linear-gradient(180deg, var(--btn-top), var(--btn-bot)); color: var(--btn-ink); box-shadow: inset 0 1px 0 var(--btn-hi), 0 10px 24px var(--shadow); font-family: 'Noto Serif SC', serif; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; cursor: pointer">确认故事线</button>
+    </div>
+  </header>
+
+  <section aria-label="故事地图" style="position: relative; flex: 1; overflow: hidden; background-color: var(--bg); background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 24px 24px">
+    <div style="position: absolute; left: 0; top: 0; width: 1440px; height: 780px">
+      <div aria-hidden="true" style="position: absolute; left: 440px; top: 0; width: 440px; height: 780px; background: var(--bg2); opacity: 0.55; border-left: 1px solid var(--line); border-right: 1px solid var(--line)"></div>
+      <div aria-hidden="true" style="position: absolute; left: 1320px; top: 0; width: 120px; height: 780px; background: var(--bg2); opacity: 0.55; border-left: 1px solid var(--line)"></div>
+      <div style="position: absolute; left: 0; top: 0; width: 1440px; height: 40px; display: flex">
+        <span style="width: 440px; padding: 16px 0 0 40px; box-sizing: border-box; display: flex; gap: 12px; align-items: baseline"><span style="font-family: Cinzel, serif; font-size: 13px; font-weight: 700; color: var(--gold-text)">ACT I</span><span style="font-size: 12px; letter-spacing: 0.2em; color: var(--ink3)">第一幕</span></span>
+        <span style="width: 440px; padding: 16px 0 0 40px; box-sizing: border-box; display: flex; gap: 12px; align-items: baseline"><span style="font-family: Cinzel, serif; font-size: 13px; font-weight: 700; color: var(--gold-text)">ACT II</span><span style="font-size: 12px; letter-spacing: 0.2em; color: var(--ink3)">第二幕</span></span>
+        <span style="width: 440px; padding: 16px 0 0 40px; box-sizing: border-box; display: flex; gap: 12px; align-items: baseline"><span style="font-family: Cinzel, serif; font-size: 13px; font-weight: 700; color: var(--gold-text)">ACT III</span><span style="font-size: 12px; letter-spacing: 0.2em; color: var(--ink3)">第三幕</span></span>
+        <span style="padding: 16px 0 0 24px; display: flex; gap: 12px; align-items: baseline"><span style="font-family: Cinzel, serif; font-size: 13px; font-weight: 700; color: var(--gold-text)">FINALE</span></span>
+      </div>
+
+      <svg aria-hidden="true" width="1440" height="780" viewBox="0 0 1440 780" style="position: absolute; left: 0; top: 0">
+        <g style="fill: none; stroke: var(--teal); stroke-width: 1; stroke-opacity: 0.55">
+          <path d="M208,370 C238,370 230,240 260,240"></path>
+          <path d="M208,370 C600,370 1000,700 1440,700"></path>
+          <path d="M428,240 C564,240 564,370 700,370"></path>
+          <path d="M428,240 C674,240 674,310 920,310"></path>
+          <path d="M868,370 C898,370 890,520 920,520"></path>
+          <path d="M868,370 C898,370 890,310 920,310"></path>
+          <path d="M868,130 C898,130 890,120 920,120"></path>
+          <path d="M868,130 C898,130 890,310 920,310"></path>
+          <path d="M1088,310 L1140,310"></path>
+          <path d="M1088,520 C1118,520 1110,530 1140,530"></path>
+          <path d="M1088,120 C1250,120 1300,160 1440,160"></path>
+          <path d="M1308,310 C1370,310 1380,300 1440,300"></path>
+          <path d="M1308,310 C1370,310 1380,420 1440,420"></path>
+          <path d="M1308,530 C1370,530 1380,560 1440,560"></path>
+        </g>
+        <g style="fill: none; stroke: var(--gold-text); stroke-width: 1.6; filter: drop-shadow(0 0 4px var(--gold))">
+          <path d="M428,240 L480,240"></path>
+          <path d="M648,240 C678,240 670,130 700,130"></path>
+          <path d="M648,240 C678,240 670,370 700,370"></path>
+          <path d="M648,240 C784,240 784,310 920,310"></path>
+        </g>
+        <g style="fill: var(--gold-text); filter: drop-shadow(0 0 4px var(--gold))">
+          <circle cx="455" cy="240" r="2.2"></circle>
+          <circle cx="676" cy="180" r="2.2"></circle>
+          <circle cx="673" cy="320" r="2.2"></circle>
+          <circle cx="800" cy="283" r="2.2"></circle>
+          <circle cx="880" cy="302" r="2.2"></circle>
+        </g>
+        <g style="fill: var(--teal); filter: drop-shadow(0 0 3px var(--teal))">
+          <circle cx="560" cy="290" r="1.8"></circle>
+          <circle cx="980" cy="560" r="1.8"></circle>
+          <circle cx="1220" cy="135" r="1.8"></circle>
+        </g>
+      </svg>
+
+      <div style="position: absolute; left: 40px; top: 323px; width: 168px; height: 94px; box-sizing: border-box; padding: 10px 12px; background: var(--bg2); box-shadow: 0 0 0 1px var(--gold), 0 0 26px -6px var(--gold); display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">SC.01 · ACT I</span>
+        <span style="font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink)">失约的接机</span>
+        <span style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; gap: 2px"><img src="/_blob/4c61a34a86811c5cfedf9c9d373473b4" alt="林远舟" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"></span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 6px var(--gold)"></span></span>
+      </div>
+      <span aria-hidden="true" style="position: absolute; left: 12px; top: 360px; width: 20px; height: 20px; box-sizing: border-box; box-shadow: 0 0 0 1px var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif SC', serif; font-size: 11px; font-weight: 700; color: var(--gold-text)">序</span>
+
+      <div style="position: absolute; left: 260px; top: 193px; width: 168px; height: 94px; box-sizing: border-box; padding: 10px 12px; background: var(--bg2); box-shadow: 0 0 0 1px var(--teal), 0 0 22px -6px var(--teal); display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">SC.02 · ACT I</span>
+        <span style="font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink)">临时宿舍的警告</span>
+        <span style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; gap: 2px"><img src="/_blob/4c61a34a86811c5cfedf9c9d373473b4" alt="林远舟" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"></span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 6px var(--gold)"></span></span>
+      </div>
+
+      <div style="position: absolute; left: 480px; top: 193px; width: 168px; height: 94px; box-sizing: border-box; padding: 10px 12px; background: var(--bg3); box-shadow: 0 0 0 1px var(--gold-text), 0 0 34px -4px var(--gold); display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--gold-text)">SC.03 · ACT II</span>
+        <span style="font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 900; color: var(--ink)">汉娜的指导</span>
+        <span style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; gap: 2px"><img src="/_blob/4c61a34a86811c5cfedf9c9d373473b4" alt="林远舟" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"><span style="width: 16px; height: 20px; box-sizing: border-box; box-shadow: 0 0 0 1px var(--line2); background: var(--bg); display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif SC', serif; font-size: 9px; font-weight: 700; color: var(--ink2)">汉</span></span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 6px var(--gold)"></span></span>
+      </div>
+      <ol aria-label="「汉娜的指导」的选项" style="position: absolute; left: 480px; top: 298px; width: 212px; margin: 0; padding: 6px 0; list-style: none; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 18px 44px var(--shadow); font-size: 12px; font-weight: 400">
+        <li style="display: flex; gap: 8px; padding: 6px 12px; color: var(--ink)"><span style="font-family: Cinzel, serif; font-weight: 700; color: var(--gold-text)">I</span><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">联系陈俊杰，给他一个解释的机会</span></li>
+        <li style="padding: 0 12px 6px 28px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3)">→ 中介的道歉</li>
+        <li style="display: flex; gap: 8px; padding: 6px 12px; color: var(--ink); border-top: 1px solid var(--line)"><span style="font-family: Cinzel, serif; font-weight: 700; color: var(--gold-text)">II</span><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">先在网上看看华人圈的房源</span></li>
+        <li style="padding: 0 12px 6px 28px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3)">→ 网络寻房</li>
+        <li style="display: flex; gap: 8px; padding: 6px 12px; color: var(--ink); border-top: 1px solid var(--line)"><span style="font-family: Cinzel, serif; font-weight: 700; color: var(--gold-text)">III</span><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">直接去房屋公司咨询</span></li>
+        <li style="padding: 0 12px 6px 28px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3)">→ 正规渠道</li>
+      </ol>
+
+      <div style="position: absolute; left: 700px; top: 83px; width: 168px; height: 94px; box-sizing: border-box; padding: 10px 12px; background: var(--bg2); box-shadow: 0 0 0 1px var(--teal), 0 0 22px -6px var(--teal); display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">SC.04 · ACT II</span>
+        <span style="font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink)">中介的道歉</span>
+        <span style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; gap: 2px"><img src="/_blob/4c61a34a86811c5cfedf9c9d373473b4" alt="林远舟" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"><img src="/_blob/17a5d06209ad52aa8bd24283653bc63d" alt="陈俊杰" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"></span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 6px var(--gold)"></span></span>
+      </div>
+
+      <div style="position: absolute; left: 700px; top: 323px; width: 168px; height: 94px; box-sizing: border-box; padding: 10px 12px; background: var(--bg2); box-shadow: 0 0 0 1px var(--teal), 0 0 22px -6px var(--teal); display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">SC.05 · ACT II</span>
+        <span style="font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink)">网络寻房</span>
+        <span style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; gap: 2px"><img src="/_blob/4c61a34a86811c5cfedf9c9d373473b4" alt="林远舟" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"></span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 6px var(--gold)"></span></span>
+      </div>
+
+      <div style="position: absolute; left: 920px; top: 73px; width: 168px; height: 94px; box-sizing: border-box; padding: 10px 12px; background: var(--bg2); box-shadow: 0 0 0 1px var(--line2); display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">SC.06 · ACT III</span>
+        <span style="font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink)">陈俊杰的补救</span>
+        <span style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; gap: 2px"><img src="/_blob/17a5d06209ad52aa8bd24283653bc63d" alt="陈俊杰" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"></span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 6px var(--gold)"></span></span>
+      </div>
+
+      <div style="position: absolute; left: 920px; top: 263px; width: 168px; height: 94px; box-sizing: border-box; padding: 10px 12px; background: var(--bg2); box-shadow: 0 0 0 1px var(--teal), 0 0 22px -6px var(--teal); display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">SC.07 · ACT III</span>
+        <span style="font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink)">正规渠道</span>
+        <span style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; gap: 2px"><img src="/_blob/4c61a34a86811c5cfedf9c9d373473b4" alt="林远舟" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"><img src="/_blob/8d82d8f3a55d2c69686af7c13a7686d5" alt="克劳斯·穆勒" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"></span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 6px var(--gold)"></span></span>
+      </div>
+
+      <div style="position: absolute; left: 920px; top: 473px; width: 168px; height: 94px; box-sizing: border-box; padding: 10px 12px; background: var(--bg2); box-shadow: 0 0 0 1px var(--ember), 0 0 26px -4px var(--ember); display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">SC.08 · ACT III</span>
+        <span style="font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink)">诱人的私人房源</span>
+        <span style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; gap: 2px"><img src="/_blob/4c61a34a86811c5cfedf9c9d373473b4" alt="林远舟" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"></span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 6px var(--gold)"></span></span>
+      </div>
+      <span style="position: absolute; left: 1080px; top: 465px; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; background: var(--ember); box-shadow: 0 0 10px var(--ember); font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; color: #fff6ea">1</span>
+
+      <div style="position: absolute; left: 1140px; top: 263px; width: 168px; height: 94px; box-sizing: border-box; padding: 10px 12px; background: var(--bg2); box-shadow: 0 0 0 1px var(--line2); display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">SC.09 · ACT III</span>
+        <span style="font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink)">严谨的德国合同</span>
+        <span style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; gap: 2px"><img src="/_blob/8d82d8f3a55d2c69686af7c13a7686d5" alt="克劳斯·穆勒" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"></span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 6px var(--gold)"></span></span>
+      </div>
+      <div role="tooltip" style="position: absolute; left: 1100px; top: 116px; width: 252px; padding: 14px 16px; box-sizing: border-box; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 18px 44px var(--shadow); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">PREVIEW · SC.09</span>
+        <span style="display: flex; gap: 10px; align-items: flex-start"><img src="/_blob/8d82d8f3a55d2c69686af7c13a7686d5" alt="" style="width: 26px; height: 32px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"><span style="font-size: 13px; line-height: 1.7; color: var(--ink2)"><span style="display: block; font-family: 'Noto Serif SC', serif; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: var(--gold-text)">克劳斯·穆勒</span>[这一幕的第一句对白]</span></span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: var(--ink3)">双击编辑 · 空格从这一幕试玩</span>
+      </div>
+
+      <div style="position: absolute; left: 1140px; top: 483px; width: 168px; height: 94px; box-sizing: border-box; padding: 10px 12px; background: var(--bg2); box-shadow: 0 0 0 1px var(--line2); display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--ink3)">SC.10 · ACT III</span>
+        <span style="font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink)">违规房源暴露</span>
+        <span style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; gap: 2px"><img src="/_blob/4c61a34a86811c5cfedf9c9d373473b4" alt="林远舟" style="width: 16px; height: 20px; object-fit: cover; filter: var(--photo); box-shadow: 0 0 0 1px var(--line2)"><span style="width: 16px; height: 20px; box-sizing: border-box; box-shadow: 0 0 0 1px var(--line2); background: var(--bg); display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif SC', serif; font-size: 9px; font-weight: 700; color: var(--ink2)">汉</span></span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--ink4)"></span></span>
+      </div>
+    </div>
+
+    <div role="toolbar" aria-label="地图工具" style="position: absolute; left: 24px; bottom: 24px; display: flex; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 18px 44px var(--shadow)">
+      <button type="button" aria-label="缩小" style="width: 42px; height: 42px; border: none; background: transparent; color: var(--ink2); cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14"></path></svg></button>
+      <span style="width: 54px; height: 42px; display: flex; align-items: center; justify-content: center; border-left: 1px solid var(--line); border-right: 1px solid var(--line); font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink3)">80%</span>
+      <button type="button" aria-label="放大" style="width: 42px; height: 42px; border: none; background: transparent; color: var(--ink2); cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5v14"></path></svg></button>
+      <button type="button" style="height: 42px; padding: 0 14px; border: none; border-left: 1px solid var(--line); background: transparent; color: var(--ink2); font-size: 12px; font-weight: 400; cursor: pointer">适应画面</button>
+      <button type="button" style="height: 42px; padding: 0 14px; border: none; border-left: 1px solid var(--line); background: transparent; color: var(--ink2); font-size: 12px; font-weight: 400; cursor: pointer">按幕整理</button>
+      <button type="button" style="height: 42px; padding: 0 14px; border: none; border-left: 1px solid var(--line); background: transparent; color: var(--ink2); font-size: 12px; font-weight: 400; cursor: pointer">跳到场景 <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3)">CTRL K</span></button>
+    </div>
+
+    <svg role="img" aria-label="小地图" viewBox="0 0 200 120" style="position: absolute; right: 24px; bottom: 24px; width: 200px; height: 120px; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 18px 44px var(--shadow)">
+      <g style="fill: var(--teal); fill-opacity: 0.7">
+        <rect x="30" y="28" width="14" height="8"></rect><rect x="70" y="14" width="14" height="8"></rect><rect x="70" y="44" width="14" height="8"></rect>
+        <rect x="90" y="12" width="14" height="8"></rect><rect x="90" y="36" width="14" height="8"></rect><rect x="110" y="36" width="14" height="8"></rect>
+        <rect x="110" y="64" width="14" height="8"></rect><rect x="130" y="22" width="14" height="8"></rect><rect x="130" y="56" width="14" height="8"></rect>
+        <rect x="150" y="70" width="14" height="8"></rect><rect x="170" y="20" width="14" height="8"></rect><rect x="170" y="50" width="14" height="8"></rect>
+      </g>
+      <rect x="10" y="44" width="14" height="8" style="fill: var(--gold)"></rect>
+      <rect x="50" y="28" width="14" height="8" style="fill: var(--gold-text)"></rect>
+      <rect x="90" y="62" width="14" height="8" style="fill: var(--ember)"></rect>
+      <rect x="186" y="14" width="10" height="8" style="fill: var(--moss)"></rect>
+      <rect x="186" y="44" width="10" height="8" style="fill: var(--moss)"></rect>
+      <rect x="186" y="74" width="10" height="8" style="fill: var(--ember)"></rect>
+      <rect x="4" y="6" width="150" height="94" style="fill: none; stroke: var(--ink); stroke-opacity: 0.5"></rect>
+    </svg>
+  </section>
+
+  <footer role="status" style="position: relative; z-index: 2; flex: none; height: 56px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-top: 1px solid var(--line); background: var(--bg); font-size: 13px; font-weight: 400">
+    <div style="display: flex; align-items: center; gap: 16px">
+      <span style="display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: var(--bad)"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--ember); box-shadow: 0 0 8px var(--ember)"></span>1 ISSUE</span>
+      <span style="color: var(--ink2)">「诱人的私人房源」只有 1 个选项，至少需要 2 个</span>
+      <a href="#" style="color: var(--gold-text)">定位</a>
+      <span aria-hidden="true" style="width: 1px; height: 16px; background: var(--line2)"></span>
+      <span style="display: flex; align-items: center; gap: 8px; color: var(--gold-text)"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--gold)"></span>最长路线 9 步，建议不超过 7 步</span>
+    </div>
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--ink3)">18 SCENES · 3 ENDINGS · AUTOSAVED</span>
+  </footer>
+
+  <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--grain-op); mix-blend-mode: var(--grain-mode); pointer-events: none"><filter id="grain-map"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter><rect width="100%" height="100%" filter="url(#grain-map)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+{
+  "name": "valid_minimal_publish",
+  "mode": "publish",
+  "characters": [
+    "c1",
+    "c2"
+  ],
+  "graph": {
+    "story_id": "s1",
+    "revision": 1,
+    "nodes": [
+      {
+        "id": "n1",
+        "key": "n1",
+        "title": "n1",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": true,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n1"
+      },
+      {
+        "id": "n2",
+        "key": "n2",
+        "title": "n2",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n2"
+      },
+      {
+        "id": "n3",
+        "key": "n3",
+        "title": "n3",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n3"
+      },
+      {
+        "id": "n4",
+        "key": "n4",
+        "title": "n4",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n4"
+      },
+      {
+        "id": "n5",
+        "key": "n5",
+        "title": "n5",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n5"
+      },
+      {
+        "id": "n6",
+        "key": "n6",
+        "title": "n6",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n6"
+      },
+      {
+        "id": "n7",
+        "key": "n7",
+        "title": "n7",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n7"
+      },
+      {
+        "id": "n8",
+        "key": "n8",
+        "title": "n8",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n8"
+      },
+      {
+        "id": "n9",
+        "key": "n9",
+        "title": "n9",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/n9"
+      },
+      {
+        "id": "e1",
+        "key": "e1",
+        "title": "e1",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": true,
+        "ending_type": "good",
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/e1"
+      },
+      {
+        "id": "e2",
+        "key": "e2",
+        "title": "e2",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": true,
+        "ending_type": "neutral",
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/e2"
+      },
+      {
+        "id": "e3",
+        "key": "e3",
+        "title": "e3",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": true,
+        "ending_type": "bad",
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/e3"
+      }
+    ],
+    "edges": [
+      {
+        "id": "n1-n2",
+        "key": "n1-n2",
+        "from_node": "n1",
+        "to_node": "n2",
+        "label": "去n2"
+      },
+      {
+        "id": "n1-n3",
+        "key": "n1-n3",
+        "from_node": "n1",
+        "to_node": "n3",
+        "label": "去n3"
+      },
+      {
+        "id": "n2-n4",
+        "key": "n2-n4",
+        "from_node": "n2",
+        "to_node": "n4",
+        "label": "去n4"
+      },
+      {
+        "id": "n2-n5",
+        "key": "n2-n5",
+        "from_node": "n2",
+        "to_node": "n5",
+        "label": "去n5"
+      },
+      {
+        "id": "n3-n5",
+        "key": "n3-n5",
+        "from_node": "n3",
+        "to_node": "n5",
+        "label": "去n5"
+      },
+      {
+        "id": "n3-n6",
+        "key": "n3-n6",
+        "from_node": "n3",
+        "to_node": "n6",
+        "label": "去n6"
+      },
+      {
+        "id": "n4-n7",
+        "key": "n4-n7",
+        "from_node": "n4",
+        "to_node": "n7",
+        "label": "去n7"
+      },
+      {
+        "id": "n4-n8",
+        "key": "n4-n8",
+        "from_node": "n4",
+        "to_node": "n8",
+        "label": "去n8"
+      },
+      {
+        "id": "n5-n7",
+        "key": "n5-n7",
+        "from_node": "n5",
+        "to_node": "n7",
+        "label": "去n7"
+      },
+      {
+        "id": "n5-n8",
+        "key": "n5-n8",
+        "from_node": "n5",
+        "to_node": "n8",
+        "label": "去n8"
+      },
+      {
+        "id": "n6-n8",
+        "key": "n6-n8",
+        "from_node": "n6",
+        "to_node": "n8",
+        "label": "去n8"
+      },
+      {
+        "id": "n6-n9",
+        "key": "n6-n9",
+        "from_node": "n6",
+        "to_node": "n9",
+        "label": "去n9"
+      },
+      {
+        "id": "n7-e1",
+        "key": "n7-e1",
+        "from_node": "n7",
+        "to_node": "e1",
+        "label": "去e1"
+      },
+      {
+        "id": "n7-e2",
+        "key": "n7-e2",
+        "from_node": "n7",
+        "to_node": "e2",
+        "label": "去e2"
+      },
+      {
+        "id": "n8-e2",
+        "key": "n8-e2",
+        "from_node": "n8",
+        "to_node": "e2",
+        "label": "去e2"
+      },
+      {
+        "id": "n8-e3",
+        "key": "n8-e3",
+        "from_node": "n8",
+        "to_node": "e3",
+        "label": "去e3"
+      },
+      {
+        "id": "n9-e1",
+        "key": "n9-e1",
+        "from_node": "n9",
+        "to_node": "e1",
+        "label": "去e1"
+      },
+      {
+        "id": "n9-e3",
+        "key": "n9-e3",
+        "from_node": "n9",
+        "to_node": "e3",
+        "label": "去e3"
+      }
+    ]
+  },
+  "expected": []
+}

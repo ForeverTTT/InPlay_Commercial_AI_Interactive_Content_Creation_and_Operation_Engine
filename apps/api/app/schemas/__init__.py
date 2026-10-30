@@ -1,0 +1,140 @@
+"""请求模型（工程架构设计 8.3）。响应大多直接由 SQL 的 json_build_object 组装，字段名和契约一致。"""
+from __future__ import annotations
+
+from typing import Literal
+
+from inplay_engine.contracts import DialogueLine, EndingType, Limits, PlayEventType, PlaySource, Visibility
+from pydantic import BaseModel, Field
+
+
+class StoryIn(BaseModel):
+    idea: str = Field(min_length=Limits.IDEA_MIN, max_length=Limits.IDEA_MAX)
+
+
+class StoryPatch(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=Limits.TITLE_MAX)
+    logline: str | None = Field(default=None, max_length=Limits.LOGLINE_MAX)
+    tone: str | None = Field(default=None, max_length=30)
+    art_style: str | None = Field(default=None, max_length=200)
+    visibility: Visibility | None = None
+    last_step: Literal["characters", "storyline", "visual", "publish"] | None = None
+
+
+class MePatch(BaseModel):
+    nickname: str = Field(min_length=1, max_length=Limits.NICKNAME_MAX)
+
+
+class CharacterIn(BaseModel):
+    name: str = Field(min_length=1, max_length=20)
+    role: str = Field(default="", max_length=20)
+    personality: list[str] = Field(default_factory=list, max_length=6)
+    motivation: str = Field(default="", max_length=200)
+    speech_style: str = Field(default="", max_length=100)
+    bio: str = Field(default="", max_length=300)
+    appearance: str = Field(default="", max_length=300)
+
+
+class CharacterPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=20)
+    role: str | None = Field(default=None, max_length=20)
+    personality: list[str] | None = Field(default=None, max_length=6)
+    motivation: str | None = Field(default=None, max_length=200)
+    secret: str | None = Field(default=None, max_length=200)
+    speech_style: str | None = Field(default=None, max_length=100)
+    bio: str | None = Field(default=None, max_length=300)
+    appearance: str | None = Field(default=None, max_length=300)
+
+
+class Pos(BaseModel):
+    x: float
+    y: float
+
+
+class NodeIn(BaseModel):
+    revision: int
+    title: str = Field(min_length=1, max_length=Limits.NODE_TITLE_MAX)
+    pos: Pos | None = None
+    is_ending: bool = False
+    ending_type: EndingType | None = None
+
+
+class NodePatch(BaseModel):
+    revision: int
+    title: str | None = Field(default=None, min_length=1, max_length=Limits.NODE_TITLE_MAX)
+    narration: str | None = Field(default=None, max_length=Limits.NARRATION_MAX)
+    lines: list[DialogueLine] | None = Field(default=None, max_length=Limits.LINES_PER_NODE_MAX)
+    character_ids: list[str] | None = Field(default=None, max_length=6)
+    is_start: bool | None = None
+    is_ending: bool | None = None
+    ending_type: EndingType | None = None
+
+
+class EdgeIn(BaseModel):
+    revision: int
+    from_node: str
+    to_node: str
+    label: str = Field(min_length=1, max_length=Limits.CHOICE_LABEL_MAX)
+
+
+class EdgePatch(BaseModel):
+    revision: int
+    label: str | None = Field(default=None, min_length=1, max_length=Limits.CHOICE_LABEL_MAX)
+    to_node: str | None = None
+    sort_order: int | None = None
+
+
+class PositionItem(BaseModel):
+    node_id: str
+    x: float
+    y: float
+
+
+class PositionsIn(BaseModel):
+    positions: list[PositionItem] = Field(max_length=200)
+
+
+class ValidateIn(BaseModel):
+    mode: Literal["full", "confirm", "publish"] = "full"
+
+
+class RevisionIn(BaseModel):
+    revision: int
+
+
+class FillIn(BaseModel):
+    instruction: str | None = Field(default=None, max_length=200)
+
+
+class PublishIn(BaseModel):
+    revision: int
+    cover_node_id: str
+    title: str = Field(min_length=1, max_length=Limits.TITLE_MAX)
+    logline: str = Field(default="", max_length=Limits.LOGLINE_MAX)
+    visibility: Literal["public", "unlisted"] = "public"
+    positions: list[PositionItem] = Field(default_factory=list, max_length=200)
+
+
+class SessionIn(BaseModel):
+    story_id: str
+    version_id: str
+    source: PlaySource = "direct"
+
+
+class PlayEventIn(BaseModel):
+    event_id: str
+    type: PlayEventType
+    node_id: str | None = None
+    edge_id: str | None = None
+    seq: int
+    dwell_ms: int | None = None
+    client_ts: str | None = None
+
+
+class EventsIn(BaseModel):
+    player_id: str | None = None  # 旧版客户端会带；身份以 cookie 为准
+    events: list[PlayEventIn] = Field(max_length=Limits.EVENT_BATCH_MAX)
+
+
+class EndIn(BaseModel):
+    player_id: str | None = None
+    reason: Literal["restart"] = "restart"

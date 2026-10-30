@@ -1,0 +1,30 @@
+# 本地开发：Redis（pnpm dev 自动启动）+ 测试用的临时 Postgres 17（pnpm test:api 自动启动）。
+# 开发本身连线上 Supabase；端口只映射到 127.0.0.1，同一局域网的其他电脑连不上。
+name: inplay
+
+services:
+  redis:
+    image: redis:7-alpine
+    # 密码在 .redis-secret.conf 里（pnpm dev 从 .env 生成、不提交），不放在命令行上
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ./.redis-secret.conf:/usr/local/etc/redis/secret.conf:ro
+    ports:
+      - "127.0.0.1:6379:6379"
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "2" }
+    restart: unless-stopped
+
+  testdb:
+    # Docker Hub 连不上时在 .env 里设 TESTDB_IMAGE=docker.m.daocloud.io/library/postgres:17-alpine
+    image: ${TESTDB_IMAGE:-postgres:17-alpine}
+    profiles: ["test"]
+    environment:
+      POSTGRES_PASSWORD: inplay
+      POSTGRES_DB: inplay_test
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data

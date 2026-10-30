@@ -1,5 +1,8 @@
 # InPlay 工程架构设计
 
+> **2026-10-29 更新：身份方案已改为账号登录**（用户名 + 邮箱验证码 + 密码；没登录也能游玩社区故事）。详见 `InPlay_工程架构设计.md` 第 20 节。本文中"游客 ID / 不做登录 / `X-InPlay-User`"的描述以第 20 节为准。
+
+
 > 对应文档：`InPlay_项目思路.md`（产品全貌）、`InPlay_MVP方案.md`（功能、接口、工作流）、`InPlay_Agent架构方案.md`（生成引擎）、`InPlay_界面设计.md`（界面和路由）、`InPlay_数据库设计.md`（数据层）。
 >
 > **本文件是写代码的直接依据**：项目整体文件结构、模块划分、类和接口签名、模块之间的依赖、每个模块怎么验收，以及容易踩坑的隐藏条件和边界。产品行为以上面五份文档为准；代码结构、接口签名、错误码、验收标准以本文件为准。
@@ -88,10 +91,10 @@
 | 图表 | ECharts 5（自定义深色主题） |
 | 身份 | 不做登录；`lib/identity` 生成游客 ID（uuid v4）存进 localStorage，请求头 `X-InPlay-User` 带上 |
 | 前端测试 | Vitest、Playwright |
-| 后端 | Python 3.12（本机已装）、FastAPI、Pydantic 2、SQLAlchemy 2（async）+ asyncpg、httpx、Pillow（图片转 webp） |
+| 后端 | Python 3.12（本机已装）、FastAPI、Pydantic 2、asyncpg（直接写 SQL，不用 ORM：数据库在东京，每条查询约 270ms，一个请求尽量一两条 SQL）、httpx、Pillow（图片转 webp） |
 | 模型服务 | OpenRouter（OpenAI 兼容接口）：文字用 `/chat/completions`，生图用 `/images`；模型 id 见 `InPlay_配置指南.md` 第 4.2 节 |
 | 任务 | arq、redis-py 5 |
-| 引擎 | LangGraph、langchain-openai（OpenAI 兼容接口）、Jinja2（提示词模板）、Pillow（转 webp） |
+| 引擎 | LangGraph、openai（官方 SDK，指向 OpenRouter 的 OpenAI 兼容接口）、Jinja2（提示词模板）、Pillow（转 webp） |
 | 后端测试 | pytest、pytest-asyncio |
 | 数据库 | Supabase Postgres 17（只当数据库用）；迁移用自己的脚本执行 `db/migrations/*.sql`；测试用 Docker 的 `postgres:17-alpine` |
 | 包管理 | 前端 pnpm workspace；Python uv workspace |
@@ -112,7 +115,7 @@ inplay/                                   # 仓库根目录
 ├─ apps/
 │  ├─ web/                                # Next.js 前端
 │  │  ├─ package.json  next.config.mjs  tailwind.config.ts  tsconfig.json
-│  │  ├─ public/fonts/                    # 自托管、子集化后的思源宋体 / 思源黑体 / Inter
+│  │  │                                   # 字体用 @fontsource 包自托管（按 unicode-range 分片，浏览器只下载用到的字）
 │  │  ├─ app/
 │  │  │  ├─ layout.tsx                    # 字体、全局颗粒和暗角叠加层、QueryProvider、IdentityProvider
 │  │  │  ├─ page.tsx                      # 大厅
@@ -170,12 +173,12 @@ inplay/                                   # 仓库根目录
 │     │  │  └─ logging.py
 │     │  ├─ db/
 │     │  │  ├─ session.py                 # 引擎、会话工厂（两个连接串：pooler / direct）
-│     │  │  ├─ models.py                  # SQLAlchemy 映射（不生成迁移）
+│     │  │  ├─ models.py                  # SQL 片段和行 → 契约对象的转换（不用 ORM）
 │     │  │  └─ repos/                     # stories.py characters.py graph.py jobs.py versions.py play.py analytics.py
 │     │  ├─ schemas/                      # 请求 / 响应模型（引用 contracts）
 │     │  ├─ routes/                       # me stories characters graph render jobs publish community play analytics health
 │     │  ├─ services/                     # story character graph job stage publish play metrics community assets moderation
-│     │  ├─ adapters/                     # sql_story_store.py、supabase_asset_store.py、redis_event_sink.py
+│     │  ├─ adapters/                     # sql_story_store.py、pg_asset_store.py（图片存 assets.data）、redis_event_sink.py
 │     │  ├─ sse.py                        # Redis Stream → SSE
 │     │  └─ workers/
 │     │     ├─ settings.py                # arq WorkerSettings（fast / bulk 两个队列）
@@ -212,7 +215,7 @@ inplay/                                   # 仓库根目录
 │
 ├─ db/
 │  ├─ migrations/                         # 见 7.1；普通 Postgres SQL，不含 Supabase 专有内容
-│  └─ seed.sql                            # 系统游客 + 2–3 个示范故事（含图片）
+│  └─ seed/*.json                         # 2–3 个示范故事（含图片），scripts/seed.py 导入并发布，挂在系统游客名下
 │
 ├─ eval/                                  # 评估、baseline、消融
 │  ├─ datasets/ideas.jsonl                # 20 个测试想法（含预计会失败的）
@@ -237,6 +240,15 @@ inplay/                                   # 仓库根目录
 ```
 
 **和其他文档的差别**：Agent 架构方案里写的 `packages/engine/contracts/` 等目录，实际放在 Python 包 `packages/engine/inplay_engine/` 下（目录名不能带连字符才能被 import）；MVP 方案里 `apps/api/app/workers/` 的位置不变。
+
+**实现时的调整**（代码以此为准）：
+- 后端不用 SQLAlchemy，用 asyncpg 直接写 SQL；`app/db/repos/` 只保留了图编辑（`graph.py`），其他 SQL 写在对应的 `services/*.py` 里，尽量一个请求一两条 SQL。
+- 图片存数据库，所以 adapter 是 `pg_asset_store.py`（不是 `supabase_asset_store.py`）。
+- 前端 `lib/api/` 合并成 `client.ts`（fetch 封装、错误文案）+ `index.ts`（按模块导出 `me / stories / characters / graph / render / jobs / publish / community / play / analytics`）；类型在 `lib/types.ts`。
+- 组件按界面分目录：`components/ui`（Button、Field、Overlay[Drawer/Modal/ConfirmDialog]、Misc[Tabs/Dropdown/TopToast]、Decor[GrainOverlay/CornerMarks/Skeleton/EmptyState/ArtPlaceholder/Sparkline]）、`components/lobby`、`components/workshop`（`StudioShell`、`stepper/`、`brief/`、`characters/`、`map/`、`drawer/`、`publish/`、`ValidationBar`）、`components/player`（`Player`、`Screens`）、`components/dashboard`。
+- 字体用 `@fontsource/*` 包自托管，不放 `public/fonts/`。
+- 示范故事是 `db/seed/*.json`（含图片）+ `scripts/seed.py`，不是 `seed.sql`；`pnpm bootstrap` 代替 `pnpm setup`。
+- `eval/` 是普通脚本目录（不是 uv workspace 成员），用 `uv run python eval/run_generation.py` 运行。
 
 ---
 
@@ -263,14 +275,14 @@ inplay/                                   # 仓库根目录
 | M16 | 数据看板 + 地图数据视图 | `components/dashboard`、`workshop/map/Data*` | Yijia Li | P0 |
 | M17 | 本地一键启动和 README | `infra/`、`scripts/`、`README.md` | Kexin Wang | P0 |
 | M18 | 评估 | `eval/` | Xin Zhou | P0 起 |
-| M19 | 示范内容、内容安全规则、演示脚本 | `db/seed.sql`、`inplay_engine/tools/moderation.py` 的规则、`doc/` | Yujia Fan | P0 起 |
+| M19 | 示范内容、内容安全规则、演示脚本 | `db/seed/`、`scripts/seed.py`、`inplay_engine/tools/moderation.py` 的规则、`doc/` | Yujia Fan | P0 起 |
 
 ### 4.2 依赖规则（违反就算 bug）
 ```
 apps/web ──(HTTP /api)──▶ apps/api
 apps/web ──(import 类型)──▶ packages/story-schema
 apps/api ──(import)──▶ inplay_engine（contracts、tools.graph_rules、orchestrator.runs、ports）
-inplay_engine ──✗──▶ apps/api、FastAPI、SQLAlchemy、Redis（引擎里不允许出现这些 import）
+inplay_engine ──✗──▶ apps/api、FastAPI、asyncpg、Redis（引擎里不允许出现这些 import）
 eval ──(import)──▶ inplay_engine（用 MemoryStore，不碰数据库）
 ```
 - 前端**只能**通过 `lib/api/*` 调接口，组件里不直接写 `fetch`。
@@ -636,18 +648,16 @@ export function wouldCreateCycle(graph: DraftGraph, from: string, to: string): b
 ### 7.2 会话和事务
 ```python
 # app/db/session.py
-engine_pooled = create_async_engine(settings.database_url,          # 6543 transaction 模式
-                                    connect_args={"statement_cache_size": 0}, pool_size=5)
-engine_direct = create_async_engine(settings.database_url_direct)   # 5432，只给需要长连接的场景
-SessionLocal = async_sessionmaker(engine_pooled, expire_on_commit=False)
-
-async def get_db() -> AsyncIterator[AsyncSession]: ...              # 每个请求一个会话，结束时提交或回滚
+async def create_pool(dsn, *, min_size=2, max_size=5) -> asyncpg.Pool
+    # 用 DATABASE_URL_DIRECT（session pooler 5432），可以用语句缓存；jsonb 自动编解码
+    # api 的池 min = max = 5、每个 worker 3，启动时预热（新建一个连接要 2–5 秒）
 ```
+- 一个请求尽量一两条 SQL：图编辑用"守卫 + 写入 + revision + 1"的单条 CTE 完成（`repos/graph.py`），守卫不通过时再查原因。
 - **修改草稿图**的事务一律先 `select ... from stories where id = :id for update`，在同一个事务里检查 revision、检查环、写节点 / 边、`revision + 1`。这样同一个故事的写操作是串行的。
 - **数据库约束错误**统一转换：唯一冲突 → `duplicate_edge` / `multi_start` 等业务错误码；外键错误 → `not_found`；角色锁定触发器的异常 → `characters_locked`。
 
 ### 7.3 Repo 类（`app/db/repos/`）
-每个 repo 只做 SQL，不做业务判断，方法都是 `async`，第一个参数是 `AsyncSession`。
+每个 repo 只做 SQL，不做业务判断，方法都是 `async`，第一个参数是连接池（`asyncpg.Pool`）或连接。实现时为了减少往返，部分 repo 方法合并进了 `services/*.py` 的单条 SQL。
 | 类 | 主要方法 |
 |---|---|
 | `StoryRepo` | `create(owner_id, idea)`、`get(id, *, for_update=False)`、`update(id, **fields)`、`bump_revision(id, expected) -> int`、`soft_delete(id)`、`list_by_owner(owner_id)` |
@@ -667,9 +677,11 @@ async def get_db() -> AsyncIterator[AsyncSession]: ...              # 每个请�
 
 ### 8.1 通用约定
 - 所有接口在 `/api` 下，JSON，UTF-8；时间一律 ISO 8601 带时区。
-- **身份（不做登录）**：除 `/api/assets/*`、`/api/healthz` 和埋点接口外，每个请求都带请求头 `X-InPlay-User: <游客 ID>`。
-  - `CurrentPlayer` 依赖：缺少或不是合法的 uuid v4 → 401 `unauthorized`；合法但第一次见到 → `insert into profiles … on conflict do nothing`（默认昵称"旅人 + 4 位数字"），同时更新 `last_seen_at`。
-  - 埋点接口（`/play/sessions/{sid}/events`、`/end`）要支持 `sendBeacon`，不能带请求头，所以游客 ID 放在请求体的 `player_id` 里。
+- **身份（账号登录，详见第 20 节）**：身份只来自 httpOnly cookie，前端 JS 读不到、也伪造不了；不再使用 `X-InPlay-User` 请求头。
+  - `UserDep`（创作、我的作品、数据看板）：必须有有效的登录会话 cookie `inplay_session`，否则 401 `unauthorized`。
+  - `VisitorDep`（游玩、埋点）：登录用户用自己的账号；没登录用访客 cookie `inplay_vid`（第一次游玩时下发），访客只能游玩。
+  - 埋点接口支持 `sendBeacon`：同源 cookie 会一起带上，所以不再需要请求体里的 `player_id`。
+  - 会改数据的请求（POST / PATCH / PUT / DELETE）如果带 `Origin` 且不是本站 → 403（防 CSRF；cookie 是 SameSite=Lax）。
 - **所有权**：`get_story_owned(story_id, player)` 依赖统一检查 `stories.owner_id == player.id and deleted_at is null`，不满足返回 404（不暴露别人的故事是否存在）。
 - **修订号**：所有修改草稿图（节点、边、内容）的请求必须带 `revision`（body 字段或 query），和数据库不一致返回 409 `revision_conflict`，响应里带最新 revision。成功的响应都返回新的 `revision`。
 - **错误格式**
@@ -958,23 +970,23 @@ ModelRole = Literal["strong", "mid", "cheap", "moderation", "vision"]
 
 class LLMRouter:
     def __init__(self, settings: LLMSettings): ...
-    def chat(self, role: ModelRole) -> BaseChatModel
-        # 全部走 OpenRouter：ChatOpenAI(base_url=OPENROUTER_BASE_URL, api_key=OPENROUTER_API_KEY,
-        #   model=LLM_MODEL_<ROLE>, timeout=60,
+    def client(self) -> AsyncOpenAI; def model(self, role: ModelRole) -> str
+        # 全部走 OpenRouter：AsyncOpenAI(base_url=OPENROUTER_BASE_URL, api_key=OPENROUTER_API_KEY, timeout=90)，
+        #   model=LLM_MODEL_<ROLE>,
         #   default_headers={"HTTP-Referer": OPENROUTER_APP_URL, "X-Title": OPENROUTER_APP_NAME},
         #   extra_body={"provider": {"require_parameters": True}, "usage": {"include": True}})
 
 class StructuredCaller:
     async def call(self, role: ModelRole, schema: type[T], messages: list[BaseMessage], *,
                    node: str, prompt_version: str, temperature: float = 0.7, max_retries: int = 2) -> T
-        # with_structured_output(schema, method="json_schema")；OpenRouter 只把请求发给支持结构化输出的服务商
+        # response_format = json_schema（strict=false）；服务商不支持时退回 json_object；OpenRouter 只把请求发给支持结构化输出的服务商
         # Pydantic 校验失败 → 把错误追加到消息里重试；仍失败抛 StructuredOutputError
         # 无论成败都 record_call（tokens、耗时、成本、ok）；成本直接用 OpenRouter 返回的 usage.cost（美元）× USD_CNY_RATE
 
 class CostLedger:   add(node, tokens_in, tokens_out, images, cents)；total_cents()
 
 class FakeLLM:      # LLM_PROVIDER=fake 时使用
-    # 按 (schema 名, 调用序号) 从 inplay_engine/llm/fixtures/*.json 返回固定结果，保证测试和演示可复现
+    # 按 schema 名用规则生成固定结果（固定的 12 节点、3 结局故事线），保证测试和演示可复现，不需要任何 Key
 ```
 
 ### 10.4 工具（`tools/`）
@@ -1070,14 +1082,14 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T>
 ```
 每个模块文件导出强类型函数，例如 `stories.create(idea)`、`graph.addEdge(storyId, {revision, from_node, to_node, label})`。
 
-### 11.3 游客身份（`lib/identity/`）
+### 11.3 登录状态（`lib/identity/`）
 ```ts
-export function getPlayerId(): string          // 读 localStorage["inplay.player_id"]；没有就生成 uuid v4 并保存
-export function useIdentity(): { playerId: string; nickname: string; setNickname(n: string): Promise<void> }
+export function useIdentity(): { user: AuthUser | null; ready: boolean; refresh(); setUser(u); logout(); setNickname(n) }
 ```
-- 应用启动时 `IdentityProvider` 调一次 `GET /api/me`（后端顺便建 profile），拿到昵称。
-- localStorage 不可用（例如浏览器禁用）时，用内存里的临时 ID，并在侧栏提示"关闭页面后作品将无法找回"。
-- 游客 ID 不显示在页面上、不放进任何链接。
+- 应用启动时 `IdentityProvider` 调一次 `GET /api/auth/me`（没登录返回 `{user: null}`，不报错）。
+- 任何接口返回 401 时派发 `inplay:unauthorized` 事件，状态置为未登录；`RequireAuth` 包住故事工坊和数据看板，未登录跳到 `/login?next=…`。
+- 页面：`/login`（用户名或邮箱 + 密码）、`/register`（用户名 + 邮箱验证码 + 密码）、`/forgot`（邮箱验证码重设密码）。
+- 大厅没登录时写下的想法存在 sessionStorage，登录回来后自动填回输入框。
 
 ### 11.4 故事工坊状态（`lib/store/studio.ts`）
 ```ts
@@ -1235,14 +1247,15 @@ api：校验请求体的 player_id 和会话一致 → 过滤掉 node_id / edge_
 |---|---|---|
 | `APP_ENV` | api、worker | `dev` / `prod`；也用作 Redis key 前缀 |
 | `PUBLIC_ORIGIN` | api | 例如 `https://inplay.example.com`，拼分享链接 |
-| `DATABASE_URL` | api | Supabase transaction pooler（6543） |
-| `DATABASE_URL_DIRECT` | worker、迁移脚本 | Supabase session pooler（5432）；不用 `db.<ref>.supabase.co`（只支持 IPv6） |
+| `DATABASE_URL` | worker、种子脚本；API 的备用 | Supabase transaction pooler（6543）；每条查询约 720ms，没有 15 个客户端的限制 |
+| `DATABASE_URL_DIRECT` | api、迁移脚本 | Supabase session pooler（5432，可用语句缓存，每条查询约 270ms）；不用 `db.<ref>.supabase.co`（只支持 IPv6） |
 | `SUPABASE_PROJECT_REF`、`SUPABASE_DB_PASSWORD` | 备忘 | 代码不直接读 |
 | `SUPABASE_URL`、`SUPABASE_ANON_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、`SUPABASE_JWKS_URL`、`SUPABASE_JWT_SECRET`、`SUPABASE_ACCESS_TOKEN` | **MVP 不使用** | 不用 Supabase 的登录、Storage 和命令行工具；`.env` 里保留，以后接入账号登录时再用 |
 | `REDIS_PASSWORD`、`REDIS_URL` | api、worker、`docker-compose.dev.yml` | 本机 `localhost:6379` |
 | `OPENROUTER_API_KEY`、`OPENROUTER_BASE_URL`、`OPENROUTER_APP_NAME`、`OPENROUTER_APP_URL` | worker、api | 大模型、生图、审核共用 |
 | `LLM_PROVIDER` | worker | `real` / `fake` |
 | `LLM_MODEL_STRONG`、`LLM_MODEL_MID`、`LLM_MODEL_CHEAP`、`LLM_MODEL_VISION` | worker、api | OpenRouter 模型 id |
+| `LLM_REASONING_STRONG` 等（可选） | worker、api | 思考模式 `off`（默认）/ `low` / `medium` / `high` / `default` |
 | `IMAGE_PROVIDER`、`IMAGE_MODEL` | worker | `openrouter` / `fake` |
 | `MODERATION_PROVIDER` | api、worker | `llm` / `keyword` / `fake` |
 | `USD_CNY_RATE` | worker | OpenRouter 返回的美元成本换算成人民币 |
@@ -1262,7 +1275,7 @@ pnpm --filter web dev                   # next.config.mjs 把 /api 代理到 loc
 ```
 `LLM_PROVIDER=fake IMAGE_PROVIDER=fake` 时不需要任何外部 Key，整条链路可以离线跑通。
 
-上面的步骤由 `pnpm dev`（`scripts/dev.mjs`）一条命令完成：检查 `.env` → 启动 Redis 容器 → 同时启动 web、api、BulkWorker、FastWorker，日志按进程名加前缀输出；Ctrl+C 一起停止。第一次使用前运行 `pnpm setup`（安装依赖 + 迁移 + 种子数据）。
+上面的步骤由 `pnpm dev`（`scripts/dev.mjs`）一条命令完成：检查 `.env` → 启动 Redis 容器 → 同时启动 web、api、BulkWorker、FastWorker，日志按进程名加前缀输出；Ctrl+C 一起停止。第一次使用前运行 `pnpm bootstrap`（安装依赖 + 迁移 + 导入示范故事；不叫 `setup` 是因为 `pnpm setup` 是 pnpm 的内置命令）。`pnpm dev --fake` 用 FakeLLM 和假图片启动，不花钱。
 
 ### 14.3 公网部署（不在 MVP 范围）
 MVP 只在本地预览，不买服务器、不配域名。以后需要公开链接时（例如用户实验要 100 名玩家），按下面的方案加：
@@ -1497,12 +1510,14 @@ MVP 只在本地预览，不买服务器、不配域名。以后需要公开链�
 
 ### 17.1 身份和权限
 1. **国内网络访问不了 `*.supabase.co`**（TLS 握手时连接被重置），所以不用 Supabase 的 Auth、Storage 和前端接口；只用数据库（`*.pooler.supabase.com`）。代码里不能出现任何对 `SUPABASE_URL` 的请求。
-2. **不做登录，知道游客 ID 就等于拥有这个身份**。游客 ID 不显示在页面上、不放进分享链接和日志；只适合本地预览，公开部署前必须先接入账号登录。
-3. `EventSource` 不能带自定义请求头，所以 SSE 必须用 `fetch-event-source` 带 `X-InPlay-User`。
-4. `navigator.sendBeacon` 也不能带请求头，所以埋点接口靠请求体里的 `session_id + player_id` 匹配。
+2. **身份只来自 httpOnly cookie**（第 20 节）：登录会话 token 只存哈希；访客 cookie 只能用于游玩。公网 HTTPS 部署时把 `COOKIE_SECURE=true`。
+3. SSE 用 `fetch-event-source`，同源请求自动带 cookie（`credentials: same-origin`）。
+4. `navigator.sendBeacon` 不能带请求头，但会带同源 cookie，所以埋点身份也取自 cookie。
 5. `.env` 里的密钥（OpenRouter、数据库）只能在服务端使用。Next.js 里只有 `NEXT_PUBLIC_` 开头的变量会被打包进浏览器，**绝不能**给任何密钥加这个前缀。
 6. 所有带 `story_id`、`node_id`、`edge_id`、`character_id`、`job_id` 的接口都要检查它属于当前用户的故事（防止通过改 id 访问别人的数据）；节点和边要检查属于路径里的那个故事。
-7. 清空浏览器数据、换浏览器、用无痕窗口都会换成新游客，原来的作品"消失"（数据库里还在，只是找不到）；演示固定用同一个浏览器。
+7. 作品属于账号，换浏览器登录同一个账号就能看到；访客的游玩记录在注册时会归到新账号下（旧版本地游客 ID 名下的作品也会一起认领）。
+8. **验证码的错误次数必须独立提交**：如果"比对验证码"放在注册事务里，输错时抛出的异常会让事务回滚，错误次数永远记不上，验证码就能被暴力穷举（集成测试发现过这个问题）。现在比对和计数是一条独立提交的 SQL。
+9. 草稿里的图片（未发布、已下架）只有作者能通过 `/api/assets/{id}` 读到；发布后在当前版本快照里的图片才公开并长期缓存。
 
 ### 17.2 故事地图和编辑
 8. **设新起点要先取消旧起点**：`one_start_per_story` 是部分唯一索引，不能延迟检查，必须在同一事务里先 `is_start = false` 再设新的。
@@ -1520,6 +1535,8 @@ MVP 只在本地预览，不买服务器、不配域名。以后需要公开链�
 
 ### 17.3 大模型和生成
 20. **OpenRouter 上同一个模型由多家服务商提供，能力不同**：有的服务商不支持结构化输出。请求里必须带 `provider.require_parameters = true`，只发给支持的服务商；换模型前先确认模型页面列出了 `structured_outputs`。提示词里仍附输出样例；上线前用 `eval` 对每个档位跑一遍。
+- **deepseek-v4-pro 默认会隐藏地思考**（返回的 reasoning_tokens 是 0，但同样的请求慢约 3 倍；一幕故事线实测 118 秒、输出 8 千多 token）。请求里带 `reasoning: {enabled: false}` 后一次结构化调用约 5 秒。默认关闭，`LLM_REASONING_<ROLE>=off|low|medium|high|default` 可以改；服务商不支持这个参数时自动去掉重试。结构正确由 graph_validator / repairer 兜底。
+- **OpenRouter 在生成期间持续发送保活空白**，所以 HTTP 读超时永远不会触发：服务商卡住时请求会一直挂着（实测出现过 4 分钟以上）。每次模型调用和生图调用外面都包一层总时长上限（`asyncio.wait_for`，文字 120 秒、图片 150 秒），超时按临时错误重试。服务商只发了保活空白就断开时，SDK 解析响应体会抛 `JSONDecodeError`，也按临时错误重试。请求里带 `provider.sort = "throughput"`，优先发给吞吐高的服务商。
 21. LLM 在后续幕里引用前面节点时用的是临时 key，提示词里必须给出"已有节点的 key 和标题"列表；引用不存在的 key 的边在增量校验时丢弃并记录。
 22. 同一幕的 key 可能和前面重复（LLM 常见错误）：写库时发现重复就自动加后缀，并记录。
 23. 场景并行写作要限流（同时最多 6 个请求），否则会触发服务商的速率限制；遇到 429 指数退避重试。
@@ -1549,7 +1566,7 @@ MVP 只在本地预览，不买服务器、不配域名。以后需要公开链�
 ### 17.6 本地运行和运维
 41. **Supabase 免费版闲置一段时间会暂停项目**：中期报告提交前、咨询会前、答辩前都要打开一次确认在线。
 42. 连接池 transaction 模式（6543）必须设 `statement_cache_size=0`，否则 asyncpg 会报预编译语句错误。
-43. 每个进程的数据库连接池设小（api 5、每个 worker 3），免费版的连接数有限；几个组员同时在本地跑也共用这个上限。
+43. 每个进程的数据库连接池设小（api 5、每个 worker 3），**session pooler 每个项目最多 15 个客户端连接**（超过报 `EMAXCONNSESSION`）。进程被强制结束后（Ctrl+C 之外的方式、关掉终端、会话中断），它占的名额要过很久才释放（实测十几分钟以上）。所以：**API 用 session pooler（5 个连接，查询快）；两个 worker 和种子 / 评估脚本用 transaction pooler（`DATABASE_URL`，没有 15 个的限制，每条查询约 720ms，后台任务不敏感）**；API 启动时 session pooler 已满就自动退回 transaction pooler 并打印警告。本机到东京的网络偶尔抖动（实测出现过连接中途断开、`WinError 121`）：worker 的连接池包了一层 `RetryingPool`，单条语句遇到连接断开时换连接重试一次；API 的读请求返回 503 时前端自动重试一次。名额一直不释放时，可以在 Supabase 控制台 Database → Roles / SQL 编辑器里结束空闲的 Supavisor 连接，或者重启项目。
 - **建立一次数据库连接要 2–5 秒**（实测：本机到东京 + TLS），偶尔会超时。所以连接必须放在连接池里长期复用，不能每个请求新建；连接超时设 30 秒，失败自动重试一次；`pnpm dev` 启动时先预热连接池。
 44. **Next.js 代理 SSE 可能被缓冲**：`next.config.mjs` 里关闭压缩（`compress: false`），后端 SSE 响应加 `Cache-Control: no-cache, no-transform`；如果仍然被攒成一批，前端的 SSE 改为直连 `http://localhost:8000`，后端为 `http://localhost:3000` 开 CORS。
 45. 所有"按天"的统计在 SQL 里显式转 `Asia/Shanghai`，不依赖本机时区。
@@ -1598,3 +1615,45 @@ MVP 只在本地预览，不买服务器、不配域名。以后需要公开链�
 | 日志 | 结构化日志，带 `story_id`、`job_id` | 只在开发环境 `console.log` |
 | 文案 | 错误信息和 issue message 用中文，语气遵循界面设计 4.6 节 | 同左；界面上不出现英文技术词 |
 | 提交 | 一个提交只做一件事；提交信息写清楚改了什么 | 同左 |
+
+---
+
+## 20. 账号与权限（v2）
+
+> 2026-10-29 起从"游客 ID"改为账号登录。本节为准；前文出现的"游客 ID / `X-InPlay-User`"按本节理解。
+
+### 20.1 三种身份
+| 身份 | 怎么来 | 能做什么 |
+|---|---|---|
+| 注册用户 `kind = user` | 用户名 + 邮箱验证码 + 密码注册；用户名或邮箱 + 密码登录 | 创作、我的作品、我的游玩、只能看自己作品的数据 |
+| 访客 `kind = guest` | 没登录时第一次游玩，下发 httpOnly cookie `inplay_vid` | 只能游玩社区和分享链接里的故事（埋点照常记录） |
+| 系统 `kind = system` | 示范故事的作者 | 不能登录 |
+
+### 20.2 接口（`routes/auth.py`）
+| 方法 | 路径 | 请求 | 响应 |
+|---|---|---|---|
+| POST | `/api/auth/email-code` | `{email, purpose: register\|reset}` | `{sent}`；开发模式（`EMAIL_PROVIDER=console` 且 `APP_ENV≠prod`）额外返回 `dev_code` |
+| POST | `/api/auth/register` | `{username, email, code, password, claim_guest_id?}` | `{user}`，下发会话 cookie |
+| POST | `/api/auth/login` | `{login, password}`（login 是用户名或邮箱，不区分大小写） | `{user}`，下发会话 cookie |
+| POST | `/api/auth/logout` | — | 204，吊销会话 |
+| POST | `/api/auth/password/reset` | `{email, code, password}` | `{ok}`，吊销这个用户的所有会话 |
+| GET | `/api/auth/me` | — | `{user \| null}`（邮箱打码） |
+
+### 20.3 安全规则
+- 密码：scrypt（n=2^14, r=8, p=1）加盐哈希；8–64 位，必须同时有字母和数字。
+- 用户名 3–20 字（中文、字母、数字、下划线），不区分大小写唯一；邮箱不区分大小写唯一。
+- 验证码：6 位数字，10 分钟有效，只存哈希；同一个码最多试 5 次；同一邮箱 60 秒内只发一次；同一 IP 每小时最多 60 次。
+- 登录失败统一提示"账号或密码不正确"；同一账号 15 分钟内最多 10 次、同一 IP 50 次。找回密码时邮箱没注册也返回成功。
+- 会话：32 字节随机 token 放在 httpOnly、SameSite=Lax 的 cookie 里，库里只存 sha256；默认 30 天；登出和改密码立即失效（进程内会话缓存 60 秒，同时清掉）。
+- CSRF：写请求带了非本站的 `Origin` → 403。
+- 权限隔离：所有带 `story_id / node_id / edge_id / character_id / job_id` 的创作和统计接口都检查 `owner_id = 当前用户`，不满足一律 404（不暴露别人的作品是否存在）；任务进度流（SSE）同样检查。
+- 图片：草稿图片只有作者能看；当前发布版本里的图片公开。
+
+### 20.4 数据表（`db/migrations/0007_auth.sql`）
+`profiles` 增加 `kind / username / email / password_hash / email_verified_at`；新表 `email_codes`（验证码哈希、次数、过期时间）和 `auth_sessions`（token 哈希、过期、吊销）。都开启 RLS、没有策略。
+
+### 20.5 验证码邮件（`services/mailer.py`）
+`EMAIL_PROVIDER=smtp` 时用 SMTP 发送（QQ 邮箱 / 163 / 企业邮箱，填 `SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD / SMTP_FROM`，465 端口用 SSL）；`console` 时只打印在后端日志里，开发模式注册页会自动填入验证码。配置方法见 `InPlay_配置指南.md` 第 6 节。
+
+### 20.6 验收
+`scripts/smoke_api.py`（92 项，含注册、登录、登出、跨站请求、两个账号之间每一类资源的隔离）和 `apps/api/tests/`（本机 Postgres，含验证码暴力穷举、找回密码吊销会话、数据库约束、50 条埋点 < 100ms）。

@@ -1,0 +1,36 @@
+// 根布局：自托管字体（fontsource 按 unicode-range 分片，浏览器只下载用到的字）、全局颗粒和暗角、Provider
+import "@fontsource/noto-serif-sc/400.css";
+import "@fontsource/noto-serif-sc/600.css";
+import "@fontsource/noto-sans-sc/400.css";
+import "@fontsource/noto-sans-sc/500.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/cormorant-garamond/500.css";
+import "@/styles/globals.css";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { GrainOverlay } from "@/components/ui/Decor";
+import { Providers } from "./providers";
+
+export const metadata: Metadata = {
+  title: "InPlay · 每个故事，都从一句话开始",
+  description: "从一句话开始，讲一个可以选择的故事。",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="zh-CN">
+      <body className="min-h-screen bg-bg0">
+        <Providers>
+          <div className="desktop-only">{children}</div>
+        </Providers>
+        {/* 只做电脑网页端：小于 1024 宽时显示提示，不做适配（工程架构设计 11.9） */}
+        <div className="narrow-notice fixed inset-0 z-[90] hidden flex-col items-center justify-center gap-4 bg-bg0 px-10 text-center">
+          <p className="font-serif text-xl text-t1">请用电脑浏览器打开</p>
+          <p className="text-sm text-t2">InPlay 为 1280 宽以上的屏幕设计。</p>
+        </div>
+        <GrainOverlay />
+      </body>
+    </html>
+  );
+}

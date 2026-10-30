@@ -1,5 +1,8 @@
 # InPlay：项目思路总览
 
+> **2026-10-29 更新：身份方案已改为账号登录**（用户名 + 邮箱验证码 + 密码；没登录也能游玩社区故事）。详见 `InPlay_工程架构设计.md` 第 20 节。本文中"游客 ID / 不做登录 / `X-InPlay-User`"的描述以第 20 节为准。
+
+
 > **一句话定位**：商业化的 AI 互动内容创作与运行引擎。在大厅输入你的故事想法，AI 先生成角色，再生成一张可以编辑的故事地图（分支剧情），最后生成画面；试玩满意后发布到社区，任何人都能玩；每一次游玩都被记录，作者直接在故事地图上看到玩家走了哪些路。
 >
 > **一个身份，既是玩家也是作者**：不区分商家和玩家。每个用户都可以去社区玩别人的故事，也可以自己创作。
@@ -378,7 +381,7 @@ AI 不输出一大段文字，而是按约定好的格式输出：故事骨架�
 | 前端 | Next.js + React Flow（故事地图）+ dagre / elkjs（自动布局）+ Tailwind（深色主题） |
 | 后端 | FastAPI；SSE 流式推送；arq 任务队列和定时任务（Redis，不写盘） |
 | 编排 | LangGraph（每个阶段一次独立运行）；不用 Dify |
-| 大模型 | 通过 OpenRouter 调用 DeepSeek（OpenAI 兼容接口，按任务路由：强模型 deepseek-v4-pro，中档和审核用 deepseek-v4-flash） |
+| 大模型 | 通过 OpenRouter 调用 DeepSeek（OpenAI 兼容接口，按任务路由：强模型和中档 deepseek-v4-pro，审核用 deepseek-v4-flash） |
 | 生图 | 通过 OpenRouter 调用 Qwen Image 2.1 Turbo（支持最多 4 张参考图、固定种子，约 0.0184 美元 / 张）；和大模型共用一个 Key |
 | 数据和存储 | Supabase 只当 Postgres 数据库用；头像和场景图压成 webp 也存进数据库，由后端接口提供（不用 Supabase Storage，因为国内网络访问不了 `*.supabase.co`） |
 | 身份 | MVP 不做登录：浏览器第一次打开时生成游客 ID，请求时带上；不用 Supabase Auth |

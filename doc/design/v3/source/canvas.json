@@ -1,0 +1,128 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-10-30T05:30:00Z"
+  },
+  "title": "InPlay 前端设计 v3",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3140,
+      "title": "首页 · 深色",
+      "expand": "fill"
+    },
+    "Board.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 2140,
+      "title": "看板 · 单个作品 · 深色",
+      "expand": "fill"
+    },
+    "Works.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1240,
+      "title": "看板 · 全部作品 · 深色",
+      "expand": "fill"
+    },
+    "Map.dc.html": {
+      "x": 0,
+      "y": 3520,
+      "w": 1440,
+      "h": 900,
+      "title": "故事地图 · 深色",
+      "expand": "fill"
+    },
+    "Ending.dc.html": {
+      "x": 1520,
+      "y": 3520,
+      "w": 1440,
+      "h": 900,
+      "title": "游玩 · 结局画面（始终深色）",
+      "expand": "fill"
+    },
+    "MainLight.dc.html": {
+      "x": 0,
+      "y": 4820,
+      "w": 1440,
+      "h": 3140,
+      "title": "首页 · 浅色",
+      "expand": "fill"
+    },
+    "BoardLight.dc.html": {
+      "x": 1520,
+      "y": 4820,
+      "w": 1440,
+      "h": 2140,
+      "title": "看板 · 单个作品 · 浅色",
+      "expand": "fill"
+    },
+    "WorksLight.dc.html": {
+      "x": 3040,
+      "y": 4820,
+      "w": 1440,
+      "h": 1240,
+      "title": "看板 · 全部作品 · 浅色",
+      "expand": "fill"
+    },
+    "MapLight.dc.html": {
+      "x": 0,
+      "y": 8360,
+      "w": 1440,
+      "h": 900,
+      "title": "故事地图 · 浅色",
+      "expand": "fill"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Board.dc.html",
+    "Works.dc.html",
+    "Map.dc.html",
+    "Ending.dc.html",
+    "MainLight.dc.html",
+    "BoardLight.dc.html",
+    "WorksLight.dc.html",
+    "MapLight.dc.html"
+  ],
+  "notes": {
+    "title": {
+      "x": 0,
+      "y": -300,
+      "text": "首映之夜 · 深色 · 首页与数据看板",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "row2": {
+      "x": 0,
+      "y": 3220,
+      "text": "首映之夜 · 深色 · 故事地图与游玩",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "row3": {
+      "x": 0,
+      "y": 4520,
+      "text": "首映手册 · 浅色 · 首页与数据看板",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "row4": {
+      "x": 0,
+      "y": 8060,
+      "text": "首映手册 · 浅色 · 故事地图（游玩画面始终深色）",
+      "kind": "title1",
+      "maxW": 4480
+    }
+  },
+  "designSystems": []
+}

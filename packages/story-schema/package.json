@@ -1,0 +1,14 @@
+{
+  "name": "@inplay/story-schema",
+  "version": "0.1.0",
+  "private": true,
+  "description": "从 inplay_engine.contracts 导出的 JSON Schema 和 TS 类型（前后端共用，工程架构设计 5.9）",
+  "main": "ts/index.ts",
+  "types": "ts/index.ts",
+  "scripts": {
+    "gen": "node scripts/gen-ts.mjs"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^15.0.2"
+  }
+}

@@ -1,0 +1,332 @@
+"""③ 故事线架构子图的节点（Agent 架构方案 5.1）。
+
+context_builder → plot_planner → graph_builder（按幕循环）→ graph_validator ─(有错误)─▶ graph_repairer → final_check
+每一块：增量校验 → 写库 → 推送 node_added / edge_added。
+"""
+from __future__ import annotations
+
+import logging
+import re
+
+from langchain_core.runnables import RunnableConfig
+
+from ....contracts import (
+    EdgeAdded,
+    EdgeRemoved,
+    GraphChunk,
+    GraphPatch,
+    Limits,
+    NodeAdded,
+    NodeContent,
+    NodeRemoved,
+    PatchOp,
+    PlotOutline,
+    SkeletonEdge,
+    StoryGraph,
+    Validation,
+)
+from ....deps import EngineDeps, deps_of
+from ....ports import PatchResult
+from ....tools import graph_rules
+from ...common import brief_context, character_card, dumps, in_degree, out_degree
+
+log = logging.getLogger("inplay.story")
+
+
+async def context_builder(state: dict, config: RunnableConfig) -> dict:
+    """只挑需要的字段组成上下文包：设定关键字段 + 角色精简卡片。"""
+    deps = deps_of(config)
+    bible = state["characters"]
+    if deps.flags.character_lock:
+        chars = dumps([character_card(c) for c in bible.characters])
+        char_ids = [c.id for c in bible.characters]
+    else:  # 消融：不提供角色设定
+        chars, char_ids = "（不提供角色设定，请自由创造人物，但 character_ids 留空）", []
+    return {"context": {"brief": brief_context(state["brief"]), "characters": chars, "char_ids": char_ids}}
+
+
+async def plot_planner(state: dict, config: RunnableConfig) -> dict:
+    deps = deps_of(config)
+    await deps.check_cancelled()
+    await deps.progress("plot", "故事线正在构思")
+    ctx = state["context"]
+    msgs, v = deps.prompts.render("story.plot_planner", brief=ctx["brief"], characters=ctx["characters"])
+    outline = await deps.llm.call("strong", PlotOutline, msgs, node="story.plot_planner", prompt_version=v,
+                                  temperature=0.7, fake_ctx={})
+    acts = outline.acts[:4] or outline.acts
+    for i, a in enumerate(acts):
+        a.key = f"act{i + 1}"
+        a.planned_nodes = max(2, min(8, a.planned_nodes or 4))
+    outline.acts = acts
+    await deps.store.save_outline(deps.story_id, outline, state.get("brief_version") or 1)
+    return {"outline": outline, "act_index": 0, "key_map": {}, "repair_round": 0}
+
+
+def _num(key: str) -> int:
+    m = re.match(r"^n(\d+)", key)
+    return int(m.group(1)) if m else 0
+
+
+def node_depths(graph: StoryGraph) -> dict[str, tuple[int, int]]:
+    """每个节点离起点的最少 / 最多步数（有环时只算拓扑序能排到的部分）。"""
+    order, _ = graph_rules.topo_order(graph)
+    start = next((n.id for n in graph.nodes if n.is_start), None)
+    if start is None:
+        return {}
+    succ: dict[str, list[str]] = {}
+    for e in graph.edges:
+        succ.setdefault(e.from_node, []).append(e.to_node)
+    short: dict[str, int] = {start: 0}
+    long: dict[str, int] = {start: 0}
+    for u in order:
+        if u not in short:
+            continue
+        for v in succ.get(u, []):
+            short[v] = min(short.get(v, 10**9), short[u] + 1)
+            long[v] = max(long.get(v, -1), long[u] + 1)
+    return {k: (short[k], long[k]) for k in short}
+
+
+def depth_cap(act_index: int, n_acts: int) -> int:
+    """这一幕新节点离起点最多几步：最后一幕到结局最多 7 步，前面按比例分（3 幕时是 2 / 4 / 7）。"""
+    hi = Limits.DEPTH_RANGE[1]
+    if act_index >= n_acts - 1:
+        return hi
+    return max(1, round((act_index + 1) * (hi - 1) / n_acts))
+
+
+def _describe_existing(graph: StoryGraph) -> tuple[str, str]:
+    od = out_degree(graph)
+    depths = node_depths(graph)
+    rows, pending = [], []
+    for n in graph.nodes:
+        d = depths.get(n.id)
+        step = f"离起点 {d[0]}–{d[1]} 步" if d else "还没连到起点"
+        rows.append(f"- {n.key} | {n.title} | {n.act_ref} | {'结局' if n.is_ending else '普通'} | 出边 {od.get(n.id, 0)} | {step}")
+        if not n.is_ending and od.get(n.id, 0) < Limits.OUT_DEGREE_MIN:
+            pending.append(f"- {n.key}（{n.title}）：现在 {od.get(n.id, 0)} 条出边，还需要 {Limits.OUT_DEGREE_MIN - od.get(n.id, 0)}–{3 - od.get(n.id, 0)} 条")
+    return ("\n".join(rows) or "（还没有节点）"), ("\n".join(pending) or "（没有）")
+
+
+def normalize_chunk(chunk: GraphChunk, act_key: str, is_last: bool, graph: StoryGraph, key_map: dict[str, str],
+                    char_ids: list[str]) -> GraphChunk:
+    """增量校验前的整理：节点 key 去重、出场角色过滤、边的终点必须在本块里、去掉自环和重复边。"""
+    existing_keys = set(key_map) | {n.key for n in graph.nodes}
+    chars = set(char_ids)
+    rename: dict[str, str] = {}
+    used = set(existing_keys)
+    nodes = []
+    for n in chunk.nodes:
+        k = (n.key or "").strip() or f"n{len(used) + 1}"
+        if k in used:
+            base = k
+            i = 2
+            while f"{base}_{i}" in used:
+                i += 1
+            k = f"{base}_{i}"
+        rename[n.key] = k
+        used.add(k)
+        n.key = k
+        n.act_ref = act_key
+        n.title = (n.title or "未命名").strip()[: Limits.NODE_TITLE_MAX]
+        n.character_ids = [c for c in n.character_ids if c in chars]
+        if n.is_ending and not n.ending_type:
+            n.ending_type = "neutral"
+        if not n.is_ending:
+            n.ending_type = None
+        nodes.append(n)
+    chunk_keys = {n.key for n in nodes}
+    ending_keys = {n.key for n in nodes if n.is_ending} | {n.key for n in graph.nodes if n.is_ending}
+    edges, seen = [], set()
+    for e in chunk.edges:
+        to_key = rename.get(e.to_key, e.to_key)
+        from_key = e.from_key if e.from_key in existing_keys else rename.get(e.from_key, e.from_key)
+        if to_key not in chunk_keys:
+            continue
+        if from_key not in existing_keys and from_key not in chunk_keys:
+            continue
+        if from_key == to_key or from_key in ending_keys or (from_key, to_key) in seen:
+            continue
+        seen.add((from_key, to_key))
+        e.from_key, e.to_key = from_key, to_key
+        e.label = (e.label or "继续").strip()[: Limits.CHOICE_LABEL_MAX]
+        edges.append(e)
+    return GraphChunk(act_ref=act_key, nodes=nodes, edges=edges)
+
+
+async def emit_patch(deps: EngineDeps, res: PatchResult) -> None:
+    for nid in res.removed_node_ids:
+        await deps.emit(NodeRemoved, id=nid, revision=res.revision)
+    for eid in res.removed_edge_ids:
+        await deps.emit(EdgeRemoved, id=eid, revision=res.revision)
+    for n in res.added_nodes:
+        await deps.emit(NodeAdded, node=n, revision=res.revision)
+    for n in res.updated_nodes:
+        await deps.emit(NodeContent, node=n, revision=res.revision)
+    for e in res.added_edges:
+        await deps.emit(EdgeAdded, edge=e, revision=res.revision)
+
+
+async def graph_builder(state: dict, config: RunnableConfig) -> dict:
+    """按幕分块生成：每次输出一个 GraphChunk，校验、写库后推送。"""
+    deps = deps_of(config)
+    await deps.check_cancelled()
+    outline: PlotOutline = state["outline"]
+    i = state["act_index"]
+    act = outline.acts[i]
+    is_last = i == len(outline.acts) - 1
+    graph = await deps.store.load_graph(deps.story_id)
+    key_map = state["key_map"]
+    for n in graph.nodes:
+        key_map.setdefault(n.key, n.id)
+    act_names = ["第一幕", "第二幕", "第三幕", "第四幕"]
+    await deps.progress("graph", f"{act_names[min(i, 3)]}正在成形", i, len(outline.acts))
+    existing, pending = _describe_existing(graph)
+    next_index = max([_num(n.key) for n in graph.nodes] + [0]) + 1
+    ctx = state["context"]
+    msgs, v = deps.prompts.render(
+        "story.graph_builder", brief=ctx["brief"], characters=ctx["characters"], outline=dumps(outline),
+        act=dumps(act), existing=existing, pending=pending, planned=act.planned_nodes, next_index=next_index,
+        is_last=is_last, is_first=(i == 0), endings_min=Limits.ENDINGS_RANGE[0], endings_max=Limits.ENDINGS_RANGE[1],
+        max_depth=depth_cap(i, len(outline.acts)), depth_min=Limits.DEPTH_RANGE[0], depth_max=Limits.DEPTH_RANGE[1],
+    )
+    chunk = await deps.llm.call("strong", GraphChunk, msgs, node="story.graph_builder", prompt_version=v,
+                                temperature=0.6,
+                                fake_ctx={"act_index": i, "act_key": act.key, "characters": ctx["char_ids"]})
+    chunk = normalize_chunk(chunk, act.key, is_last, graph, key_map, ctx["char_ids"])
+    make_start = chunk.nodes[0].key if (i == 0 and chunk.nodes and not any(n.is_start for n in graph.nodes)) else None
+    nodes, edges, rev = await deps.store.insert_chunk(deps.story_id, chunk.nodes, chunk.edges, key_map,
+                                                      make_start=make_start)
+    for n in nodes:
+        await deps.emit(NodeAdded, node=n, revision=rev)
+    for e in edges:
+        await deps.emit(EdgeAdded, edge=e, revision=rev)
+    graph = await deps.store.load_graph(deps.story_id)
+    inc = graph_rules.validate(graph, ctx["char_ids"], "incremental")
+    if inc.issues:
+        await deps.emit(Validation, report=inc, revision=rev)
+    return {"act_index": i + 1, "key_map": key_map}
+
+
+def after_builder(state: dict) -> str:
+    return "graph_builder" if state["act_index"] < len(state["outline"].acts) else "graph_validator"
+
+
+async def graph_validator(state: dict, config: RunnableConfig) -> dict:
+    deps = deps_of(config)
+    graph = await deps.store.load_graph(deps.story_id)
+    report = graph_rules.validate(graph, state["context"]["char_ids"], "full")
+    await deps.emit(Validation, report=report, revision=graph.revision)
+    return {"report": report}
+
+
+def after_validator(state: dict, *, enabled: bool = True) -> str:
+    report = state["report"]
+    if not report.ok and state.get("repair_round", 0) < 1:
+        return "graph_repairer"
+    return "final_check"
+
+
+async def graph_repairer(state: dict, config: RunnableConfig) -> dict:
+    """只根据校验发现的问题输出最小的补丁操作，不重写整张图。"""
+    deps = deps_of(config)
+    await deps.check_cancelled()
+    await deps.progress("repair", "正在修补故事线的结构")
+    graph = await deps.store.load_graph(deps.story_id)
+    by_id = {n.id: n for n in graph.nodes}
+    od, idg = out_degree(graph), in_degree(graph)
+    nodes = "\n".join(f"- {n.key} | {n.title} | {n.act_ref} | {'结局' if n.is_ending else '普通'}"
+                      f"{' | 起点' if n.is_start else ''} | 入 {idg.get(n.id, 0)} | 出 {od.get(n.id, 0)}" for n in graph.nodes)
+    edges = "\n".join(f"- {by_id[e.from_node].key} -> {by_id[e.to_node].key} | {e.label}" for e in graph.edges
+                      if e.from_node in by_id and e.to_node in by_id)
+    issues = "\n".join(f"- [{i.code}] {by_id[i.target].key + '：' if i.target in by_id else ''}{i.message}"
+                       for i in state["report"].issues if i.severity == "error")
+    msgs, v = deps.prompts.render("story.repairer", nodes=nodes, edges=edges, issues=issues)
+    patch = await deps.llm.call("strong", GraphPatch, msgs, node="story.graph_repairer", prompt_version=v,
+                                temperature=0.2, fake_ctx={})
+    key_map = state["key_map"]
+    for n in graph.nodes:
+        key_map[n.key] = n.id
+    res = await deps.store.apply_patch(deps.story_id, patch, key_map)
+    await emit_patch(deps, res)
+    return {"repair_round": state.get("repair_round", 0) + 1, "key_map": key_map}
+
+
+def mechanical_ops(graph: StoryGraph) -> list[PatchOp]:
+    """代码层面能确定的修复：出边太多、结局有出边、没有出边的非结局节点、没有入边的孤立节点。"""
+    ops: list[PatchOp] = []
+    od = {}
+    by_id = {n.id: n for n in graph.nodes}
+    for e in sorted(graph.edges, key=lambda x: x.sort_order):
+        src = by_id.get(e.from_node)
+        if src is None:
+            continue
+        if src.is_ending:
+            ops.append(PatchOp(op="remove_edge", target_key=e.id))
+            continue
+        od[e.from_node] = od.get(e.from_node, 0) + 1
+        if od[e.from_node] > Limits.OUT_DEGREE_MAX:
+            ops.append(PatchOp(op="remove_edge", target_key=e.id))
+    idg = in_degree(graph)
+    has_out = {e.from_node for e in graph.edges}
+    for n in graph.nodes:
+        if not n.is_ending and n.id not in has_out and idg.get(n.id, 0) > 0:
+            ops.append(PatchOp(op="set_ending", target_key=n.id, ending_type="neutral"))
+        elif not n.is_start and idg.get(n.id, 0) == 0:
+            ops.append(PatchOp(op="remove_node", target_key=n.id))
+    ops += _widen_single_choice(graph, od)
+    return ops
+
+
+def _widen_single_choice(graph: StoryGraph, od: dict[str, int]) -> list[PatchOp]:
+    """只有 1 个选项的非结局节点：补一条通往"下一层"节点的边（不成环、不重复），优先选现有去向附近的节点。"""
+    start = next((n for n in graph.nodes if n.is_start), None)
+    if start is None:
+        return []
+    succ: dict[str, list[str]] = {}
+    for e in graph.edges:
+        succ.setdefault(e.from_node, []).append(e.to_node)
+    depth = {start.id: 0}
+    queue = [start.id]
+    while queue:
+        cur = queue.pop(0)
+        for nxt in succ.get(cur, []):
+            if nxt not in depth:
+                depth[nxt] = depth[cur] + 1
+                queue.append(nxt)
+    ops: list[PatchOp] = []
+    for n in graph.nodes:
+        if n.is_ending or od.get(n.id, 0) != 1 or n.id not in depth:
+            continue
+        child = succ[n.id][0]
+        want = depth.get(child, depth[n.id] + 1)
+        cands = [m for m in graph.nodes if m.id not in (n.id, child) and m.id in depth and depth[m.id] > depth[n.id]
+                 and not graph_rules.would_create_cycle(graph, n.id, m.id)]
+        if not cands:
+            # 后面没有更深的节点（例如它已经是最后一层）：连到另一个结局。结局没有出边，一定不会成环
+            cands = [m for m in graph.nodes if m.is_ending and m.id not in (n.id, child)]
+        if not cands:
+            continue
+        child_end = next((m.is_ending for m in graph.nodes if m.id == child), False)
+        best = min(cands, key=lambda m: (abs(depth[m.id] - want), m.is_ending != child_end, m.key))
+        ops.append(PatchOp(op="add_edge", edge=SkeletonEdge(from_key=n.id, to_key=best.id, label="换一条路走")))
+    return ops
+
+
+async def final_check(state: dict, config: RunnableConfig) -> dict:
+    deps = deps_of(config)
+    char_ids = state["context"]["char_ids"]
+    graph = await deps.store.load_graph(deps.story_id)
+    report = graph_rules.validate(graph, char_ids, "full")
+    for _ in range(2):  # 机械修复后可能暴露新的问题（例如删边后出边不足），最多两轮
+        if report.ok:
+            break
+        ops = mechanical_ops(graph)
+        if not ops:
+            break
+        res = await deps.store.apply_patch(deps.story_id, GraphPatch(ops=ops), state["key_map"])
+        await emit_patch(deps, res)
+        graph = await deps.store.load_graph(deps.story_id)
+        report = graph_rules.validate(graph, char_ids, "full")
+    await deps.emit(Validation, report=report, revision=graph.revision)
+    return {"report": report}

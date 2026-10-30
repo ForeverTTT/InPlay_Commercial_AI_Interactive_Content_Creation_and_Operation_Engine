@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>InPlay 作品看板</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&amp;family=Cinzel:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Serif+SC:wght@600;700;900&amp;display=swap">
+<style>
+body{margin:0;background:#07080a}
+a{color:inherit;text-decoration:none}a:hover{opacity:0.8}
+</style>
+</head>
+<body>
+<div style="--bg: #07080a; --bg2: #0d0f12; --bg3: #14171b; --ink: #ede5d5; --ink2: #bdb4a3; --ink3: #8d8577; --ink4: #5b564e; --line: rgba(237,229,213,0.10); --line2: rgba(237,229,213,0.20); --gold: #c9a35b; --gold-text: #d9b46c; --teal: #5f9ea0; --ember: #c4553d; --moss: #86a86f; --good: #a3c48e; --bad: #e3907b; --d0: #35576a; --d1: #5f9ea0; --d2: #c9a35b; --d3: #c4553d; --glass: rgba(13,15,18,0.52); --glass-line: rgba(237,229,213,0.14); --glass-hi: rgba(255,255,255,0.10); --shadow: rgba(0,0,0,0.55); --btn-top: #e6c788; --btn-bot: #b38a45; --btn-ink: #0b0906; --btn-hi: rgba(255,248,230,0.55); --scrim: 7,8,10; --grain-mode: overlay; --grain-op: 0.10; --grade-a: rgba(24,72,82,0.30); --grade-b: rgba(150,92,30,0.18); --photo: contrast(1.08) saturate(0.86) brightness(0.92); --flare: rgba(140,190,205,0.55); position: relative; min-height: 2140px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Noto Sans SC', system-ui, sans-serif; font-weight: 300">
+
+  <nav aria-label="主导航" style="position: relative; z-index: 2; height: 76px; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line)">
+    <a href="#" aria-label="InPlay 首页" style="display: flex; align-items: center; gap: 10px; color: var(--ink)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="fill: none; stroke: var(--gold); stroke-width: 1.2"><circle cx="12" cy="12" r="10.5"></circle><path d="M10 8.2 L16 12 L10 15.8 Z" style="fill: var(--gold); stroke: none"></path></svg><span style="font-family: 'Cinzel Decorative', serif; font-size: 22px; font-weight: 700; letter-spacing: 0.06em">InPlay</span></a>
+    <div style="display: flex; align-items: center; gap: 44px; font-size: 14px; font-weight: 400; letter-spacing: 0.24em; color: var(--ink3)">
+      <a href="#" style="padding: 8px 0">发现</a>
+      <a href="#" style="padding: 8px 0">创作</a>
+      <a href="#" aria-current="page" style="position: relative; padding: 8px 0; color: var(--ink)">看板<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold)"></span></a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 18px">
+      <button type="button" aria-label="切换到浅色模式" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); color: var(--ink2); cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+      <button type="button" aria-label="我的" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0; border: none; background: transparent; color: var(--ink3); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; cursor: pointer">
+        @author
+        <span style="width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1px var(--gold); font-family: Cinzel, serif; font-size: 15px; font-weight: 700; color: var(--gold-text)">A</span>
+      </button>
+    </div>
+  </nav>
+
+  <header style="position: relative; height: 320px; overflow: hidden; border-bottom: 1px solid var(--line)">
+    <div style="position: absolute; top: 0; bottom: 0; left: 42%; right: 0; overflow: hidden">
+      <img src="img/scene-start.webp" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; filter: var(--photo)">
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, var(--grade-a), var(--grade-b)); mix-blend-mode: soft-light"></div>
+    </div>
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to right, rgb(var(--scrim)) 0%, rgb(var(--scrim)) 40%, rgba(var(--scrim),0.6) 58%, rgba(var(--scrim),0.15) 100%)"></div>
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(var(--scrim),0) 40%, rgba(var(--scrim),0.92) 100%)"></div>
+    <span style="position: absolute; right: 64px; top: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--ink3)">REEL 01 · V1 · 30 DAYS</span>
+    <div style="position: absolute; left: 64px; right: 64px; bottom: 44px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <p style="margin: 0; font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; color: var(--ink3)"><a href="#">ANALYTICS</a> <span aria-hidden="true">/</span> <a href="#">全部作品</a> <span aria-hidden="true">/</span> <span style="color: var(--gold-text)">本作</span></p>
+        <h1 style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 58px; font-weight: 900; letter-spacing: 0.05em; color: var(--ink)">慕尼黑没有童话</h1>
+        <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: var(--ink3)">
+          <span>第 1 版 · 公开到社区</span><span>[发布日期] 发布</span><span>18 个场景 · 3 个结局</span>
+        </p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+        <div role="group" aria-label="时间范围" style="display: flex; border-radius: 2px; overflow: hidden; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi)">
+          <button type="button" style="height: 42px; padding: 0 14px; border: none; background: transparent; color: var(--ink3); font-family: 'IBM Plex Mono', monospace; font-size: 12px; cursor: pointer">今天</button>
+          <button type="button" style="height: 42px; padding: 0 14px; border: none; border-left: 1px solid var(--line); background: transparent; color: var(--ink3); font-family: 'IBM Plex Mono', monospace; font-size: 12px; cursor: pointer">7 天</button>
+          <button type="button" aria-pressed="true" style="height: 42px; padding: 0 14px; border: none; border-left: 1px solid var(--line); background: transparent; box-shadow: inset 0 -2px 0 var(--gold); color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 12px; cursor: pointer">30 天</button>
+          <button type="button" style="height: 42px; padding: 0 14px; border: none; border-left: 1px solid var(--line); background: transparent; color: var(--ink3); font-family: 'IBM Plex Mono', monospace; font-size: 12px; cursor: pointer">全部</button>
+        </div>
+        <button type="button" style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); color: var(--ink); font-size: 13px; font-weight: 400; cursor: pointer">版本 v1（当前）<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9l6 6 6-6"></path></svg></button>
+        <button type="button" style="height: 44px; padding: 0 18px; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); color: var(--ink); font-size: 13px; font-weight: 400; cursor: pointer">在工坊打开</button>
+        <button type="button" style="height: 44px; padding: 0 20px; border: none; border-radius: 2px; background: linear-gradient(180deg, var(--btn-top), var(--btn-bot)); color: var(--btn-ink); box-shadow: inset 0 1px 0 var(--btn-hi), 0 12px 30px var(--shadow); font-size: 13px; font-weight: 500; letter-spacing: 0.12em; cursor: pointer">复制分享链接</button>
+      </div>
+    </div>
+  </header>
+
+  <div style="padding: 0 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line)">
+    <div role="tablist" aria-label="分页" style="display: flex; gap: 40px">
+      <button type="button" role="tab" aria-selected="true" style="position: relative; height: 58px; padding: 0; border: none; background: transparent; color: var(--ink); font-size: 14px; font-weight: 400; letter-spacing: 0.2em; cursor: pointer">概览<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--gold)"></span></button>
+      <button type="button" role="tab" aria-selected="false" style="height: 58px; padding: 0; border: none; background: transparent; color: var(--ink3); font-size: 14px; font-weight: 400; letter-spacing: 0.2em; cursor: pointer">选择流量</button>
+      <button type="button" role="tab" aria-selected="false" style="height: 58px; padding: 0; border: none; background: transparent; color: var(--ink3); font-size: 14px; font-weight: 400; letter-spacing: 0.2em; cursor: pointer">场景</button>
+      <button type="button" role="tab" aria-selected="false" aria-disabled="true" style="height: 58px; padding: 0; border: none; background: transparent; color: var(--ink4); font-size: 14px; font-weight: 400; letter-spacing: 0.2em">路线 · 下一期</button>
+      <button type="button" role="tab" aria-selected="false" aria-disabled="true" style="height: 58px; padding: 0; border: none; background: transparent; color: var(--ink4); font-size: 14px; font-weight: 400; letter-spacing: 0.2em">版本对比 · 下一期</button>
+    </div>
+    <span style="padding: 4px 10px; box-shadow: 0 0 0 1px var(--line2); font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--ink3)">SAMPLE DATA · 示例数据</span>
+  </div>
+
+  <main style="padding: 0 64px 96px">
+    <section aria-label="关键数字" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border-bottom: 1px solid var(--line)">
+      <div style="padding: 40px 32px 34px 0; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; color: var(--ink3)">PLAYS · 游玩</span>
+        <span style="font-family: Cinzel, serif; font-size: 64px; font-weight: 600; line-height: 1; color: var(--ink)">1,284</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink3)"><span style="color: var(--good)">▲ 12%</span> 比上一个 30 天 · 进行中 7 局</span>
+      </div>
+      <div style="padding: 40px 32px 34px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; color: var(--ink3)">COMPLETION · 完成率</span>
+        <span style="font-family: Cinzel, serif; font-size: 64px; font-weight: 600; line-height: 1; color: var(--ink)">63<span style="font-size: 32px">%</span></span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink3)"><span style="color: var(--bad)">▼ 4%</span> 只算已经结束的局</span>
+      </div>
+      <div style="padding: 40px 32px 34px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; color: var(--ink3)">RUNTIME · 平均时长</span>
+        <span style="font-family: Cinzel, serif; font-size: 64px; font-weight: 600; line-height: 1; color: var(--ink)">6:42</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink3)">每局经过 7.6 个场景</span>
+      </div>
+      <div style="padding: 40px 32px 34px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; color: var(--ink3)">AUDIENCE · 玩家</span>
+        <span style="font-family: Cinzel, serif; font-size: 64px; font-weight: 600; line-height: 1; color: var(--ink)">917</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink3)">社区 58% · 分享 34% · 直接 8%</span>
+      </div>
+      <div style="padding: 40px 0 34px 32px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; color: var(--ink3)">WALKOUTS · 中途离开</span>
+        <span style="font-family: Cinzel, serif; font-size: 64px; font-weight: 600; line-height: 1; color: var(--ink)">21<span style="font-size: 32px">%</span></span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink3)">最多在「诱人的私人房源」</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="flow-title" style="padding: 64px 0 52px; border-bottom: 1px solid var(--line)">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 36px">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.42em; color: var(--gold-text)">THE STORY FLOW</span>
+          <h2 id="flow-title" style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 30px; font-weight: 900; letter-spacing: 0.06em; color: var(--ink)">故事流向</h2>
+          <p style="margin: 0; font-size: 14px; color: var(--ink3)">线越粗，走这条选择的玩家越多；颜色是它在同一个分岔点里被选中的占比。点一条线，在工坊的地图上打开。</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--ink3)">
+          <span>LOW</span>
+          <span aria-hidden="true" style="display: flex; height: 4px; width: 160px"><span style="flex: 1; background: var(--d0)"></span><span style="flex: 1; background: var(--d1)"></span><span style="flex: 1; background: var(--d2)"></span><span style="flex: 1; background: var(--d3)"></span></span>
+          <span>HIGH</span>
+        </div>
+      </div>
+      <svg role="img" aria-label="《慕尼黑没有童话》故事流向：18 个场景、3 个结局，派对上的反思到正义的追寻这条选择被高亮" viewBox="0 0 1312 420" style="display: block; width: 100%; height: auto">
+        <g font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="1.5" text-anchor="middle" style="fill: var(--ink3)">
+          <text x="38" y="12">START</text><text x="175" y="12">01</text><text x="312" y="12">02</text><text x="449" y="12">03</text><text x="586" y="12">04</text><text x="723" y="12">05</text><text x="860" y="12">06</text><text x="997" y="12">07</text><text x="1134" y="12">08</text><text x="1271" y="12">ENDINGS</text>
+        </g>
+        <g transform="translate(0,40)">
+<path d="M624,40 C792,40 792,340 959,340" fill="none" style="stroke: var(--d1); stroke-width: 2.0; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M761,330 C928,330 928,290 1096,290" fill="none" style="stroke: var(--d1); stroke-width: 2.0; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M487,56 C518,56 518,170 548,170" fill="none" style="stroke: var(--d1); stroke-width: 2.2; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M624,40 C860,40 860,120 1096,120" fill="none" style="stroke: var(--d2); stroke-width: 2.4; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M898,110 C997,110 997,290 1096,290" fill="none" style="stroke: var(--d1); stroke-width: 2.5; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M624,320 C792,320 792,340 959,340" fill="none" style="stroke: var(--d1); stroke-width: 2.7; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M761,330 C928,330 928,120 1096,120" fill="none" style="stroke: var(--d2); stroke-width: 2.7; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M350,130 C449,130 449,170 548,170" fill="none" style="stroke: var(--d0); stroke-width: 2.9; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M761,170 C792,170 792,250 822,250" fill="none" style="stroke: var(--d1); stroke-width: 2.9; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M487,56 C518,56 518,40 548,40" fill="none" style="stroke: var(--d3); stroke-width: 3.2; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M898,110 C997,110 997,120 1096,120" fill="none" style="stroke: var(--d2); stroke-width: 3.2; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M1035,340 C1066,340 1066,290 1096,290" fill="none" style="stroke: var(--d1); stroke-width: 3.3; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M350,130 C380,130 380,236 411,236" fill="none" style="stroke: var(--d1); stroke-width: 3.4; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M624,320 C654,320 654,330 685,330" fill="none" style="stroke: var(--d2); stroke-width: 3.5; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M487,236 C518,236 518,170 548,170" fill="none" style="stroke: var(--d1); stroke-width: 3.7; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M213,130 C380,130 380,170 548,170" fill="none" style="stroke: var(--d0); stroke-width: 3.9; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M898,250 C928,250 928,340 959,340" fill="none" style="stroke: var(--d0); stroke-width: 3.9; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M624,170 C723,170 723,250 822,250" fill="none" style="stroke: var(--d1); stroke-width: 4.0; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M350,130 C380,130 380,56 411,56" fill="none" style="stroke: var(--d1); stroke-width: 4.2; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M1035,340 C1066,340 1066,120 1096,120" fill="none" style="stroke: var(--d2); stroke-width: 4.2; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M761,170 C792,170 792,110 822,110" fill="none" style="stroke: var(--d3); stroke-width: 4.5; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M1172,290 C1202,290 1202,200 1233,200" fill="none" style="stroke: var(--d1); stroke-width: 4.5; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M487,236 C518,236 518,320 548,320" fill="none" style="stroke: var(--d2); stroke-width: 5.0; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M898,250 C997,250 997,290 1096,290" fill="none" style="stroke: var(--d1); stroke-width: 5.2; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M213,130 C312,130 312,236 411,236" fill="none" style="stroke: var(--d1); stroke-width: 5.4; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M1172,120 C1202,120 1202,200 1233,200" fill="none" style="stroke: var(--d1); stroke-width: 5.7; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M1172,290 C1202,290 1202,344 1233,344" fill="none" style="stroke: var(--d2); stroke-width: 6.1; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M624,170 C654,170 654,170 685,170" fill="none" style="stroke: var(--d2); stroke-width: 6.2; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M898,250 C997,250 997,120 1096,120" fill="none" style="stroke: var(--gold-text); stroke-width: 6.7; stroke-opacity: 1; stroke-linecap: round"></path>
+<path d="M213,130 C244,130 244,130 274,130" fill="none" style="stroke: var(--d2); stroke-width: 8.0; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M76,200 C449,200 449,250 822,250" fill="none" style="stroke: var(--d1); stroke-width: 8.9; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M1172,120 C1202,120 1202,56 1233,56" fill="none" style="stroke: var(--d3); stroke-width: 9.9; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<path d="M76,200 C106,200 106,130 137,130" fill="none" style="stroke: var(--d2); stroke-width: 14.9; stroke-opacity: 0.72; stroke-linecap: round"></path>
+<rect x="0" y="176" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--gold); stroke-width: 1"></rect>
+<text x="38.0" y="204.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">失约的接机</text>
+<rect x="137" y="106" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="175.0" y="126.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">临时宿舍</text>
+<text x="175.0" y="142.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">的警告</text>
+<rect x="274" y="106" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="312.0" y="134.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">汉娜的指导</text>
+<rect x="411" y="32" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="449.0" y="60.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">中介的道歉</text>
+<rect x="411" y="212" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="449.0" y="240.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">网络寻房</text>
+<rect x="548" y="16" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="586.0" y="36.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">陈俊杰</text>
+<text x="586.0" y="52.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">的补救</text>
+<rect x="548" y="146" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="586.0" y="174.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">正规渠道</text>
+<rect x="548" y="296" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="586.0" y="316.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">诱人的私</text>
+<text x="586.0" y="332.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">人房源</text>
+<rect x="685" y="146" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="723.0" y="166.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">严谨的德</text>
+<text x="723.0" y="182.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">国合同</text>
+<rect x="685" y="306" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="723.0" y="326.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">违规房</text>
+<text x="723.0" y="342.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">源暴露</text>
+<rect x="822" y="86" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="860.0" y="114.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">新家安顿</text>
+<rect x="822" y="226" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--gold-text); stroke-width: 1"></rect>
+<text x="860.0" y="246.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">派对上</text>
+<text x="860.0" y="262.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">的反思</text>
+<rect x="959" y="316" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="997.0" y="344.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">对质陈俊杰</text>
+<rect x="1096" y="96" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--gold-text); stroke-width: 1"></rect>
+<text x="1134.0" y="124.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">正义的追寻</text>
+<rect x="1096" y="266" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<text x="1134.0" y="294.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">息事宁人</text>
+<rect x="1233" y="32" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<rect x="1233" y="32" width="76" height="2" style="fill: var(--moss)"></rect>
+<text x="1271.0" y="52.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">慕尼黑</text>
+<text x="1271.0" y="68.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">的晴天</text>
+<rect x="1233" y="176" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<rect x="1233" y="176" width="76" height="2" style="fill: var(--moss)"></rect>
+<text x="1271.0" y="196.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">带着伤痕</text>
+<text x="1271.0" y="212.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">的成长</text>
+<rect x="1233" y="320" width="76" height="48" rx="2" style="fill: var(--bg2); stroke: var(--line2); stroke-width: 1"></rect>
+<rect x="1233" y="320" width="76" height="2" style="fill: var(--ember)"></rect>
+<text x="1271.0" y="340.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">挥之不去</text>
+<text x="1271.0" y="356.5" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="12" font-weight="600" style="fill: var(--ink)">的阴影</text>
+          <g>
+            <rect x="902" y="150" width="196" height="62" rx="2" style="fill: var(--bg); stroke: var(--gold-text); stroke-width: 1"></rect>
+            <text x="916" y="174" font-family="Noto Serif SC, serif" font-size="13" font-weight="600" style="fill: var(--gold-text)">决定报警并提供所有证据</text>
+            <text x="916" y="198" font-family="IBM Plex Mono, monospace" font-size="11" style="fill: var(--ink2)">330 次 · 起点内 45% · 之后完成 81%</text>
+          </g>
+        </g>
+      </svg>
+    </section>
+
+    <section aria-labelledby="endings-title" style="padding: 64px 0 52px; border-bottom: 1px solid var(--line)">
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 32px">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.42em; color: var(--gold-text)">THE ENDINGS</span>
+          <h2 id="endings-title" style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 30px; font-weight: 900; letter-spacing: 0.06em; color: var(--ink)">结局图鉴</h2>
+        </div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--ink3)">已完成的 809 局里，各结局的占比</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+        <article style="position: relative; overflow: hidden; border-radius: 2px; background: var(--bg2); box-shadow: 0 0 0 1px var(--line), 0 24px 60px var(--shadow); display: flex; flex-direction: column">
+          <div style="position: relative; height: 150px; overflow: hidden">
+            <img src="img/scene-2.webp" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; filter: var(--photo)">
+            <span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, var(--grade-a), var(--grade-b)); mix-blend-mode: soft-light"></span>
+            <span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(var(--scrim),0) 40%, var(--bg2) 100%)"></span>
+            <span style="position: absolute; left: 24px; top: 18px; padding: 3px 9px; background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px var(--glass-line); font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--good)">GOOD · 好结局</span>
+          </div>
+          <div style="padding: 4px 26px 26px; display: flex; flex-direction: column; gap: 12px">
+            <h3 style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 900; letter-spacing: 0.04em; color: var(--ink)">慕尼黑的晴天</h3>
+            <span style="font-family: Cinzel, serif; font-size: 60px; font-weight: 600; line-height: 1; color: var(--ink)">41<span style="font-size: 30px">%</span></span>
+            <span aria-hidden="true" style="height: 1px; background: var(--line2)"><span style="display: block; width: 41%; height: 100%; background: var(--moss); box-shadow: 0 0 8px var(--moss)"></span></span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink3)">平均 7:05 到达 · 经过 8.3 个场景</span>
+          </div>
+        </article>
+        <article style="position: relative; overflow: hidden; border-radius: 2px; background: var(--bg2); box-shadow: 0 0 0 1px var(--line), 0 24px 60px var(--shadow); display: flex; flex-direction: column">
+          <div style="position: relative; height: 150px; overflow: hidden">
+            <img src="img/scene-1.webp" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: var(--photo)">
+            <span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, var(--grade-a), var(--grade-b)); mix-blend-mode: soft-light"></span>
+            <span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(var(--scrim),0) 40%, var(--bg2) 100%)"></span>
+            <span style="position: absolute; left: 24px; top: 18px; padding: 3px 9px; background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px var(--glass-line); font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--good)">GOOD · 好结局</span>
+          </div>
+          <div style="padding: 4px 26px 26px; display: flex; flex-direction: column; gap: 12px">
+            <h3 style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 900; letter-spacing: 0.04em; color: var(--ink)">带着伤痕的成长</h3>
+            <span style="font-family: Cinzel, serif; font-size: 60px; font-weight: 600; line-height: 1; color: var(--ink)">36<span style="font-size: 30px">%</span></span>
+            <span aria-hidden="true" style="height: 1px; background: var(--line2)"><span style="display: block; width: 36%; height: 100%; background: var(--moss); box-shadow: 0 0 8px var(--moss)"></span></span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink3)">平均 6:31 到达 · 经过 7.4 个场景</span>
+          </div>
+        </article>
+        <article style="position: relative; overflow: hidden; border-radius: 2px; background: var(--bg2); box-shadow: 0 0 0 1px var(--line), 0 24px 60px var(--shadow); display: flex; flex-direction: column">
+          <div style="position: relative; height: 150px; overflow: hidden">
+            <img src="img/scene-start.webp" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: var(--photo) grayscale(0.7)">
+            <span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, var(--grade-a), var(--grade-b)); mix-blend-mode: soft-light"></span>
+            <span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(var(--scrim),0) 40%, var(--bg2) 100%)"></span>
+            <span style="position: absolute; left: 24px; top: 18px; padding: 3px 9px; background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px var(--glass-line); font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--bad)">BAD · 坏结局</span>
+          </div>
+          <div style="padding: 4px 26px 26px; display: flex; flex-direction: column; gap: 12px">
+            <h3 style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 900; letter-spacing: 0.04em; color: var(--ink)">挥之不去的阴影</h3>
+            <span style="font-family: Cinzel, serif; font-size: 60px; font-weight: 600; line-height: 1; color: var(--ink)">23<span style="font-size: 30px">%</span></span>
+            <span aria-hidden="true" style="height: 1px; background: var(--line2)"><span style="display: block; width: 23%; height: 100%; background: var(--ember); box-shadow: 0 0 8px var(--ember)"></span></span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink3)">平均 5:48 到达 · 经过 6.9 个场景</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="insight-title" style="padding: 64px 0 52px; border-bottom: 1px solid var(--line)">
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 36px">
+        <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.42em; color: var(--gold-text)">DIRECTOR'S NOTES</span>
+        <h2 id="insight-title" style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 30px; font-weight: 900; letter-spacing: 0.06em; color: var(--ink)">值得注意</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 56px">
+        <article style="display: flex; flex-direction: column; gap: 16px; padding-top: 22px; border-top: 1px solid var(--gold)">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--gold-text)">NOTE 01 · 最难抉择的选择</span>
+          <h3 style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 20px; font-weight: 700; line-height: 1.55; color: var(--ink)">在「汉娜的指导」，玩家几乎平分成三路</h3>
+          <span aria-hidden="true" style="display: flex; height: 4px; gap: 2px"><span style="width: 44%; background: var(--d2)"></span><span style="width: 32%; background: var(--d1)"></span><span style="width: 24%; background: var(--d0)"></span></span>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--ink2)">
+            <li style="display: flex; justify-content: space-between; gap: 12px"><span>联系陈俊杰，给他一个解释的机会</span><span style="font-family: 'IBM Plex Mono', monospace; color: var(--ink)">44%</span></li>
+            <li style="display: flex; justify-content: space-between; gap: 12px"><span>先在网上看看华人圈的房源</span><span style="font-family: 'IBM Plex Mono', monospace; color: var(--ink)">32%</span></li>
+            <li style="display: flex; justify-content: space-between; gap: 12px"><span>直接去房屋公司咨询</span><span style="font-family: 'IBM Plex Mono', monospace; color: var(--ink)">24%</span></li>
+          </ul>
+        </article>
+        <article style="display: flex; flex-direction: column; gap: 16px; padding-top: 22px; border-top: 1px solid var(--ember)">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--bad)">NOTE 02 · 最多人离开的地方</span>
+          <h3 style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 20px; font-weight: 700; line-height: 1.55; color: var(--ink)">「诱人的私人房源」流失 23%</h3>
+          <p style="margin: 0; font-size: 14px; line-height: 1.85; color: var(--ink2)">这一幕的停留中位数是 48 秒，全篇平均 21 秒。可以看看对白是不是太长，或者两个选项是不是很难分辨。</p>
+          <a href="#" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--gold-text)">在地图上定位 ›</a>
+        </article>
+        <article style="display: flex; flex-direction: column; gap: 16px; padding-top: 22px; border-top: 1px solid var(--teal)">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--teal)">NOTE 03 · 最常走的路线</span>
+          <h3 style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 20px; font-weight: 700; line-height: 1.55; color: var(--ink)">12% 的玩家沿这条路走到「慕尼黑的晴天」</h3>
+          <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 4px; font-size: 13px; color: var(--ink2)">
+            <li>失约的接机 ›</li><li>临时宿舍的警告 ›</li><li>汉娜的指导 ›</li><li>网络寻房 ›</li><li>正规渠道 ›</li><li>严谨的德国合同 ›</li><li>新家安顿 ›</li><li>正义的追寻 ›</li><li style="color: var(--good)">慕尼黑的晴天</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="trend-title" style="padding: 64px 0 0">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.42em; color: var(--gold-text)">THE LAST 30 DAYS</span>
+          <h2 id="trend-title" style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 30px; font-weight: 900; letter-spacing: 0.06em; color: var(--ink)">近 30 天</h2>
+        </div>
+        <div style="display: flex; gap: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--ink3)">
+          <span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; height: 2px; background: var(--teal)"></span>每天游玩</span>
+          <span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; height: 0; border-top: 1px dashed var(--gold)"></span>完成率</span>
+        </div>
+      </div>
+      <svg role="img" aria-label="近 30 天每天游玩和完成率，10 月 22 日达到峰值 86 局" viewBox="0 0 1312 220" style="display: block; width: 100%; height: auto">
+<line x1="0" x2="1312" y1="184.0" y2="184.0" style="stroke: var(--line); stroke-width: 1"></line>
+<line x1="0" x2="1312" y1="104.0" y2="104.0" style="stroke: var(--line); stroke-width: 1"></line>
+<line x1="0" x2="1312" y1="24.0" y2="24.0" style="stroke: var(--line); stroke-width: 1"></line>
+<path d="M8.0,142.4 L52.7,139.2 L97.4,124.8 L142.1,131.2 L186.8,116.8 L231.4,116.8 L276.1,120.0 L320.8,110.4 L365.5,118.4 L410.2,112.0 L454.9,120.0 L499.6,121.6 L544.3,118.4 L589.0,113.6 L633.7,129.6 L678.3,131.2 L723.0,126.4 L767.7,121.6 L812.4,129.6 L857.1,132.8 L901.8,120.0 L946.5,46.4 L991.2,116.8 L1035.9,123.2 L1080.6,121.6 L1125.2,116.8 L1169.9,107.2 L1214.6,91.2 L1259.3,97.6 L1304.0,84.8 L1304.0,184 L8.0,184 Z" style="fill: var(--teal); fill-opacity: 0.10"></path>
+<path d="M8.0,142.4 L52.7,139.2 L97.4,124.8 L142.1,131.2 L186.8,116.8 L231.4,116.8 L276.1,120.0 L320.8,110.4 L365.5,118.4 L410.2,112.0 L454.9,120.0 L499.6,121.6 L544.3,118.4 L589.0,113.6 L633.7,129.6 L678.3,131.2 L723.0,126.4 L767.7,121.6 L812.4,129.6 L857.1,132.8 L901.8,120.0 L946.5,46.4 L991.2,116.8 L1035.9,123.2 L1080.6,121.6 L1125.2,116.8 L1169.9,107.2 L1214.6,91.2 L1259.3,97.6 L1304.0,84.8" style="fill: none; stroke: var(--teal); stroke-width: 1.6; stroke-linejoin: round"></path>
+<path d="M8.0,81.8 L52.7,83.5 L97.4,81.3 L142.1,85.8 L186.8,86.1 L231.4,85.3 L276.1,81.7 L320.8,85.4 L365.5,88.0 L410.2,87.2 L454.9,90.3 L499.6,93.7 L544.3,90.8 L589.0,93.5 L633.7,99.5 L678.3,97.8 L723.0,99.3 L767.7,96.7 L812.4,98.5 L857.1,102.8 L901.8,95.8 L946.5,103.3 L991.2,99.4 L1035.9,94.8 L1080.6,99.0 L1125.2,94.0 L1169.9,96.4 L1214.6,88.5 L1259.3,85.7 L1304.0,85.8" style="fill: none; stroke: var(--gold); stroke-width: 1.2; stroke-dasharray: 4 4"></path>
+<line x1="946.5" x2="946.5" y1="46.4" y2="184" style="stroke: var(--gold-text); stroke-width: 1; stroke-dasharray: 2 3"></line>
+<circle cx="946.5" cy="46.4" r="4" style="fill: var(--bg); stroke: var(--gold-text); stroke-width: 1.5"></circle>
+        <text x="960" y="42" font-family="IBM Plex Mono, monospace" font-size="12" style="fill: var(--gold-text)">10/22 · 86 局 · PEAK</text>
+        <g font-family="IBM Plex Mono, monospace" font-size="10" style="fill: var(--ink3)">
+          <text x="8" y="206">10/01</text><text x="320" y="206">10/08</text><text x="633" y="206">10/15</text><text x="933" y="206">10/22</text><text x="1275" y="206">10/30</text>
+        </g>
+      </svg>
+    </section>
+  </main>
+
+  <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--grain-op); mix-blend-mode: var(--grain-mode); pointer-events: none"><filter id="grain-board"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter><rect width="100%" height="100%" filter="url(#grain-board)"></rect></svg>
+</div>
+</body>
+</html>

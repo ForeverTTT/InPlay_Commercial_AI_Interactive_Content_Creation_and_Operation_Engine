@@ -1,0 +1,40 @@
+[project]
+name = "inplay-workspace"
+version = "0.1.0"
+description = "InPlay：商业化的 AI 互动内容创作与运行引擎（课程 MVP）"
+requires-python = ">=3.12"
+dependencies = ["inplay-api", "inplay-engine"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.7"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["apps/api", "packages/engine"]
+
+[tool.uv.sources]
+inplay-api = { workspace = true }
+inplay-engine = { workspace = true }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["packages/engine/tests", "apps/api/tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+# 固定规则集：新版 ruff 的默认规则更多，不固定的话升级后会突然多出一批报错
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E731", "E741"]  # 允许短 lambda 和推导式里的单字母变量（l / ln）
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]  # 包的 __init__ 用来重新导出
+"eval/run_generation.py" = ["E402"]  # 先改 sys.path 再导入
+"apps/api/tests/conftest.py" = ["E402"]  # 先设环境变量再导入 app
+"packages/story-schema/scripts/gen_fixtures.py" = ["E702"]  # 用例数据一行一个图，紧凑写法

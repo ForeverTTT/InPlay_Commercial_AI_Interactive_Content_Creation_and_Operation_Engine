@@ -1,5 +1,8 @@
 # InPlay MVP 方案
 
+> **2026-10-29 更新：身份方案已改为账号登录**（用户名 + 邮箱验证码 + 密码；没登录也能游玩社区故事）。详见 `InPlay_工程架构设计.md` 第 20 节。本文中"游客 ID / 不做登录 / `X-InPlay-User`"的描述以第 20 节为准。
+
+
 > 对应文档：`InPlay_项目思路.md`（产品全貌）、`InPlay_Agent架构方案.md`（生成引擎）、`InPlay_界面设计.md`（界面和路由）、`InPlay_数据库设计.md`（数据层）、`InPlay_工程架构设计.md`（代码结构、类和接口签名、错误码、验收标准）。本文件只描述 MVP：要做哪些界面、功能、架构、接口、工作流和文件结构，以及它怎么一步步扩展成完整的产品。
 >
 > 最后更新：2026-10-28
@@ -265,7 +268,7 @@ idea → characters → characters_locked → storyline → storyline_confirmed 
 
 - **运行方式：MVP 只在本地运行**。`pnpm dev` 一条命令在本机启动 Next.js（3000 端口，把 `/api` 代理到 FastAPI 的 8000 端口，避免跨域）、FastAPI、两个 worker 和 Redis（Docker）；数据库用托管的 Supabase（东京区域）。不买服务器、不配域名；以后需要公开链接时再按工程架构设计 14.3 部署。
 - **Supabase 只当数据库用**：国内网络访问不了 `*.supabase.co`（Supabase 的登录、图片存储、前端接口都走这个域名），但能访问数据库连接地址 `*.pooler.supabase.com`。所以不用 Supabase 的登录和 Storage，**图片存进数据库**，前端通过 `/api/assets/{id}` 加载；前端不直连 Supabase 的任何东西。
-- 大模型、生图、内容审核都通过 **OpenRouter**（一个 Key）：文字用 DeepSeek（强模型 deepseek-v4-pro，中档和审核 deepseek-v4-flash），生图用 Qwen Image 2.1 Turbo（支持参考图和固定种子）。模型 id 和价格见 `InPlay_配置指南.md` 第 4 节。
+- 大模型、生图、内容审核都通过 **OpenRouter**（一个 Key）：文字用 DeepSeek（强模型和中档 deepseek-v4-pro，审核 deepseek-v4-flash），生图用 Qwen Image 2.1 Turbo（支持参考图和固定种子）。模型 id 和价格见 `InPlay_配置指南.md` 第 4 节。
 - 开发和线上共用**一个** Supabase 项目；自动化测试用本地临时 Postgres，不连线上库。
 - 生成是异步任务，进度和内容通过 SSE 推送；断线重连时前端先拉快照，再接增量。
 - 定时任务全部由 worker 里的 arq cron 执行，不用 pg_cron。
@@ -437,7 +440,7 @@ inplay/
 │     └─ app/
 │        ├─ routes/       stories characters graph render jobs publish community play analytics me
 │        ├─ services/     graph_rules versioning events metrics（概览、边流量、节点、路线）hints community_score export
-│        ├─ db/           SQLAlchemy 映射（不生成迁移）
+│        ├─ db/           asyncpg 连接池和 SQL（不用 ORM）
 │        ├─ schemas/      请求、响应
 │        ├─ workers/      arq：generation.py（fast / bulk 队列）  cron.py（定时任务）
 │        └─ core/         配置、游客身份、功能开关
@@ -449,7 +452,7 @@ inplay/
 │  └─ story-schema/     从 contracts 导出的 JSON Schema 和 TS 类型
 ├─ db/
 │  ├─ migrations/       SQL 迁移（表、索引、RLS、触发器），由 `pnpm db:migrate` 按顺序执行
-│  └─ seed.sql          示范故事
+│  └─ seed/             示范故事（JSON，含图片；scripts/seed.py 导入）
 ├─ eval/                测试集、baseline 脚本、指标计算、消融（直接调用引擎）
 ├─ infra/               docker-compose.dev.yml（redis、测试用 postgres）、redis.conf
 ├─ scripts/             dev（一键启动）、check-env（检查配置）、db（迁移和种子）

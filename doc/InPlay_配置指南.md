@@ -1,5 +1,8 @@
 # InPlay 配置指南
 
+> **2026-10-29 更新：身份方案已改为账号登录**（用户名 + 邮箱验证码 + 密码；没登录也能游玩社区故事）。详见 `InPlay_工程架构设计.md` 第 20 节。本文中"游客 ID / 不做登录 / `X-InPlay-User`"的描述以第 20 节为准。
+
+
 > 写代码之前要准备好的所有外部服务、密钥和本地工具，以及每一项怎么拿到、怎么验证。配置项和项目根目录的 `.env.example` 一一对应。
 >
 > 对应文档：`InPlay_工程架构设计.md`（第 14 节环境变量和本地运行）。
@@ -57,7 +60,7 @@ docker info
 ### 2.2 `.env` 里真正会用到的两项
 | 变量 | 是什么 | 在哪里找 |
 |---|---|---|
-| `DATABASE_URL` | Transaction pooler，端口 6543，后端 API 用 | 项目顶部 **Connect** → Connection String → **Transaction pooler** |
+| `DATABASE_URL` | Transaction pooler，端口 6543：worker 和脚本用（没有 15 个客户端的限制） | 项目顶部 **Connect** → Connection String → **Transaction pooler** |
 | `DATABASE_URL_DIRECT` | Session pooler，端口 5432，worker 和迁移脚本用 | 同一个弹窗 → **Session pooler** |
 
 - 用户名是 `postgres.<项目 ref>`，主机是 `aws-0-ap-northeast-1.pooler.supabase.com`。
@@ -100,8 +103,8 @@ docker info
 | 用途 | `.env` 变量 | 模型 | 价格（美元） |
 |---|---|---|---|
 | 强模型：设定合成、故事线规划、按幕生成、修复 | `LLM_MODEL_STRONG` | `deepseek/deepseek-v4-pro` | 输入约 0.95 / 百万 token，输出约 1.9 / 百万 token |
-| 中档：角色、场景写作、补全 | `LLM_MODEL_MID` | `deepseek/deepseek-v4-flash` | 输入约 0.08–0.09，输出约 0.17–0.18 |
-| 便宜：内容审核 | `LLM_MODEL_CHEAP` | `deepseek/deepseek-v4-flash` | 同上 |
+| 中档：角色、场景写作、补全 | `LLM_MODEL_MID` | `deepseek/deepseek-v4-pro` | 同强模型。实测关闭思考后输出约 55 token/秒，flash 只有约 28 token/秒；场景是按拓扑层一层层写的，用 flash 时整条故事线要 7–8 分钟，换成 pro 才能进 5 分钟 |
+| 便宜：内容审核 | `LLM_MODEL_CHEAP` | `deepseek/deepseek-v4-flash` | 输入约 0.08–0.09，输出约 0.17–0.18 |
 | 视觉（P1）：画面一致性检查 | `LLM_MODEL_VISION` | `qwen/qwen3-vl-30b-a3b-instruct` | 输入约 0.15，输出约 0.6 |
 | 生图：头像和场景图 | `IMAGE_MODEL` | `qwen/qwen-image-2.1-turbo` | 约 0.0184 / 张；支持最多 4 张参考图、固定种子、3:4 和 16:9 |
 
@@ -141,3 +144,22 @@ MVP 只在本地预览，不买服务器、不配域名。代价和应对：
 - [x] 5 个模型 id 都存在，文字模型有支持结构化输出的服务商
 - [x] Redis 密码已生成
 - [ ] `git status` 里看不到 `.env`（写代码前再确认一次）
+
+---
+
+## 6. 验证码邮件（注册、找回密码）
+
+注册和找回密码要给用户发 6 位验证码。`.env` 里：
+
+| 变量 | 说明 |
+|---|---|
+| `EMAIL_PROVIDER` | `console`（默认）：不发邮件，验证码打印在后端日志里，开发模式下注册页会自动填入，适合本地开发和演示；`smtp`：真正发邮件 |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SSL` | QQ 邮箱 `smtp.qq.com` / `465` / `true`；163 邮箱 `smtp.163.com` / `465` / `true`；587 端口用 STARTTLS 时 `SMTP_SSL=false` |
+| `SMTP_USER` / `SMTP_FROM` | 发件邮箱地址 |
+| `SMTP_PASSWORD` | **SMTP 授权码**（不是邮箱登录密码） |
+| `COOKIE_SECURE` | 本地 `false`；公网 HTTPS 部署时改为 `true` |
+
+**QQ 邮箱拿授权码**：网页版 QQ 邮箱 → 设置 → 账号与安全（或"账户"）→ 开启"POP3/SMTP 服务"→ 按提示用手机发短信验证 → 得到 16 位授权码，填进 `SMTP_PASSWORD`。
+**163 邮箱**：设置 → POP3/SMTP/IMAP → 开启 SMTP 服务 → 新增授权密码。
+
+填好后运行 `pnpm check-env --online`，会检查邮件服务器能否连通；再在注册页发一次验证码确认能收到（注意查看垃圾邮件箱）。

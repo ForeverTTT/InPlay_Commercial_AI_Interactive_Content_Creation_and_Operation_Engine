@@ -1,0 +1,18 @@
+{
+  "name": "inplay",
+  "private": true,
+  "description": "InPlay：商业化的 AI 互动内容创作与运行引擎（课程 MVP）",
+  "packageManager": "pnpm@12.16.1",
+  "scripts": {
+    "bootstrap": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "check-env": "node scripts/check-env.mjs",
+    "db:migrate": "node scripts/db.mjs migrate",
+    "db:seed": "node scripts/db.mjs seed",
+    "schema": "uv run python packages/story-schema/scripts/export.py && pnpm --filter @inplay/story-schema gen",
+    "test": "uv run pytest -q packages/engine/tests && pnpm --filter web test && node scripts/test-api.mjs",
+    "test:py": "uv run pytest -q",
+    "test:web": "pnpm --filter web test",
+    "test:api": "node scripts/test-api.mjs"
+  }
+}

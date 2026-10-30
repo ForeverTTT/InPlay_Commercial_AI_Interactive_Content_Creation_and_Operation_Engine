@@ -1,0 +1,196 @@
+{
+  "name": "shallow",
+  "mode": "full",
+  "characters": [
+    "c1",
+    "c2"
+  ],
+  "graph": {
+    "story_id": "s1",
+    "revision": 1,
+    "nodes": [
+      {
+        "id": "s",
+        "key": "s",
+        "title": "s",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": true,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/s"
+      },
+      {
+        "id": "l0a",
+        "key": "l0a",
+        "title": "l0a",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/l0a"
+      },
+      {
+        "id": "l0b",
+        "key": "l0b",
+        "title": "l0b",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": false,
+        "ending_type": null,
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/l0b"
+      },
+      {
+        "id": "e1",
+        "key": "e1",
+        "title": "e1",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": true,
+        "ending_type": "good",
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/e1"
+      },
+      {
+        "id": "e2",
+        "key": "e2",
+        "title": "e2",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": true,
+        "ending_type": "good",
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/e2"
+      },
+      {
+        "id": "e3",
+        "key": "e3",
+        "title": "e3",
+        "narration": "……",
+        "lines": [
+          {
+            "speaker": "c1",
+            "text": "……"
+          }
+        ],
+        "character_ids": [
+          "c1"
+        ],
+        "is_start": false,
+        "is_ending": true,
+        "ending_type": "good",
+        "content_status": "ready",
+        "image_status": "ready",
+        "image_url": "/api/assets/e3"
+      }
+    ],
+    "edges": [
+      {
+        "id": "s-l0a",
+        "key": "s-l0a",
+        "from_node": "s",
+        "to_node": "l0a",
+        "label": "去l0a"
+      },
+      {
+        "id": "s-l0b",
+        "key": "s-l0b",
+        "from_node": "s",
+        "to_node": "l0b",
+        "label": "去l0b"
+      },
+      {
+        "id": "l0a-e1",
+        "key": "l0a-e1",
+        "from_node": "l0a",
+        "to_node": "e1",
+        "label": "去e1"
+      },
+      {
+        "id": "l0a-e2",
+        "key": "l0a-e2",
+        "from_node": "l0a",
+        "to_node": "e2",
+        "label": "去e2"
+      },
+      {
+        "id": "l0b-e2",
+        "key": "l0b-e2",
+        "from_node": "l0b",
+        "to_node": "e2",
+        "label": "去e2"
+      },
+      {
+        "id": "l0b-e3",
+        "key": "l0b-e3",
+        "from_node": "l0b",
+        "to_node": "e3",
+        "label": "去e3"
+      }
+    ]
+  },
+  "expected": [
+    {
+      "code": "node_count_range",
+      "severity": "warn",
+      "target": null
+    },
+    {
+      "code": "depth_range",
+      "severity": "warn",
+      "target": null
+    }
+  ]
+}

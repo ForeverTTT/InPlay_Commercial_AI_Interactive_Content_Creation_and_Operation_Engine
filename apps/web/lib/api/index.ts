@@ -1,0 +1,119 @@
+// 每个模块导出强类型函数（工程架构设计 11.2）
+import type {
+  CharacterProfile, CommunityCard, DraftSnapshot, EdgeRow, GraphEdge, GraphNode, JobOut, MapData, MyPlay, MyStory,
+  NodeRow, Overview, Playable, PublishCheck, Range, StoryDetail, Summary, ValidationReport, VersionOut, Visibility,
+} from "../types";
+import { api, beacon } from "./client";
+
+export { ApiError, friendly } from "./client";
+
+const q = (o: Record<string, string | number | undefined | null>) => {
+  const s = Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== "")
+    .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&");
+  return s ? `?${s}` : "";
+};
+
+export interface AuthUser { id: string; username: string; nickname: string; email: string | null }
+
+export const auth = {
+  me: () => api<{ user: AuthUser | null }>("/auth/me"),
+  sendCode: (email: string, purpose: "register" | "reset") =>
+    api<{ sent: boolean; dev_code?: string }>("/auth/email-code", { method: "POST", json: { email, purpose } }),
+  register: (body: { username: string; email: string; code: string; password: string; claim_guest_id?: string | null }) =>
+    api<{ user: AuthUser }>("/auth/register", { method: "POST", json: body }),
+  login: (login: string, password: string) => api<{ user: AuthUser }>("/auth/login", { method: "POST", json: { login, password } }),
+  logout: () => api<void>("/auth/logout", { method: "POST" }),
+  reset: (email: string, code: string, password: string) =>
+    api<{ ok: boolean }>("/auth/password/reset", { method: "POST", json: { email, code, password } }),
+};
+
+export const me = {
+  get: () => api<{ id: string; nickname: string; username: string }>("/me"),
+  patch: (nickname: string) => api<{ id: string; nickname: string }>("/me", { method: "PATCH", json: { nickname } }),
+  stories: () => api<MyStory[]>("/me/stories"),
+  plays: () => api<MyPlay[]>("/me/plays"),
+};
+
+export const stories = {
+  create: (idea: string) => api<{ story: { id: string; idea: string }; job: JobOut }>("/stories", { method: "POST", json: { idea } }),
+  get: (id: string) => api<StoryDetail>(`/stories/${id}`),
+  patch: (id: string, patch: Partial<{ title: string; logline: string; tone: string; art_style: string; visibility: Visibility; last_step: string }>) =>
+    api<StoryDetail>(`/stories/${id}`, { method: "PATCH", json: patch }),
+  remove: (id: string) => api<void>(`/stories/${id}`, { method: "DELETE" }),
+  graph: (id: string) => api<DraftSnapshot>(`/stories/${id}/graph`),
+};
+
+export const characters = {
+  create: (sid: string, data: Partial<CharacterProfile>) => api<CharacterProfile>(`/stories/${sid}/characters`, { method: "POST", json: data }),
+  patch: (cid: string, data: Partial<CharacterProfile>) => api<CharacterProfile>(`/characters/${cid}`, { method: "PATCH", json: data }),
+  remove: (cid: string) => api<void>(`/characters/${cid}`, { method: "DELETE" }),
+  complete: (cid: string) => api<JobOut>(`/characters/${cid}/complete`, { method: "POST" }),
+  avatar: (cid: string) => api<JobOut>(`/characters/${cid}/avatar`, { method: "POST" }),
+  regenerate: (sid: string) => api<JobOut>(`/stories/${sid}/characters/regenerate`, { method: "POST" }),
+  confirm: (sid: string) => api<{ story: StoryDetail; job: JobOut | null }>(`/stories/${sid}/characters/confirm`, { method: "POST" }),
+};
+
+export const graph = {
+  addNode: (sid: string, body: { revision: number; title: string; pos?: { x: number; y: number }; is_ending?: boolean; ending_type?: string | null }) =>
+    api<{ node: GraphNode; revision: number }>(`/stories/${sid}/nodes`, { method: "POST", json: body }),
+  patchNode: (nid: string, body: Record<string, unknown> & { revision: number }) =>
+    api<{ node: GraphNode; revision: number }>(`/nodes/${nid}`, { method: "PATCH", json: body }),
+  deleteNode: (nid: string, revision: number) => api<{ revision: number }>(`/nodes/${nid}${q({ revision })}`, { method: "DELETE" }),
+  addEdge: (sid: string, body: { revision: number; from_node: string; to_node: string; label: string }) =>
+    api<{ edge: GraphEdge; revision: number }>(`/stories/${sid}/edges`, { method: "POST", json: body }),
+  patchEdge: (eid: string, body: { revision: number; label?: string; to_node?: string; sort_order?: number }) =>
+    api<{ edge: GraphEdge; revision: number }>(`/edges/${eid}`, { method: "PATCH", json: body }),
+  deleteEdge: (eid: string, revision: number) => api<{ revision: number }>(`/edges/${eid}${q({ revision })}`, { method: "DELETE" }),
+  positions: (sid: string, positions: { node_id: string; x: number; y: number }[]) =>
+    api<void>(`/stories/${sid}/positions`, { method: "PUT", json: { positions } }),
+  validate: (sid: string, mode: "full" | "confirm" | "publish" = "full") =>
+    api<ValidationReport>(`/stories/${sid}/graph/validate`, { method: "POST", json: { mode } }),
+  fill: (nid: string, instruction?: string) => api<JobOut>(`/nodes/${nid}/fill`, { method: "POST", json: { instruction } }),
+  regenerate: (sid: string) => api<JobOut>(`/stories/${sid}/storyline/regenerate`, { method: "POST" }),
+  confirm: (sid: string, revision: number) => api<{ story: StoryDetail; job: JobOut | null }>(`/stories/${sid}/storyline/confirm`, { method: "POST", json: { revision } }),
+};
+
+export const render = {
+  all: (sid: string) => api<JobOut | { job: null }>(`/stories/${sid}/render`, { method: "POST" }),
+  node: (nid: string) => api<JobOut>(`/nodes/${nid}/render`, { method: "POST" }),
+};
+
+export const jobs = {
+  get: (id: string) => api<JobOut>(`/jobs/${id}`),
+  active: (sid: string) => api<JobOut[]>(`/stories/${sid}/jobs/active`),
+};
+
+export const publish = {
+  check: (sid: string, revision: number) => api<PublishCheck>(`/stories/${sid}/publish/check`, { method: "POST", json: { revision } }),
+  publish: (sid: string, body: { revision: number; cover_node_id: string; title: string; logline: string; visibility: "public" | "unlisted"; positions: { node_id: string; x: number; y: number }[] }) =>
+    api<VersionOut>(`/stories/${sid}/publish`, { method: "POST", json: body }),
+  versions: (sid: string) => api<VersionOut[]>(`/stories/${sid}/versions`),
+};
+
+export const community = {
+  list: (sort: "new" | "hot", cursor = 0, limit = 20) =>
+    api<{ items: CommunityCard[]; next_cursor: number | null }>(`/community/stories${q({ sort, cursor, limit })}`),
+  get: (id: string) => api<CommunityCard>(`/community/stories/${id}`),
+};
+
+export const play = {
+  get: (sid: string) => api<Playable>(`/play/${sid}`),
+  start: (story_id: string, version_id: string, source: string) =>
+    api<{ session_id: string }>("/play/sessions", { method: "POST", json: { story_id, version_id, source } }),
+  events: (sid: string, events: unknown[], keepalive = false) =>
+    api<{ accepted: number; duplicates: number }>(`/play/sessions/${sid}/events`, {
+      method: "POST", json: { events }, keepalive }),
+  beaconEvents: (sid: string, events: unknown[]) => beacon(`/play/sessions/${sid}/events`, { events }),
+  end: (sid: string) => api<void>(`/play/sessions/${sid}/end`, { method: "POST", json: { reason: "restart" } }),
+};
+
+type F = { version?: string | null; range?: Range };
+export const analytics = {
+  overview: () => api<Overview>("/analytics/overview"),
+  summary: (sid: string, f: F) => api<Summary>(`/analytics/stories/${sid}/summary${q(f)}`),
+  trend: (sid: string, f: F) => api<{ days: { date: string; plays: number; completion_rate: number | null }[] }>(`/analytics/stories/${sid}/trend${q(f)}`),
+  edges: (sid: string, f: F & { sort?: string; from_node?: string }) => api<EdgeRow[]>(`/analytics/stories/${sid}/edges${q(f)}`),
+  edgeTrend: (sid: string, eid: string, f: F) => api<{ days: { date: string; choices: number }[] }>(`/analytics/stories/${sid}/edges/${eid}/trend${q(f)}`),
+  nodes: (sid: string, f: F) => api<NodeRow[]>(`/analytics/stories/${sid}/nodes${q(f)}`),
+  map: (sid: string, f: F) => api<MapData>(`/analytics/stories/${sid}/map${q(f)}`),
+};

@@ -8,3 +8,22 @@ doc/课程提交文档_不做参考/
 .env
 .env.*
 !.env.example
+
+# 依赖和构建产物
+node_modules/
+.next/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+
+# 评估输出（报告按需手动提交）
+eval/reports/
+
+# 本地工具
+.claude/
+
+# Redis 密码文件（pnpm dev 从 .env 生成）
+infra/.redis-secret.conf

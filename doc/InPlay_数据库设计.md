@@ -1,5 +1,8 @@
 # InPlay 数据库设计
 
+> **2026-10-29 更新：身份方案已改为账号登录**（用户名 + 邮箱验证码 + 密码；没登录也能游玩社区故事）。详见 `InPlay_工程架构设计.md` 第 20 节。本文中"游客 ID / 不做登录 / `X-InPlay-User`"的描述以第 20 节为准。
+
+
 > 对应文档：`InPlay_MVP方案.md`（功能和接口）、`InPlay_Agent架构方案.md`（生成引擎）、`InPlay_界面设计.md`（界面）、`InPlay_工程架构设计.md`（代码结构、repo 类、迁移文件划分）。本文件是数据层的唯一依据，**取代 MVP 方案第 8 节"数据模型"**。
 >
 > 最后更新：2026-10-28
@@ -34,7 +37,7 @@
 | 组件 | 选型 | 负责什么 |
 |---|---|---|
 | **主数据库** | Supabase（托管 PostgreSQL 17，东京区域），**只当数据库用** | 所有业务数据、发布快照、游玩事件、统计，以及头像和场景图本身；唯一的数据来源 |
-| **身份** | 不做登录 | 浏览器生成游客 ID，请求头 `X-InPlay-User` 带上；后端第一次见到时自动建 `profiles`。不用 Supabase Auth |
+| **身份** | 账号登录 | `profiles.kind` 区分注册用户 / 访客 / 系统账号；注册用户用户名 + 邮箱验证码 + 密码；会话在 `auth_sessions`，验证码在 `email_codes`（迁移 0007）。不用 Supabase Auth |
 | **图片** | 存在 `assets` 表里（webp 二进制） | 后端接口 `/api/assets/{id}` 提供；不用 Supabase Storage（见第 13 节） |
 | **定时任务** | worker 里的 arq cron | 流失判定、任务对账、每日汇总、社区排序、改进提示（见第 15 节）；不用 pg_cron |
 | **Redis** | Redis 7，**不做持久化**，在本机用 Docker 运行（端口只绑定 127.0.0.1） | P0 做 3 件事：生成事件流、任务队列、分布式锁；P1 再加逐字流式输出和限流（见第 16 节） |
@@ -130,7 +133,7 @@ create type hint_severity   as enum ('info', 'warn', 'critical');
 
 ## 5. 用户
 
-MVP 不做登录，`profiles` 就是游客表。
+`profiles` 存三种身份（`kind`）：`user` 注册用户（有用户名、邮箱、密码哈希）、`guest` 没登录的游玩访客、`system` 示范故事作者。登录相关的列和表见迁移 `0007_auth.sql` 和工程架构设计第 20 节。
 
 ```sql
 create table profiles (
@@ -794,12 +797,12 @@ worker：
 
 | 项 | 设计 |
 |---|---|
-| FastAPI 连接 | asyncpg，走 Supabase 的连接池；如果用 transaction 模式（6543 端口），要关闭预编译语句缓存（`statement_cache_size=0`） |
+| FastAPI 连接 | asyncpg，走 Supabase 的 session pooler（5432，`DATABASE_URL_DIRECT`，每条查询约 270ms）；如果改用 transaction 模式（6543 端口），要关闭预编译语句缓存（`statement_cache_size=0`），每条查询约 720ms。session pooler 每个项目最多 15 个客户端连接 |
 | worker 连接 | asyncpg，同样可以走连接池；P1 如果启用 checkpointer，它需要直连或 session 模式（5432 端口），因为要用预编译语句和长连接 |
 | 运行 | 本地：`pnpm dev` 启动 web（Next.js）、api（FastAPI）、两个 worker（arq + LangGraph），Redis 用 Docker；公网部署不在 MVP 范围 |
-| 迁移 | SQL 迁移文件放在 `db/migrations/*.sql`，由我们自己的脚本 `pnpm db:migrate` 按文件名顺序执行（记录在 `schema_migrations` 表里，执行过的不再执行），连接用 `DATABASE_URL_DIRECT`；不依赖 Supabase CLI。后端的 SQLAlchemy 模型只做映射，不自动生成迁移 |
+| 迁移 | SQL 迁移文件放在 `db/migrations/*.sql`，由我们自己的脚本 `pnpm db:migrate` 按文件名顺序执行（记录在 `schema_migrations` 表里，执行过的不再执行），连接用 `DATABASE_URL_DIRECT`；不依赖 Supabase CLI。后端用 asyncpg 直接写 SQL，不用 ORM，也不自动生成迁移 |
 | 环境 | 开发共用**一个**托管项目（不在本地跑 Supabase）；自动化测试用 Docker 起的临时 Postgres 17 执行同一套迁移，不连线上库（迁移里没有任何 Supabase 专有的东西，普通 Postgres 就能跑） |
-| 种子数据 | `db/seed.sql`（`pnpm db:seed`）：2–3 个示范故事（挂在 `is_system = true` 的系统游客名下），让社区一开始就有内容可玩 |
+| 种子数据 | `db/seed/*.json` + `scripts/seed.py`（`pnpm db:seed`，幂等）：2–3 个示范故事（挂在 `is_system = true` 的系统游客名下），让社区一开始就有内容可玩 |
 | 备份 | 依靠 Supabase 托管的每日备份；答辩前额外手动导出一次 |
 | 免费版限制 | 闲置一段时间会被暂停；数据库 500 MB（图片也算在里面，见第 13 节），流量也有上限（以官网为准）。中期报告和答辩前确认项目处于活跃状态；用户实验期间考虑升级付费版（约每月 25 美元），已作为可选项列入项目思路第 14 节的预算 |
 

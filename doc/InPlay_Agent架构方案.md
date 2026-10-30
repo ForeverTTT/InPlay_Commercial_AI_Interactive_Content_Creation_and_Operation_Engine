@@ -1,5 +1,8 @@
 # InPlay Agent 架构方案
 
+> **2026-10-29 更新：身份方案已改为账号登录**（用户名 + 邮箱验证码 + 密码；没登录也能游玩社区故事）。详见 `InPlay_工程架构设计.md` 第 20 节。本文中"游客 ID / 不做登录 / `X-InPlay-User`"的描述以第 20 节为准。
+
+
 > 对应文档：`InPlay_项目思路.md`（产品全貌）、`InPlay_MVP方案.md`（MVP 的界面、接口、工作流）、`InPlay_数据库设计.md`（数据层）、`InPlay_工程架构设计.md`（引擎的端口接口、依赖容器、各系统入口函数的代码签名）。本文件只描述生成引擎：agent 怎么用 LangGraph 搭建、每个 agent 输出什么、agent 之间怎么通信。
 >
 > 最后更新：2026-10-28
@@ -389,7 +392,7 @@ API 收到请求后，写一条 `generation_jobs`（唯一索引防止重复）�
 | image_checker（P1） | 视觉模型（`qwen/qwen3-vl-30b-a3b-instruct`，经 OpenRouter） |
 | avatar_generator、image_generator | 生图模型（`qwen/qwen-image-2.1-turbo`，经 OpenRouter） |
 
-所有模型都通过 OpenRouter 调用，模型 id 在 `.env` 里配置（见 `InPlay_配置指南.md` 第 4 节）；中档和便宜档默认都是 `deepseek/deepseek-v4-flash`。
+所有模型都通过 OpenRouter 调用，模型 id 在 `.env` 里配置（见 `InPlay_配置指南.md` 第 4 节）；中档默认 `deepseek/deepseek-v4-pro`（关闭思考模式后比 flash 快约一倍），便宜档 `deepseek/deepseek-v4-flash`。
 
 - 每个系统都设置最大循环轮数：repairer 1 轮（P0）；reviewer 2 轮、continuity 1 轮（P1），防止死循环和成本失控。
 - `CostLedger` 记录每个节点的 token 数和图片数，用来汇报"每个故事的创作成本"（目标 ≤ 5 元，不含重绘）。

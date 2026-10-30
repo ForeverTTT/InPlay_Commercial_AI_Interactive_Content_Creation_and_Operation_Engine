@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>InPlay 全部作品</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&amp;family=Cinzel:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Serif+SC:wght@600;700;900&amp;display=swap">
+<style>
+body{margin:0;background:#07080a}
+a{color:inherit;text-decoration:none}a:hover{opacity:0.8}
+</style>
+</head>
+<body>
+<div style="--bg: #07080a; --bg2: #0d0f12; --bg3: #14171b; --ink: #ede5d5; --ink2: #bdb4a3; --ink3: #8d8577; --ink4: #5b564e; --line: rgba(237,229,213,0.10); --line2: rgba(237,229,213,0.20); --gold: #c9a35b; --gold-text: #d9b46c; --teal: #5f9ea0; --ember: #c4553d; --moss: #86a86f; --good: #a3c48e; --bad: #e3907b; --d0: #35576a; --d1: #5f9ea0; --d2: #c9a35b; --d3: #c4553d; --glass: rgba(13,15,18,0.52); --glass-line: rgba(237,229,213,0.14); --glass-hi: rgba(255,255,255,0.10); --shadow: rgba(0,0,0,0.55); --btn-top: #e6c788; --btn-bot: #b38a45; --btn-ink: #0b0906; --btn-hi: rgba(255,248,230,0.55); --scrim: 7,8,10; --grain-mode: overlay; --grain-op: 0.10; --grade-a: rgba(24,72,82,0.30); --grade-b: rgba(150,92,30,0.18); --photo: contrast(1.08) saturate(0.86) brightness(0.92); --flare: rgba(140,190,205,0.55); position: relative; min-height: 1240px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Noto Sans SC', system-ui, sans-serif; font-weight: 300">
+
+  <div aria-hidden="true" style="position: absolute; top: 0; right: 0; width: 64%; height: 440px; overflow: hidden">
+    <img src="img/scene-start.webp" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: var(--photo)">
+    <div style="position: absolute; inset: 0; background: linear-gradient(180deg, var(--grade-a), var(--grade-b)); mix-blend-mode: soft-light"></div>
+    <div style="position: absolute; inset: 0; background: linear-gradient(to right, rgb(var(--scrim)) 0%, rgba(var(--scrim),0.55) 40%, rgba(var(--scrim),0.35) 100%)"></div>
+    <div style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(var(--scrim),0.6) 0%, rgba(var(--scrim),0) 30%, rgb(var(--scrim)) 100%)"></div>
+  </div>
+
+  <nav aria-label="主导航" style="position: relative; height: 76px; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line)">
+    <a href="#" aria-label="InPlay 首页" style="display: flex; align-items: center; gap: 10px; color: var(--ink)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="fill: none; stroke: var(--gold); stroke-width: 1.2"><circle cx="12" cy="12" r="10.5"></circle><path d="M10 8.2 L16 12 L10 15.8 Z" style="fill: var(--gold); stroke: none"></path></svg><span style="font-family: 'Cinzel Decorative', serif; font-size: 22px; font-weight: 700; letter-spacing: 0.06em">InPlay</span></a>
+    <div style="display: flex; align-items: center; gap: 44px; font-size: 14px; font-weight: 400; letter-spacing: 0.24em; color: var(--ink3)">
+      <a href="#" style="padding: 8px 0">发现</a>
+      <a href="#" style="padding: 8px 0">创作</a>
+      <a href="#" aria-current="page" style="position: relative; padding: 8px 0; color: var(--ink)">看板<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold)"></span></a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 18px">
+      <button type="button" aria-label="切换到浅色模式" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); color: var(--ink2); cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+      <button type="button" aria-label="我的" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0; border: none; background: transparent; color: var(--ink3); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; cursor: pointer">
+        @author
+        <span style="width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1px var(--gold); font-family: Cinzel, serif; font-size: 15px; font-weight: 700; color: var(--gold-text)">A</span>
+      </button>
+    </div>
+  </nav>
+
+  <main style="position: relative; max-width: 1440px; margin: 0 auto; padding: 72px 64px 96px; box-sizing: border-box">
+    <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <span style="font-family: Cinzel, serif; font-size: 12px; font-weight: 600; letter-spacing: 0.42em; color: var(--gold-text)">THE FILMOGRAPHY</span>
+        <h1 style="margin: 0; font-family: 'Noto Serif SC', serif; font-size: 56px; font-weight: 900; letter-spacing: 0.06em; color: var(--ink)">我的作品</h1>
+        <div role="tablist" aria-label="看板" style="display: flex; gap: 32px; margin-top: 4px">
+          <button type="button" role="tab" aria-selected="true" style="position: relative; padding: 6px 0; border: none; background: transparent; color: var(--ink); font-size: 13px; font-weight: 400; letter-spacing: 0.22em; cursor: pointer">我的作品<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold)"></span></button>
+          <button type="button" role="tab" aria-selected="false" style="padding: 6px 0; border: none; background: transparent; color: var(--ink3); font-size: 13px; font-weight: 400; letter-spacing: 0.22em; cursor: pointer">我玩过的</button>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 16px">
+        <span style="padding: 4px 10px; box-shadow: 0 0 0 1px var(--line2); font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--ink3)">SAMPLE DATA · 示例数据</span>
+        <button type="button" style="height: 54px; padding: 0 26px; display: flex; align-items: center; gap: 14px; border: none; border-radius: 2px; background: linear-gradient(180deg, var(--btn-top), var(--btn-bot)); color: var(--btn-ink); box-shadow: inset 0 1px 0 var(--btn-hi), 0 14px 34px var(--shadow); cursor: pointer"><span style="font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 700; letter-spacing: 0.16em">写一个新故事</span><span style="font-family: Cinzel, serif; font-size: 10px; font-weight: 700; letter-spacing: 0.3em; opacity: 0.6">NEW</span></button>
+      </div>
+    </header>
+
+    <section aria-label="合计" style="margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 24px 60px var(--shadow)">
+      <div style="padding: 30px 32px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; color: var(--ink3)">PLAYS</span>
+        <span style="display: flex; align-items: baseline; gap: 12px"><span style="font-family: Cinzel, serif; font-size: 52px; font-weight: 600; line-height: 1; color: var(--ink)">1,903</span><span style="font-size: 13px; color: var(--ink3)">次游玩</span></span>
+      </div>
+      <div style="padding: 30px 32px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px">
+        <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; color: var(--ink3)">AUDIENCE</span>
+        <span style="display: flex; align-items: baseline; gap: 12px"><span style="font-family: Cinzel, serif; font-size: 52px; font-weight: 600; line-height: 1; color: var(--ink)">1,342</span><span style="font-size: 13px; color: var(--ink3)">位玩家</span></span>
+      </div>
+      <div style="padding: 30px 32px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px">
+        <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; color: var(--ink3)">COMPLETION</span>
+        <span style="display: flex; align-items: baseline; gap: 12px"><span style="font-family: Cinzel, serif; font-size: 52px; font-weight: 600; line-height: 1; color: var(--ink)">61<span style="font-size: 28px">%</span></span><span style="font-size: 13px; color: var(--ink3)">平均完成率</span></span>
+      </div>
+      <div style="padding: 30px 32px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px">
+        <span style="font-family: Cinzel, serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; color: var(--ink3)">TITLES</span>
+        <span style="display: flex; align-items: baseline; gap: 12px"><span style="font-family: Cinzel, serif; font-size: 52px; font-weight: 600; line-height: 1; color: var(--ink)">2</span><span style="font-size: 13px; color: var(--ink3)">部公开 · 1 部草稿</span></span>
+      </div>
+    </section>
+
+    <ol style="margin: 24px 0 0; padding: 0; list-style: none">
+      <li style="display: grid; grid-template-columns: 96px minmax(260px, 1.4fr) minmax(360px, 1.6fr) 200px auto; align-items: center; gap: 40px; padding: 32px 0; border-bottom: 1px solid var(--line)">
+        <span style="position: relative; width: 96px; height: 144px; overflow: hidden; box-shadow: 0 0 0 1px var(--gold), 0 18px 40px var(--shadow)"><img src="img/scene-start.webp" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 44% 40%; filter: var(--photo)"></span>
+        <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+          <span style="display: flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--good)"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--moss); box-shadow: 0 0 8px var(--moss)"></span>NOW SHOWING · 公开 · V1</span>
+          <a href="#" style="font-family: 'Noto Serif SC', serif; font-size: 28px; font-weight: 900; letter-spacing: 0.04em; color: var(--ink)">慕尼黑没有童话</a>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink3)">18 个场景 · 3 个结局 · 最近一局 4 分钟前</span>
+        </div>
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+          <div><dt style="font-family: Cinzel, serif; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: var(--ink3)">PLAYS</dt><dd style="margin: 8px 0 0; font-family: Cinzel, serif; font-size: 30px; font-weight: 600; color: var(--ink)">1,284</dd></div>
+          <div><dt style="font-family: Cinzel, serif; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: var(--ink3)">AUDIENCE</dt><dd style="margin: 8px 0 0; font-family: Cinzel, serif; font-size: 30px; font-weight: 600; color: var(--ink)">917</dd></div>
+          <div><dt style="font-family: Cinzel, serif; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: var(--ink3)">FINISH</dt><dd style="margin: 8px 0 0; font-family: Cinzel, serif; font-size: 30px; font-weight: 600; color: var(--ink)">63%</dd></div>
+          <div><dt style="font-family: Cinzel, serif; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: var(--ink3)">WALKOUT</dt><dd style="margin: 8px 0 0; font-family: Cinzel, serif; font-size: 30px; font-weight: 600; color: var(--ink)">21%</dd></div>
+        </dl>
+        <svg role="img" aria-label="近 30 天游玩，上升" viewBox="0 0 200 48" style="width: 200px; height: 48px"><path d="M0,40 L20,36 L40,38 L60,30 L80,32 L100,24 L120,28 L140,8 L160,22 L180,18 L200,14" style="fill: none; stroke: var(--teal); stroke-width: 1.5; stroke-linejoin: round"></path><circle cx="200" cy="14" r="2.5" style="fill: var(--teal)"></circle></svg>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
+          <a href="#" style="height: 42px; padding: 0 20px; display: flex; align-items: center; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); color: var(--gold-text); font-size: 13px; font-weight: 400; letter-spacing: 0.16em">看板 ›</a>
+          <span style="display: flex; gap: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--ink3)"><a href="#">工坊</a><a href="#">分享</a></span>
+        </div>
+      </li>
+
+      <li style="display: grid; grid-template-columns: 96px minmax(260px, 1.4fr) minmax(360px, 1.6fr) 200px auto; align-items: center; gap: 40px; padding: 32px 0; border-bottom: 1px solid var(--line)">
+        <span style="width: 96px; height: 144px; overflow: hidden; box-shadow: 0 0 0 1px var(--line2), 0 18px 40px var(--shadow)"><img src="img/cover-oldtown.webp" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; filter: var(--photo)"></span>
+        <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+          <span style="display: flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--good)"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: var(--moss); box-shadow: 0 0 8px var(--moss)"></span>NOW SHOWING · 公开 · V1</span>
+          <a href="#" style="font-family: 'Noto Serif SC', serif; font-size: 28px; font-weight: 900; letter-spacing: 0.04em; color: var(--ink)">茶铺寻踪</a>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink3)">[N] 个场景 · [N] 个结局 · 最近一局 2 小时前</span>
+        </div>
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+          <div><dt style="font-family: Cinzel, serif; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: var(--ink3)">PLAYS</dt><dd style="margin: 8px 0 0; font-family: Cinzel, serif; font-size: 30px; font-weight: 600; color: var(--ink)">619</dd></div>
+          <div><dt style="font-family: Cinzel, serif; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: var(--ink3)">AUDIENCE</dt><dd style="margin: 8px 0 0; font-family: Cinzel, serif; font-size: 30px; font-weight: 600; color: var(--ink)">425</dd></div>
+          <div><dt style="font-family: Cinzel, serif; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: var(--ink3)">FINISH</dt><dd style="margin: 8px 0 0; font-family: Cinzel, serif; font-size: 30px; font-weight: 600; color: var(--ink)">57%</dd></div>
+          <div><dt style="font-family: Cinzel, serif; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: var(--ink3)">WALKOUT</dt><dd style="margin: 8px 0 0; font-family: Cinzel, serif; font-size: 30px; font-weight: 600; color: var(--bad)">29%</dd></div>
+        </dl>
+        <svg role="img" aria-label="近 30 天游玩，平稳" viewBox="0 0 200 48" style="width: 200px; height: 48px"><path d="M0,30 L20,34 L40,28 L60,32 L80,26 L100,30 L120,24 L140,28 L160,22 L180,26 L200,22" style="fill: none; stroke: var(--teal); stroke-width: 1.5; stroke-linejoin: round"></path><circle cx="200" cy="22" r="2.5" style="fill: var(--teal)"></circle></svg>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
+          <a href="#" style="height: 42px; padding: 0 20px; display: flex; align-items: center; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); color: var(--gold-text); font-size: 13px; font-weight: 400; letter-spacing: 0.16em">看板 ›</a>
+          <span style="display: flex; gap: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--ink3)"><a href="#">工坊</a><a href="#">分享</a></span>
+        </div>
+      </li>
+
+      <li style="display: grid; grid-template-columns: 96px minmax(260px, 1.4fr) minmax(360px, 1.6fr) 200px auto; align-items: center; gap: 40px; padding: 32px 0; border-bottom: 1px solid var(--line)">
+        <span aria-hidden="true" style="width: 96px; height: 144px; box-sizing: border-box; border: 1px dashed var(--line2); display: flex; align-items: center; justify-content: center; font-family: Cinzel, serif; font-size: 28px; font-weight: 700; color: var(--ink4)">III</span>
+        <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+          <span style="display: flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--gold-text)"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--gold)"></span>IN PRODUCTION · 草稿</span>
+          <a href="#" style="font-family: 'Noto Serif SC', serif; font-size: 28px; font-weight: 900; letter-spacing: 0.04em; color: var(--ink2)">未命名的故事</a>
+          <span style="font-size: 13px; color: var(--ink3)">「新入职的银行柜员第一次独自接待……」</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px">
+          <ol aria-label="创作进度" style="margin: 0; padding: 0; list-style: none; display: flex; gap: 6px">
+            <li style="width: 56px; height: 2px; background: var(--gold); box-shadow: 0 0 8px var(--gold)"></li>
+            <li style="width: 56px; height: 2px; background: var(--gold); box-shadow: 0 0 8px var(--gold)"></li>
+            <li style="width: 56px; height: 2px; background: var(--line2)"></li>
+            <li style="width: 56px; height: 2px; background: var(--line2)"></li>
+            <li style="width: 56px; height: 2px; background: var(--line2)"></li>
+          </ol>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink3)">II / V · 下一步：确认故事线</span>
+        </div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink4)">发布后显示数据</span>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
+          <a href="#" style="height: 42px; padding: 0 20px; display: flex; align-items: center; border-radius: 2px; background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); color: var(--ink); font-size: 13px; font-weight: 400; letter-spacing: 0.16em">继续创作 ›</a>
+          <span style="display: flex; gap: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--ink3)"><a href="#">删除</a></span>
+        </div>
+      </li>
+    </ol>
+  </main>
+
+  <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--grain-op); mix-blend-mode: var(--grain-mode); pointer-events: none"><filter id="grain-works"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter><rect width="100%" height="100%" filter="url(#grain-works)"></rect></svg>
+</div>
+</body>
+</html>
