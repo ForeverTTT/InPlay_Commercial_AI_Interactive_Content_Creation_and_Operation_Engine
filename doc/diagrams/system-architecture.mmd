@@ -1,0 +1,40 @@
+flowchart TB
+  subgraph BR["Browser · desktop Chrome / Edge"]
+    direction LR
+    UI["<b>Next.js 14 · React 18</b><br/>Lobby · Studio · Player · Dashboard"]
+    SDK["SSE client · play-event tracker<br/>graph-rule checks (TS)"]
+  end
+
+  subgraph LH["Local host · one command: pnpm dev"]
+    direction TB
+    NX["Next.js server :3000<br/>proxies /api/* to :8000"]
+    API["<b>FastAPI :8000</b><br/>auth (httpOnly cookie) · CRUD · graph rules<br/>version snapshots · event ingest · analytics"]
+    RD[("<b>Redis</b><br/>arq job queues · Streams events · locks")]
+    WB["<b>worker · bulk</b><br/>intent_characters<br/>storyline · visual"]
+    WF["<b>worker · fast</b><br/>avatar · fill_node · render_node<br/>complete_character · cron"]
+    ENG["<b>inplay_engine</b> · LangGraph agent systems<br/>ports: StoryStore · AssetStore · EventSink"]
+    NX --> API
+    API -- "enqueue job" --> RD
+    RD -- "dequeue" --> WB & WF
+    WB & WF --> ENG
+    ENG -- "② publish events" --> RD
+  end
+
+  DB[("<b>Supabase Postgres 17</b><br/>single source of truth · images as WebP bytes")]
+  OR["<b>OpenRouter</b><br/>DeepSeek v4 pro / flash · Qwen Image 2.1 turbo"]
+
+  UI --> NX
+  API -- "SSE progress" --> SDK
+  API -- "read / write · asyncpg" --> DB
+  ENG -- "① write artifacts" --> DB
+  ENG -- "LLM + image calls" --> OR
+  API -. "publish-time moderation" .-> OR
+
+  classDef web fill:#14171b,stroke:#ede5d5,stroke-width:1.2px,color:#ede5d5
+  classDef svc fill:#1d1910,stroke:#c9a35b,stroke-width:1.5px,color:#ede5d5
+  classDef infra fill:#0f1a1b,stroke:#5f9ea0,stroke-width:1.5px,color:#ede5d5
+  classDef ext fill:#151a12,stroke:#86a86f,stroke-width:1.5px,color:#ede5d5
+  class UI,SDK,NX web
+  class API,WB,WF,ENG svc
+  class RD,DB infra
+  class OR ext

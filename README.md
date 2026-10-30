@@ -96,78 +96,64 @@ AI 让图文内容变得廉价又雷同；互动内容更吸引人，但做一�
 
 ## 整体架构
 
-```mermaid
-flowchart LR
-  subgraph B["浏览器 · 电脑端"]
-    WEB["Next.js 前端<br/>首页 · 故事工坊 · 游玩 · 数据看板"]
-  end
-  subgraph L["本机进程（pnpm dev 一键启动）"]
-    API["FastAPI :8000<br/>账号 · 读写 · 图规则 · 统计"]
-    RD[("Redis<br/>任务队列 · 事件流")]
-    WB["worker · bulk<br/>整段生成"]
-    WF["worker · fast<br/>续写 · 重绘"]
-  end
-  DB[("Supabase Postgres<br/>唯一数据源，图片也在里面")]
-  OR["OpenRouter<br/>DeepSeek · Qwen Image"]
+<p align="center"><img src="doc/diagrams/system-architecture.png" alt="InPlay system architecture" width="88%"></p>
 
-  WEB -- "/api（httpOnly cookie）" --> API
-  API -- "SSE 实时进度" --> WEB
-  API --> DB
-  API -- 投递任务 --> RD
-  RD --> WB & WF
-  WB & WF -- "LangGraph 引擎" --> OR
-  WB & WF -- 先写库 --> DB
-  WB & WF -- 再推事件 --> RD
-```
+**System Architecture.** InPlay runs as four local processes started by one command (`pnpm dev`), plus two hosted services.
 
-- **Postgres 是唯一的数据来源**：所有写操作都是先写库、再推 Redis 事件。Redis 丢了只影响正在进行的推送。
-- **引擎不依赖框架**：`inplay_engine` 只通过端口接口读写数据。后端注入 Postgres 实现，评估和测试注入内存实现。
-- **一份契约，三处使用**：Pydantic 模型同时被引擎、接口和前端 TS 类型使用（自动导出），字段名和数据库列名一致。
+- **Web (Next.js 14)** renders the Lobby, Studio, Player and Dashboard. It proxies `/api/*` to the backend, receives live progress over SSE, and reports play events. It holds no secrets and never talks to the database directly.
+- **API (FastAPI)** owns authentication (httpOnly session cookie), every read and write, server-side graph-rule validation, version snapshots, event ingestion and analytics. It never calls a model except for publish-time moderation.
+- **Workers (arq, two queues)** run the LangGraph engine. `bulk` handles whole-stage jobs (`intent_characters`, `storyline`, `visual`); `fast` handles single-item jobs (one avatar, one scene, one redraw) so small edits never wait behind a long generation.
+- **Redis** carries job queues, the event streams behind SSE, and locks. It stores nothing that must survive.
+- **Supabase Postgres** is the single source of truth, including images stored as WebP bytes. Every write goes to Postgres first and to Redis second, so losing Redis only interrupts in-flight progress updates.
+- **OpenRouter** provides every model behind one key: DeepSeek v4 for text, Qwen Image 2.1 for images.
+
+The engine (`inplay_engine`) depends only on port interfaces (`StoryStore`, `AssetStore`, `EventSink`). The API and workers inject Postgres implementations; tests and the evaluation harness inject in-memory ones. One set of Pydantic contracts is shared by the engine, the API and the frontend (exported to TypeScript).
 
 ---
 
 ## Agent 架构
 
-4 个 LangGraph 子系统，分成 3 个生成任务。阶段之间由作者"确认"串起来，所以人始终在环里。
+<sub>Legend: <b>gold</b> = LLM node · <b>teal</b> = deterministic code / rules · <b>green</b> = image model · <b>red hexagon</b> = human checkpoint · <b>dashed grey</b> = planned (P1)</sub>
 
-```mermaid
-flowchart TB
-  IDEA(["一句话想法"]) --> I
+### Pipeline overview
 
-  subgraph T1["任务 intent_characters"]
-    I["① 意图理解<br/>intent_parser → safety_gate → brief_composer"]
-    C["② 角色设计<br/>cast_planner → character_writer ×N 并行 → avatar_generator"]
-    I -- StoryBrief --> C
-  end
+<p align="center"><img src="doc/diagrams/agent-pipeline.png" alt="Agent pipeline overview" width="70%"></p>
 
-  C --> H1{{"作者编辑 · 确认角色（锁定）"}}
-  H1 --> S1
+Four LangGraph sub-systems run as three background jobs. **The author confirms between stages**, so a person is always in the loop and can leave and come back days later. Each run reads the latest artifacts from Postgres when it starts and writes back when it ends. Nothing sits suspended in memory.
 
-  subgraph T2["任务 storyline"]
-    S1["③a 故事线架构<br/>plot_planner → graph_builder 按幕生成<br/>graph_validator ⇄ graph_repairer + 机械修复"]
-    S2["③b 内容生产<br/>dag_writer：前驱写完立刻写后继，并行"]
-    S1 --> S2
-  end
+- **Systems talk through artifacts, not messages.** Each one produces a versioned Pydantic artifact (StoryBrief → cast → story map → images) stored in Postgres; downstream systems only read it.
+- **Inside a system, agents share a typed graph state.** Write → review → revise loops are conditional edges with hard round limits.
+- **Small edits use the fast queue.** Filling one field, writing one scene or redrawing one image never re-runs a whole system.
 
-  S2 --> H2{{"作者编辑地图 · 确认故事线"}}
-  H2 --> V
+### ① Intent System
 
-  subgraph T3["任务 visual"]
-    V["④ 画面生产<br/>prompt_builder → image_generator<br/>角色头像作参考图，保持一致"]
-  end
+<p align="center"><img src="doc/diagrams/intent-system.png" alt="Intent System" width="62%"></p>
 
-  V --> OUT(["试玩 · 发布 · 数据回流"])
-```
+Turns a one-line idea into a **StoryBrief**. `intent_parser` extracts genre, purpose, tone, must-include and must-avoid items, with a confidence score for each. `safety_gate` combines keyword rules with a moderation model and rejects disallowed topics with a reason. `brief_composer` (strong model) writes the full brief: title candidates, logline, cast hints, target shape and art style, filling gaps with sensible defaults. Planned (P1): a `clarifier` that asks at most two questions, each with a default answer, when key fields are uncertain, and a `brief_reviewer` that checks nothing was lost.
 
-| 原则 | 做法 |
-|---|---|
-| 系统之间靠产物通信 | 每个子系统产出一个有版本的 Pydantic 产物，存进 Postgres；下游只读 |
-| 只输出结构化结果 | 每个 agent 节点都输出 Pydantic 模型，不输出自由文本；校验失败自动重试 |
-| 规则能做的不交给模型 | 图结构校验（无环、可达、出边 2–4 条、至少 2 个结局等）是纯代码，前后端共用同一套测试用例 |
-| 流式可见 | 节点、对白、头像、画面写库后立刻通过 SSE 推给前端，地图一幕一幕展开 |
-| 成本可控 | 强 / 中 / 便宜三档模型路由；修复和审查都有轮数上限；每次调用记账 |
+### ② Character System
 
-单点操作（续写一段、重绘头像或画面）走 `fast` 队列，不会重跑整个系统。
+<p align="center"><img src="doc/diagrams/character-system.png" alt="Character System" width="56%"></p>
+
+Builds a cast of **3–5 characters** with portraits. `cast_planner` decides the role slots and which slot covers which must-include. `character_writer` runs once per slot **in parallel** (LangGraph `Send`). `cast_assembler` merges the cast, builds the relationship graph and streams each card to the Studio. `avatar_generator` paints every portrait in parallel with a fixed seed. After the run, the author's edits go through plain API calls. Small fast-queue jobs fill empty fields (never overwriting what the author wrote) or redraw one portrait. Confirming the cast fires a database trigger that **locks the characters** and enqueues the storyline job.
+
+### ③ Story System
+
+<p align="center"><img src="doc/diagrams/story-system.png" alt="Story System" width="88%"></p>
+
+Two sub-graphs run in one job.
+
+**Storyline Architecture** builds the skeleton. `plot_planner` (strong model) lays out the conflict, acts, branch / merge plan, endings and a depth cap per act. `graph_builder` then emits the map **one act at a time**, so the author watches it unfold. A purely deterministic `graph_validator` (the same rules as the frontend) enforces a DAG, one start, 2–4 choices per scene, at least two endings, and full reachability. Errors get one round of LLM `graph_repairer` (a minimal patch, never a rewrite), then deterministic mechanical repair as a last resort.
+
+**Scene Production** writes the content. `dag_writer` starts a scene **as soon as all of its predecessors are written**, so many `scene_writer` calls run in parallel while each scene still sees what actually happened before it: narration, dialogue spoken only by locked characters, choice texts and a visual brief.
+
+### ④ Visual System
+
+<p align="center"><img src="doc/diagrams/visual-system.png" alt="Visual System" width="40%"></p>
+
+Paints one image per scene. `select_dirty_nodes` picks only scenes whose image is stale: new scenes, or scenes whose description, cast or visual brief changed. Edits to titles, dialogue or choice text don't trigger a redraw. `prompt_builder` turns the visual brief into an image prompt and looks up the on-screen characters. `image_generator` calls Qwen Image with the story's art style, **up to four character portraits as references** and a fixed seed, which keeps faces consistent across scenes. Planned (P1): a vision-model `image_checker` that redraws once if a face drifts from its portrait.
+
+**Cost control:** model routing uses three tiers (strong / mid / cheap), every loop has a hard round limit, and each call is logged to a cost ledger. A full story costs about ¥4, within the ¥5 target.
 
 ---
 

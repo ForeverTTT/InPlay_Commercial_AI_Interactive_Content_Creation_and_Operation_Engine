@@ -1,0 +1,32 @@
+flowchart TB
+  B[("StoryBrief")] --> CP["<b>cast_planner</b><br/>LLM → CastPlan<br/>3–5 role slots · narrative function<br/>which slot covers which must-include"]
+  CP -- "Send × N" --> CW["<b>character_writer</b> × N<br/>cheap LLM, in parallel → CharacterProfile"]
+  CW --> CA["<b>cast_assembler</b><br/>code · merge cast · relation graph<br/>write DB · event character_added"]
+  CA -. "P1" .-> CR["<b>cast_reviewer</b><br/>distinct? relations consistent?<br/>tone and must-avoid respected?"]
+  CR -. "fail · ≤ 2 rounds<br/>rewrite flagged roles only" .-> CW
+  CA -- "Send × N" --> AV["<b>avatar_generator</b> × N<br/>Qwen Image · art style + looks<br/>fixed seed → WebP · event avatar_ready"]
+  AV --> E(["END · stage = characters"])
+  E --> H{{"Author edits / adds / removes roles<br/>plain API, no re-run"}}
+
+  subgraph AFTER["After the run"]
+    direction LR
+    CC["<b>character_completer</b><br/>fast job · fills empty fields only,<br/>never overwrites the author"]
+    AV2["<b>avatar</b> · fast job<br/>redraw one portrait"]
+    L(["confirm cast → DB trigger locks roles<br/>→ enqueue storyline"])
+  end
+  H --> CC & AV2 & L
+
+  classDef llm fill:#1d1910,stroke:#c9a35b,stroke-width:1.5px,color:#ede5d5
+  classDef code fill:#0f1a1b,stroke:#5f9ea0,stroke-width:1.5px,color:#ede5d5
+  classDef tool fill:#151a12,stroke:#86a86f,stroke-width:1.5px,color:#ede5d5
+  classDef store fill:#14171b,stroke:#8d8577,stroke-width:1.2px,color:#ede5d5
+  classDef human fill:#24130f,stroke:#c4553d,stroke-width:1.5px,color:#ede5d5
+  classDef io fill:#07080a,stroke:#ede5d5,stroke-width:1.2px,color:#ede5d5
+  classDef p1 fill:#0d0f12,stroke:#5b564e,stroke-width:1.2px,stroke-dasharray:5 4,color:#8d8577
+  class CP,CW,CC llm
+  class CA code
+  class AV,AV2 tool
+  class B store
+  class H human
+  class E,L io
+  class CR p1

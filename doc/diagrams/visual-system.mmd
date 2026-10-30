@@ -1,0 +1,25 @@
+flowchart TB
+  IN[("StoryBrief (art style) + avatars + story map")] --> SD
+  R{{"Author: redraw N nodes"}} -- "render_node · fast job" --> SD
+  SD["<b>select_dirty_nodes</b><br/>code · only image_status = dirty<br/>new node, changed scene, cast or visual brief"]
+  SD -- "Send × N" --> PB["<b>prompt_builder</b><br/>LLM → ImagePrompt<br/>composition · lighting · on-screen roles → avatar ids"]
+  PB --> IG["<b>image_generator</b><br/>Qwen Image 2.1 turbo<br/>art style + ≤ 4 reference avatars · fixed seed → WebP"]
+  IG -. "P1" .-> CK["<b>image_checker</b><br/>vision model<br/>face matches the avatar?"]
+  CK -. "mismatch · redraw once" .-> IG
+  IG --> DB[("assets · nodes.image_asset_id")]
+  DB -- "event image_ready" --> E(["END · stage = rendered · ready to preview and publish"])
+
+  classDef llm fill:#1d1910,stroke:#c9a35b,stroke-width:1.5px,color:#ede5d5
+  classDef code fill:#0f1a1b,stroke:#5f9ea0,stroke-width:1.5px,color:#ede5d5
+  classDef tool fill:#151a12,stroke:#86a86f,stroke-width:1.5px,color:#ede5d5
+  classDef store fill:#14171b,stroke:#8d8577,stroke-width:1.2px,color:#ede5d5
+  classDef human fill:#24130f,stroke:#c4553d,stroke-width:1.5px,color:#ede5d5
+  classDef io fill:#07080a,stroke:#ede5d5,stroke-width:1.2px,color:#ede5d5
+  classDef p1 fill:#0d0f12,stroke:#5b564e,stroke-width:1.2px,stroke-dasharray:5 4,color:#8d8577
+  class PB llm
+  class SD code
+  class IG tool
+  class IN,DB store
+  class R human
+  class E io
+  class CK p1
