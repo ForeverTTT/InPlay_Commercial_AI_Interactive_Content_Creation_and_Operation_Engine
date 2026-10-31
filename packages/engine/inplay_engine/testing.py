@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 
+from .contracts.settings import GenerationSettings
 from .contracts import (
     STAGE_ORDER,
     CharacterBible,
@@ -47,6 +48,9 @@ class MemoryStoryStore:
         self.progress: dict = {}
         self.cancelled = False
         self.avatars: dict[str, str] = {}
+        self.generation = GenerationSettings()
+        self.treatment: str | None = None
+        self.treatment_source: str | None = None
 
     def _bump(self) -> int:
         self.graph.revision += 1
@@ -54,6 +58,15 @@ class MemoryStoryStore:
 
     async def load_idea(self, story_id):
         return self.idea
+
+    async def load_settings(self, story_id):
+        return self.generation
+
+    async def load_treatment(self, story_id):
+        return self.treatment
+
+    async def save_treatment(self, story_id, text, source):
+        self.treatment, self.treatment_source = text, source
 
     async def load_brief(self, story_id):
         return (len(self.briefs), self.briefs[-1]) if self.briefs else None
@@ -65,13 +78,13 @@ class MemoryStoryStore:
     async def load_characters(self, story_id):
         return CharacterBible(locked=self.locked, characters=sorted(self.characters.values(), key=lambda c: c.sort_order))
 
-    async def insert_characters(self, story_id, profiles):
-        key_to_id = {}
+    async def insert_characters(self, story_id, profiles, key_ids=None):
+        key_to_id = dict(key_ids or {})
         out = []
         for i, p in enumerate(profiles):
             c = p.model_copy(deep=True)
-            c.id = new_id()
-            c.sort_order = len(self.characters) + i
+            c.id = key_to_id.get(c.key) or new_id()
+            c.sort_order = p.sort_order if key_ids else len(self.characters) + i
             key_to_id[c.key] = c.id
             out.append(c)
         for c in out:
@@ -79,7 +92,7 @@ class MemoryStoryStore:
                 r.target = key_to_id.get(r.target, r.target)
             c.relationships = [r for r in c.relationships if r.target in key_to_id.values() or r.target in self.characters]
             self.characters[c.id] = c
-        return out
+        return sorted(out, key=lambda c: c.sort_order)
 
     async def update_character(self, character_id, fields, *, only_empty):
         c = self.characters[character_id]
@@ -203,7 +216,7 @@ def memory_deps(store: MemoryStoryStore, settings: LLMSettings | None = None, fl
     return EngineDeps(store=store, assets=MemoryAssetStore(), events=ListEventSink(), llm=caller, images=images,
                       moderation=make_moderator(settings.moderation_provider, caller), prompts=PromptLibrary(),
                       flags=flags or FeatureFlags(), settings=settings, job_id=job_id, story_id=store.story_id,
-                      image_sem=asyncio.Semaphore(8))
+                      image_sem=asyncio.Semaphore(16), generation=store.generation)
 
 
 __all__ = ["GraphNode", "ListEventSink", "MemoryAssetStore", "MemoryStoryStore", "graph_rules", "memory_deps", "new_id"]

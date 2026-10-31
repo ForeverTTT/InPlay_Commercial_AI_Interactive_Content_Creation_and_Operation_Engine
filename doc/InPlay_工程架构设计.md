@@ -775,6 +775,12 @@ async def create_pool(dsn, *, min_size=2, max_size=5) -> asyncpg.Pool
 | GET | `/api/community/stories/{id}` | — | `CommunityCard` | P0 |
 | GET | `/api/play/{storyId}` | — | `{story_id, version_id, version_no, graph: PublishedGraph, is_author}` | P0 |
 | POST | `/api/play/sessions` | `{story_id, version_id, source, parent_session_id?, branch_node_id?}`（玩家取自 cookie）。带 parent 时是结局页"回到上一个分岔点"开的回退局：原来那一局必须是同一个玩家、同一个故事，分岔点必须在它的路线上；路线从原来那局截到分岔点 | 201 `{session_id}` | P0 |
+| PUT | `/api/stories/{id}/settings` 🔒 | `{settings: GenerationSettings}` | 故事详情（含 `settings`）。生成参数随时可改，从下一次生成开始生效；超出范围的值收进范围 | P0 |
+| PUT | `/api/stories/{id}/treatment` 🔒 | `{text}`（20–3000 字） | 故事详情（含 `treatment: {text, source, updated_at}`）。作者修改文字版故事，故事线按它来规划 | P0 |
+| POST | `/api/stories/{id}/treatment/regenerate` 🔒 | — | `{job}`（快速队列，`system = treatment`，目标是故事本身）。角色生成好之后才能重写 | P0 |
+| POST | `/api/jobs/{id}/cancel` 🔒 | — | 任务的最新状态。排队中或进行中的任务改为 cancelled，worker 在下一步之前停下，已经生成好的内容保留 | P0 |
+| GET | `/api/me/jobs` 🔒 | — | 全站任务中心：进行中的任务和最近 3 分钟内结束的任务（带故事标题） | P0 |
+| GET | `/api/meta` | — | `{llm, image, real}`：是否在用真实模型（前端据此显示"离线示例模式"） | P0 |
 | GET | `/api/play/{storyId}/endings` | — | `{completed, endings: {node_id: share}}`：正式局（不含作者和回退局）里各结局占已完成局的比例；公开的汇总数字，`max-age=60` | P0 |
 | GET | `/api/play/{storyId}/progress` | — | `{endings: node_id[]}`：当前玩家（登录账号或已有的访客 cookie）在任何一局到达过的结局，包括回退局；没有身份返回空列表，不下发 cookie | P0 |
 | POST | `/api/play/sessions/{sid}/events` | `{player_id, events: PlayEventIn[]}`（≤ 50 条；不带请求头，兼容 sendBeacon） | `{accepted, duplicates}` | P0 |

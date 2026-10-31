@@ -1,12 +1,13 @@
 // 前端用的类型：契约类型从 @inplay/story-schema 导入，接口响应的组合类型在这里定义（工程架构设计 8.3）
 import type {
+  GenerationSettings,
   CharacterProfile, GraphEdge, GraphNode, Issue, PublishedGraph, StoryBrief, ValidationReport,
 } from "@inplay/story-schema";
 
-export type { CharacterProfile, GraphEdge, GraphNode, Issue, PublishedGraph, StoryBrief, ValidationReport };
+export type { CharacterProfile, GenerationSettings, GraphEdge, GraphNode, Issue, PublishedGraph, StoryBrief, ValidationReport };
 export type Stage = "idea" | "characters" | "characters_locked" | "storyline" | "storyline_confirmed" | "rendered" | "published";
 export type Visibility = "public" | "unlisted" | "delisted";
-export type JobSystem = "intent_characters" | "storyline" | "visual" | "complete_character" | "avatar" | "fill_node" | "render_node";
+export type JobSystem = "intent_characters" | "storyline" | "visual" | "complete_character" | "avatar" | "fill_node" | "render_node" | "treatment";
 
 export interface JobOut {
   id: string;
@@ -31,6 +32,16 @@ export interface StoryDetail {
   last_step: string | null;
   has_unpublished_changes: boolean;
   active_jobs: JobOut[];
+  /** 生成参数（缺的项已补默认值） */
+  settings: GenerationSettings;
+  /** 文字版故事：角色生成后由 AI 写，作者可以修改 */
+  treatment: { text: string; source: "ai" | "user"; updated_at: string | null } | null;
+}
+
+/** 全站任务中心里的一条任务 */
+export interface MyJob extends JobOut {
+  story_title: string;
+  started_at: string | null;
 }
 
 export interface DraftSnapshot extends StoryDetail {

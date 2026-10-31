@@ -16,6 +16,7 @@ MODELS = [
     c.DialogueLine, c.SceneContent, c.VisualBrief, c.Issue, c.ValidationReport, c.PublishedGraph,
     c.BriefReady, c.CharacterAdded, c.CharacterUpdated, c.AvatarReady, c.NodeAdded, c.EdgeAdded, c.NodeRemoved,
     c.EdgeRemoved, c.NodeContent, c.ImageReady, c.Validation, c.Progress, c.StageChanged, c.JobError, c.JobDone,
+    c.TreatmentReady, c.GenerationSettings, c.StoryTreatment,
 ]
 
 

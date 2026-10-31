@@ -14,7 +14,7 @@ from redis.asyncio import Redis
 from .core import errors, watchdog
 from .core.config import get_settings
 from .core.logging import setup_logging
-from .db.session import RetryingPool, create_pool
+from .db.session import RetryingPool, create_pool, keep_warm
 from .routes import auth, creation, public
 
 log = logging.getLogger("inplay.api")
@@ -47,6 +47,7 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     app.state.settings = settings
     app.state.pool = await _open_pool(settings)
+    warm = asyncio.create_task(keep_warm(app.state.pool, settings.db_pool_size))  # 连接保持活跃
     app.state.redis = Redis.from_url(settings.redis_url)
     app.state.arq = await create_arq_pool(RedisSettings.from_dsn(settings.redis_url))
     log.info("api ready (LLM=%s, image=%s)", settings.llm.provider,
@@ -54,6 +55,7 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
+        warm.cancel()
         await app.state.arq.aclose()
         await app.state.redis.aclose()
         await app.state.pool.close()

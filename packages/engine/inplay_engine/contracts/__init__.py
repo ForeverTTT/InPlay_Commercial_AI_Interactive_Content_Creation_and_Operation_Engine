@@ -36,6 +36,7 @@ from .events import (
     StageChanged,
     StreamEvent,
     Validation,
+    TreatmentReady,
 )
 from .graph import GraphChunk, GraphEdge, GraphNode, GraphPatch, PatchOp, Point, SkeletonEdge, SkeletonNode, StoryGraph
 from .limits import Limits
@@ -43,6 +44,8 @@ from .plot import Act, Beat, BranchPoint, EndingPlan, PlotOutline
 from .published import PublishedCharacter, PublishedEdge, PublishedGraph, PublishedNode, PublishedStory
 from .review import Issue, IssueCode, ModerationVerdict, ReviewReport, ValidationReport
 from .scene import DialogueLine, SceneContent
+from .settings import BOUNDS, DIALOGUE_LABEL, DIALOGUE_LINES, GenerationSettings
+from .treatment import StoryTreatment
 from .visual import ImagePrompt, VisualBrief
 
 __all__ = [n for n in dir() if not n.startswith("_")]

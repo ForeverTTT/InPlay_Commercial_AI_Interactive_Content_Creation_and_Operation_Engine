@@ -132,6 +132,8 @@ export function StoryMap({ readOnly, visual, onPreview }: { readOnly: boolean; v
   const report = useMemo(() => s.report(readOnly ? "full" : "confirm"), [s.nodes, s.edges, s.characters, readOnly]); // eslint-disable-line react-hooks/exhaustive-deps
   const issueMap = useMemo(() => {
     const m: Record<string, { n: number; error: boolean }> = {};
+    // 故事线还在生成（readOnly）：地图是一幕一幕长出来的，"缺选项"这类问题只是还没建到，不标红
+    if (readOnly) return m;
     for (const i of report.issues) {
       if (!i.target) continue;
       const cur = (m[i.target] ??= { n: 0, error: false });
@@ -139,7 +141,7 @@ export function StoryMap({ readOnly, visual, onPreview }: { readOnly: boolean; v
       if (i.severity === "error") cur.error = true;
     }
     return m;
-  }, [report]);
+  }, [report, readOnly]);
 
   // —— 布局 ——
   const target = useMemo(() => layout(nodesArr, edgesArr), [nodesArr, edgesArr]);

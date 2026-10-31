@@ -14,8 +14,9 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@/styles/globals.css";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { GrainOverlay } from "@/components/ui/Decor";
+import { NavProgress } from "@/components/ui/NavProgress";
 import { THEME_INIT } from "@/lib/theme";
 import { Providers } from "./providers";
 
@@ -35,6 +36,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           <div className="desktop-only">{children}</div>
         </Providers>
+        {/* 换页进度条：点链接后立刻有反馈（开发模式第一次打开页面要编译几秒） */}
+        <Suspense fallback={null}><NavProgress /></Suspense>
         {/* 只做电脑网页端：小于 1024 宽时显示提示，不做适配（工程架构设计 11.9） */}
         <div className="narrow-notice fixed inset-0 z-[90] hidden flex-col items-center justify-center gap-4 bg-bg0 px-10 text-center">
           <p className="font-serif text-xl text-t1">请用电脑浏览器打开</p>

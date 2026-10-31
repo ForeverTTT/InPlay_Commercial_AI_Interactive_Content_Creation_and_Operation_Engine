@@ -8,6 +8,7 @@ import hashlib
 import json
 
 import asyncpg
+from inplay_engine.contracts.settings import GenerationSettings
 from inplay_engine.contracts import (
     STAGE_ORDER,
     CharacterBible,
@@ -60,10 +61,10 @@ class SqlStoryStore:
           from stories s where s.id = $1""", story_id)
         return CharacterBible(locked=row["locked"], characters=[character_from(c) for c in row["chars"]])
 
-    async def insert_characters(self, story_id, profiles: list[CharacterProfile]):
-        key_to_id = {p.key: new_uuid() for p in profiles}
-        base = await self.pool.fetchval("select coalesce(max(sort_order) + 1, 0) from characters where story_id = $1",
-                                        story_id)
+    async def insert_characters(self, story_id, profiles: list[CharacterProfile], key_ids: dict[str, str] | None = None):
+        key_to_id = dict(key_ids) if key_ids else {p.key: new_uuid() for p in profiles}
+        base = 0 if key_ids else await self.pool.fetchval(
+            "select coalesce(max(sort_order) + 1, 0) from characters where story_id = $1", story_id)
         rows = []
         for i, p in enumerate(profiles):
             rels = [{"target": key_to_id[r.target], "relation": r.relation} for r in p.relationships if r.target in key_to_id]
@@ -71,7 +72,7 @@ class SqlStoryStore:
                          "narrative_function": p.narrative_function, "personality": p.personality,
                          "motivation": p.motivation, "secret": p.secret, "speech_style": p.speech_style,
                          "relationships": rels, "bio": p.bio, "appearance": p.appearance,
-                         "is_user_created": p.is_user_created, "sort_order": base + i})
+                         "is_user_created": p.is_user_created, "sort_order": p.sort_order if key_ids else base + i})
         res = await self.pool.fetch(f"""
           with ins as (
             insert into characters (id, story_id, key, name, role, narrative_function, personality, motivation, secret,
@@ -92,13 +93,16 @@ class SqlStoryStore:
         cur = character_from(row["c"])
         patch = {}
         for k, v in fields.items():
-            if k not in ("role", "personality", "motivation", "speech_style", "bio", "appearance", "secret"):
+            if k not in ("name", "role", "personality", "motivation", "speech_style", "bio", "appearance", "secret",
+                         "relationships"):
                 continue
+            if k == "relationships":
+                v = json.dumps([r if isinstance(r, dict) else r.model_dump() for r in v], ensure_ascii=False)
             if only_empty and getattr(cur, k):
                 continue
             patch[k] = v
         if patch:
-            sets = ", ".join(f"{k} = ${i + 2}" for i, k in enumerate(patch))
+            sets = ", ".join(f"{k} = ${i + 2}" + ("::jsonb" if k == "relationships" else "") for i, k in enumerate(patch))
             await self.pool.execute(f"update characters set {sets} where id = $1", character_id, *patch.values())
         row = await self.pool.fetchrow(f"select {CHAR_JSON} as c from characters c where c.id = $1", character_id)
         return character_from(row["c"])
@@ -202,13 +206,24 @@ class SqlStoryStore:
         await self.pool.execute("update generation_jobs set progress = $2, heartbeat_at = now() where id = $1",
                                 job_id, progress)
 
+    async def load_settings(self, story_id):
+        raw = await self.pool.fetchval("select generation_settings from stories where id = $1", story_id)
+        return GenerationSettings.model_validate(raw or {})
+
+    async def load_treatment(self, story_id):
+        return await self.pool.fetchval("select treatment from stories where id = $1", story_id)
+
+    async def save_treatment(self, story_id, text, source):
+        await self.pool.execute("""update stories set treatment = $2, treatment_source = $3::item_source,
+                                   treatment_updated_at = now() where id = $1""", story_id, text, source)
+
     async def is_cancelled(self, job_id):
         return (await self.pool.fetchval("select status from generation_jobs where id = $1", job_id)) == "cancelled"
 
     async def record_call(self, call: CallRecord):
         await self.pool.execute("""
           insert into llm_calls (job_id, story_id, agent_node, kind, model, tokens_in, tokens_out, images, latency_ms,
-                                 cost_cents, ok, error)
-          values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)""",
+                                 cost_cents, ok, error, tokens_cached)
+          values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)""",
             call.job_id, call.story_id, call.agent_node, call.kind, call.model, call.tokens_in, call.tokens_out,
-            call.images, call.latency_ms, call.cost_cents, call.ok, call.error)
+            call.images, call.latency_ms, call.cost_cents, call.ok, call.error, call.tokens_cached)

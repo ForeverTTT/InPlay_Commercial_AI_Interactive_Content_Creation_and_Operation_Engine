@@ -32,6 +32,7 @@ from ..contracts import (
     SkeletonNode,
     StoryBrief,
     VisualBrief,
+    StoryTreatment,
 )
 
 NAMES = [("林夏", "主角", "protagonist"), ("Lena", "学伴", "ally"), ("王先生", "房东", "antagonist"),
@@ -89,6 +90,18 @@ class FakeLLM:
             art_style=ArtStyle(description="电影感写实插画，柔和的冷暖对比光线，细腻的环境细节",
                                palette=["#1E2A38", "#C8A464", "#6FA8A8"], negative="文字、水印"),
         )
+
+    def _StoryTreatment(self, ctx):
+        title = ctx.get("title") or "这个故事"
+        names = ctx.get("characters") or ["主角"]
+        lead, others = names[0], "、".join(names[1:]) or "身边的人"
+        return StoryTreatment(text="\n\n".join([
+            f"《{title}》开始于一个普通的早晨。{lead}刚刚来到陌生的环境，一切都还没有头绪，却很快被卷进一件需要立刻做决定的事。",
+            f"随着事情推进，{others}陆续出现。有人伸出援手，有人别有用心，{lead}必须判断该相信谁、先做什么。",
+            "关键的抉择出现在三个地方：是先求助还是自己冒险一试；是暗中观察还是正面交涉；最后，是坚持原来的计划还是承认自己的错误。",
+            f"如果{lead}一路谨慎又肯求助，会迎来好结局：问题解决，也收获了信任；如果一意孤行，就会走向坏结局，失去重要的东西；"
+            f"介于两者之间，则是各自上路的开放结局。",
+        ]))
 
     def _ModerationVerdict(self, ctx):
         return ModerationVerdict(allowed=True, reasons=[])

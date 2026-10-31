@@ -36,6 +36,25 @@ async def create_pool(dsn: str, *, min_size: int = 2, max_size: int = 5, transac
     raise RuntimeError("unreachable")
 
 
+async def keep_warm(pool, size: int, every: float = 60.0) -> None:
+    """每 every 秒在 size 个连接上各跑一次 select 1，让连接一直保持活跃。
+
+    连接空闲超过 240 秒会被回收（防止用到被 pooler 断开的连接）；下一个生成任务开始时就得重新连接，
+    而到 Supabase 东京 pooler 新建连接有时要 20 秒以上。保持活跃后任务开始时不用再等。
+    """
+    while True:
+        await asyncio.sleep(every)
+
+        async def ping():
+            async with pool.acquire() as c:
+                await c.fetchval("select 1")
+                await asyncio.sleep(0.05)  # 稍微占住，让几次 ping 落在不同的连接上
+        try:
+            await asyncio.gather(*(ping() for _ in range(size)), return_exceptions=True)
+        except Exception:  # noqa: BLE001  保活失败不影响任何业务
+            log.debug("keep_warm failed", exc_info=True)
+
+
 _CONN_ERRORS = (asyncpg.ConnectionDoesNotExistError, asyncpg.InterfaceError, ConnectionError, OSError)
 _WRITE = re.compile(r"\b(insert|update|delete|merge|alter|create|drop|truncate|grant|nextval|pg_advisory_\w+)\b", re.IGNORECASE)
 

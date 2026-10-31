@@ -12,6 +12,7 @@ from typing import TypedDict
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 
+from ...errors import QuotaExceeded
 from ...contracts import CharacterBible, JobError, NodeContent, StoryBrief
 from ...deps import deps_of
 from .nodes.production import write_scene
@@ -41,6 +42,8 @@ async def fill_scene(state: FillState, config: RunnableConfig) -> dict:
         return {"ok": True}
     try:
         scene = await write_scene(deps, state["brief"], state["characters"], graph, nid, {}, state.get("instruction"))
+    except QuotaExceeded:
+        raise
     except Exception as e:
         if any(n.id == nid for n in (await deps.store.load_graph(deps.story_id)).nodes):
             node, rev = await deps.store.set_node_content(nid, None, "failed")

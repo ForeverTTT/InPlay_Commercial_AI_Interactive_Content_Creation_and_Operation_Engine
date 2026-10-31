@@ -86,6 +86,15 @@
     },
     "JobDone": {
       "$ref": "#/$defs/JobDone"
+    },
+    "TreatmentReady": {
+      "$ref": "#/$defs/TreatmentReady"
+    },
+    "GenerationSettings": {
+      "$ref": "#/$defs/GenerationSettings"
+    },
+    "StoryTreatment": {
+      "$ref": "#/$defs/StoryTreatment"
     }
   },
   "$defs": {
@@ -613,6 +622,94 @@
         "trigger"
       ],
       "title": "EndingPlan",
+      "type": "object"
+    },
+    "GenerationSettings": {
+      "properties": {
+        "characters": {
+          "description": "角色数量范围",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Characters",
+          "type": "array"
+        },
+        "minutes": {
+          "description": "预计游玩时长（分钟）",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Minutes",
+          "type": "array"
+        },
+        "purpose": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "entertain",
+            "educate",
+            "promote"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "art_style": {
+          "default": "",
+          "description": "画风；空 = 由 AI 按题材决定",
+          "maxLength": 120,
+          "title": "Art Style",
+          "type": "string"
+        },
+        "acts": {
+          "default": 3,
+          "description": "幕数",
+          "title": "Acts",
+          "type": "integer"
+        },
+        "scenes": {
+          "description": "场景总数（含结局）",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Scenes",
+          "type": "array"
+        },
+        "endings": {
+          "description": "结局数",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Endings",
+          "type": "array"
+        },
+        "choices": {
+          "description": "每个场景的选项数",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Choices",
+          "type": "array"
+        },
+        "depth": {
+          "description": "从起点到结局经过几个选择",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Depth",
+          "type": "array"
+        },
+        "dialogue": {
+          "default": "medium",
+          "enum": [
+            "short",
+            "medium",
+            "long"
+          ],
+          "title": "Dialogue",
+          "type": "string"
+        }
+      },
+      "title": "GenerationSettings",
       "type": "object"
     },
     "GraphEdge": {
@@ -1498,6 +1595,16 @@
           "title": "Logline",
           "type": "string"
         },
+        "genre": {
+          "default": "",
+          "title": "Genre",
+          "type": "string"
+        },
+        "tagline": {
+          "default": "",
+          "title": "Tagline",
+          "type": "string"
+        },
         "tone": {
           "default": "",
           "title": "Tone",
@@ -1697,7 +1804,14 @@
           "type": "string"
         },
         "genre": {
+          "description": "2–4 个字的类型，例如：留学、悬疑、职场、校园",
           "title": "Genre",
+          "type": "string"
+        },
+        "tagline_en": {
+          "default": "",
+          "description": "英文副标题，2–5 个英文单词，像电影海报上的那一行，例如 A Story of Arrival",
+          "title": "Tagline En",
           "type": "string"
         },
         "purpose": {
@@ -1806,6 +1920,20 @@
       "title": "StoryGraph",
       "type": "object"
     },
+    "StoryTreatment": {
+      "properties": {
+        "text": {
+          "description": "完整的文字版故事，800–1500 字，分 4–6 段，用空行分段：开端（主角是谁、处境）→ 发展（冲突升级、关键人物登场）→ 关键抉择（玩家会在哪几个地方做选择、每个选择通向哪里）→ 几种结局（好结局、坏结局分别是怎么走到的）。用第三人称叙述，具体、有画面感，人物只用给定的角色。",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "StoryTreatment",
+      "type": "object"
+    },
     "TargetShape": {
       "properties": {
         "node_count": {
@@ -1838,6 +1966,43 @@
         }
       },
       "title": "TargetShape",
+      "type": "object"
+    },
+    "TreatmentReady": {
+      "description": "文字版故事写好了（和头像同时进行，不用等整个任务结束就能先看到）。",
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "type": {
+          "const": "treatment_ready",
+          "default": "treatment_ready",
+          "title": "Type",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "text"
+      ],
+      "title": "TreatmentReady",
       "type": "object"
     },
     "Validation": {

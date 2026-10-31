@@ -13,7 +13,7 @@ ImageStatus = Literal["none", "dirty", "rendering", "ready", "failed"]
 ItemSource = Literal["ai", "user"]
 NarrativeFunction = Literal["protagonist", "ally", "antagonist", "mentor", "foil", "other"]
 JobSystem = Literal[
-    "intent_characters", "storyline", "visual", "complete_character", "avatar", "fill_node", "render_node"
+    "intent_characters", "storyline", "visual", "complete_character", "avatar", "fill_node", "render_node", "treatment"
 ]
 BULK_SYSTEMS: tuple[str, ...] = ("intent_characters", "storyline", "visual")
 JobStatus = Literal["queued", "running", "done", "failed", "cancelled"]

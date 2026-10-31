@@ -10,6 +10,7 @@ Architecture diagrams used in the project README (white background). Each `.mmd`
 | `character-system` | ② StoryBrief → cast + portraits |
 | `story-system` | ③ storyline architecture → scene production |
 | `visual-system` | ④ scene images with reference portraits |
+| `generation-dag` | Parallel steps and dependencies across the three jobs (dashed = parallel steps added in the speed-up round) |
 
 Colour legend: gold = LLM node, teal = deterministic code, green = image model, red hexagon = human checkpoint, dashed grey = planned (P1).
 

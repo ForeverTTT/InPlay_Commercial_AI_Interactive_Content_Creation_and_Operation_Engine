@@ -5,6 +5,8 @@
 """
 from __future__ import annotations
 
+import asyncio
+
 from arq import create_pool
 from arq.connections import RedisSettings
 from arq.cron import cron
@@ -15,6 +17,7 @@ from ..core.config import get_settings
 from ..core.logging import setup_logging
 from ..db.session import RetryingPool
 from ..db.session import create_pool as create_db_pool
+from ..db.session import keep_warm
 from .cron import mark_dropped, reconcile_jobs
 from .generation import run_job
 
@@ -27,6 +30,7 @@ async def startup(ctx):
     watchdog.start()
     s = get_settings()
     ctx["pool"] = RetryingPool(await create_db_pool(s.worker_dsn, min_size=3, max_size=3))
+    ctx["warm"] = asyncio.create_task(keep_warm(ctx["pool"], 3))  # 连接保持活跃，任务开始时不用重新连接
     ctx["redis"] = Redis.from_url(s.redis_url)
     ctx["arq"] = await create_pool(REDIS)
 
@@ -37,6 +41,8 @@ async def startup_fast(ctx):
 
 
 async def shutdown(ctx):
+    if ctx.get("warm"):
+        ctx["warm"].cancel()
     await ctx["arq"].aclose()
     await ctx["redis"].aclose()
     await ctx["pool"].close()

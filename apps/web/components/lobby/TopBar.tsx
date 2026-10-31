@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ThemeToggle, Wordmark } from "@/components/ui/Brand";
 import { GuestAvatar } from "@/components/ui/Decor";
+import { TaskCenter } from "@/components/ui/TaskCenter";
 import { useIdentity } from "@/lib/identity/IdentityProvider";
 import { MySidebar } from "./MySidebar";
 
@@ -75,6 +76,7 @@ export function TopBar({ overlay = false }: { overlay?: boolean; solid?: boolean
           <NavLink href={user ? "/dashboard" : "/login?next=%2Fdashboard"} active={onDash}>看板</NavLink>
         </nav>
         <div className="flex items-center gap-5">
+          {user && <TaskCenter />}
           <ThemeToggle />
           {user ? (
             <button aria-label="我的" onClick={() => setOpen(true)} className="flex h-11 items-center gap-3 font-mono text-xs text-t3 transition-opacity hover:opacity-80"

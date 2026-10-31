@@ -42,7 +42,8 @@ async def context_builder(state: dict, config: RunnableConfig) -> dict:
         char_ids = [c.id for c in bible.characters]
     else:  # 消融：不提供角色设定
         chars, char_ids = "（不提供角色设定，请自由创造人物，但 character_ids 留空）", []
-    return {"context": {"brief": brief_context(state["brief"]), "characters": chars, "char_ids": char_ids}}
+    return {"context": {"brief": brief_context(state["brief"]), "characters": chars, "char_ids": char_ids,
+                        "treatment": state.get("treatment") or ""}}
 
 
 async def plot_planner(state: dict, config: RunnableConfig) -> dict:
@@ -50,13 +51,20 @@ async def plot_planner(state: dict, config: RunnableConfig) -> dict:
     await deps.check_cancelled()
     await deps.progress("plot", "故事线正在构思")
     ctx = state["context"]
-    msgs, v = deps.prompts.render("story.plot_planner", brief=ctx["brief"], characters=ctx["characters"])
+    g = deps.generation
+    plan = g.planned_per_act()
+    msgs, v = deps.prompts.render(
+        "story.plot_planner", brief=ctx["brief"], characters=ctx["characters"], treatment=ctx.get("treatment", ""),
+        acts=g.acts, plan_text="、".join(f"act{i + 1} = {n}" for i, n in enumerate(plan)),
+        scenes_lo=g.scenes[0], scenes_hi=g.scenes[1], endings_lo=g.endings[0], endings_hi=g.endings[1],
+        depth_lo=g.depth[0], depth_hi=g.depth[1])
     outline = await deps.llm.call("strong", PlotOutline, msgs, node="story.plot_planner", prompt_version=v,
                                   temperature=0.7, fake_ctx={})
-    acts = outline.acts[:4] or outline.acts
+    acts = outline.acts[: g.acts] or outline.acts
     for i, a in enumerate(acts):
         a.key = f"act{i + 1}"
-        a.planned_nodes = max(2, min(8, a.planned_nodes or 4))
+        # 节点数按作者的场景总数分配到各幕（模型给的数只作参考），保证总规模可控
+        a.planned_nodes = plan[i] if len(acts) == len(plan) else max(2, min(10, a.planned_nodes or 4))
     outline.acts = acts
     await deps.store.save_outline(deps.story_id, outline, state.get("brief_version") or 1)
     return {"outline": outline, "act_index": 0, "key_map": {}, "repair_round": 0}
@@ -87,9 +95,8 @@ def node_depths(graph: StoryGraph) -> dict[str, tuple[int, int]]:
     return {k: (short[k], long[k]) for k in short}
 
 
-def depth_cap(act_index: int, n_acts: int) -> int:
-    """这一幕新节点离起点最多几步：最后一幕到结局最多 7 步，前面按比例分（3 幕时是 2 / 4 / 7）。"""
-    hi = Limits.DEPTH_RANGE[1]
+def depth_cap(act_index: int, n_acts: int, hi: int = Limits.DEPTH_RANGE[1]) -> int:
+    """这一幕新节点离起点最多几步：最后一幕到结局最多 hi 步（默认 7），前面按比例分（3 幕时是 2 / 4 / 7）。"""
     if act_index >= n_acts - 1:
         return hi
     return max(1, round((act_index + 1) * (hi - 1) / n_acts))
@@ -187,8 +194,9 @@ async def graph_builder(state: dict, config: RunnableConfig) -> dict:
     msgs, v = deps.prompts.render(
         "story.graph_builder", brief=ctx["brief"], characters=ctx["characters"], outline=dumps(outline),
         act=dumps(act), existing=existing, pending=pending, planned=act.planned_nodes, next_index=next_index,
-        is_last=is_last, is_first=(i == 0), endings_min=Limits.ENDINGS_RANGE[0], endings_max=Limits.ENDINGS_RANGE[1],
-        max_depth=depth_cap(i, len(outline.acts)), depth_min=Limits.DEPTH_RANGE[0], depth_max=Limits.DEPTH_RANGE[1],
+        is_last=is_last, is_first=(i == 0), endings_min=deps.generation.endings[0], endings_max=deps.generation.endings[1],
+        max_depth=depth_cap(i, len(outline.acts), deps.generation.depth[1]), depth_min=deps.generation.depth[0],
+        depth_max=deps.generation.depth[1], choices_lo=deps.generation.choices[0], choices_hi=deps.generation.choices[1],
     )
     chunk = await deps.llm.call("strong", GraphChunk, msgs, node="story.graph_builder", prompt_version=v,
                                 temperature=0.6,
@@ -202,9 +210,11 @@ async def graph_builder(state: dict, config: RunnableConfig) -> dict:
     for e in edges:
         await deps.emit(EdgeAdded, edge=e, revision=rev)
     graph = await deps.store.load_graph(deps.story_id)
-    inc = graph_rules.validate(graph, ctx["char_ids"], "incremental")
+    inc = graph_rules.validate(graph, ctx["char_ids"], "incremental", settings=deps.generation)
     if inc.issues:
         await deps.emit(Validation, report=inc, revision=rev)
+    if deps.on_act_built is not None:  # 流水线：前面几幕的场景可以开始写了
+        await deps.on_act_built(i + 1)
     return {"act_index": i + 1, "key_map": key_map}
 
 
@@ -215,7 +225,7 @@ def after_builder(state: dict) -> str:
 async def graph_validator(state: dict, config: RunnableConfig) -> dict:
     deps = deps_of(config)
     graph = await deps.store.load_graph(deps.story_id)
-    report = graph_rules.validate(graph, state["context"]["char_ids"], "full")
+    report = graph_rules.validate(graph, state["context"]["char_ids"], "full", settings=deps.generation)
     await deps.emit(Validation, report=report, revision=graph.revision)
     return {"report": report}
 
@@ -317,7 +327,7 @@ async def final_check(state: dict, config: RunnableConfig) -> dict:
     deps = deps_of(config)
     char_ids = state["context"]["char_ids"]
     graph = await deps.store.load_graph(deps.story_id)
-    report = graph_rules.validate(graph, char_ids, "full")
+    report = graph_rules.validate(graph, char_ids, "full", settings=deps.generation)
     for _ in range(2):  # 机械修复后可能暴露新的问题（例如删边后出边不足），最多两轮
         if report.ok:
             break
@@ -327,6 +337,6 @@ async def final_check(state: dict, config: RunnableConfig) -> dict:
         res = await deps.store.apply_patch(deps.story_id, GraphPatch(ops=ops), state["key_map"])
         await emit_patch(deps, res)
         graph = await deps.store.load_graph(deps.story_id)
-        report = graph_rules.validate(graph, char_ids, "full")
+        report = graph_rules.validate(graph, char_ids, "full", settings=deps.generation)
     await deps.emit(Validation, report=report, revision=graph.revision)
     return {"report": report}

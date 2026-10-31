@@ -132,6 +132,13 @@ async def map_view(sid: str, request: Request, version: str | None = None, range
     return await metrics.map_view(P(request), s, version, range)
 
 
+# —— 运行模式：前端据此显示"离线示例模式"角标 ——
+@router.get("/meta")
+async def meta(request: Request):
+    llm = request.app.state.settings.llm
+    return {"llm": llm.provider, "image": llm.image_provider, "real": llm.provider != "fake" and llm.image_provider != "fake"}
+
+
 # —— health ——
 @router.get("/healthz")
 async def healthz(request: Request, response: Response):

@@ -142,6 +142,12 @@ export const useStudio = create<StudioState>((set, get) => {
     },
 
     applyEvent(ev) {
+      if (ev.type === "treatment_ready") {
+        // 文字版故事和头像同时生成：写好就先显示，不用等整个任务结束
+        const d = get().detail;
+        if (d) set({ detail: { ...d, treatment: { text: ev.text, source: "ai", updated_at: new Date().toISOString() } } });
+        return;
+      }
       set((s) => reduce(s, ev) as any);
     },
 

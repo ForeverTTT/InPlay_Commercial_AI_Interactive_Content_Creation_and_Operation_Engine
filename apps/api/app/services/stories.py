@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import asyncpg
-from inplay_engine.contracts import StoryBrief, StoryGraph
+from inplay_engine.contracts import GenerationSettings, StoryBrief, StoryGraph, stage_at_least
 from inplay_engine.tools import graph_rules
 
 from ..adapters.sql_story_store import SqlStoryStore
@@ -12,7 +12,8 @@ from . import jobs
 
 DETAIL_SQL = f"""
 select s.id, s.idea, s.title, s.logline, s.stage, s.revision, s.characters_locked_at is not null as characters_locked,
-  s.visibility, s.last_step, s.created_at, s.updated_at,
+  s.visibility, s.last_step, s.created_at, s.updated_at, s.generation_settings, s.treatment, s.treatment_source,
+  s.treatment_updated_at,
   (select b.brief from story_briefs b where b.story_id = s.id order by b.version desc limit 1) as brief,
   (select json_build_object('id', v.id, 'version_no', v.version_no, 'published_at', v.published_at,
           'draft_revision', v.draft_revision, 'cover_url', v.cover_url)
@@ -43,15 +44,21 @@ def _detail(row) -> dict:
         "last_step": row["last_step"],
         "has_unpublished_changes": bool(cv and cv["draft_revision"] != row["revision"]),
         "active_jobs": row["active_jobs"],
+        # 生成参数（缺的项补默认值）和文字版故事
+        "settings": GenerationSettings.model_validate(row["generation_settings"] or {}).model_dump(),
+        "treatment": ({"text": row["treatment"], "source": row["treatment_source"],
+                       "updated_at": row["treatment_updated_at"].isoformat() if row["treatment_updated_at"] else None}
+                      if row["treatment"] else None),
     }
 
 
-async def create(pool: asyncpg.Pool, arq, player_id: str, idea: str) -> dict:
+async def create(pool: asyncpg.Pool, arq, player_id: str, idea: str, settings: GenerationSettings | None = None) -> dict:
     idea = idea.strip()
+    gs = (settings or GenerationSettings()).model_dump()
     sid = await pool.fetchval("""
-      with s as (insert into stories (owner_id, idea) values ($1, $2) returning id),
+      with s as (insert into stories (owner_id, idea, generation_settings) values ($1, $2, $3) returning id),
       m as (insert into story_messages (story_id, role, kind, content) select id, 'user', 'idea', $2 from s)
-      select id from s""", player_id, idea)
+      select id from s""", player_id, idea, gs)
     job = await jobs.enqueue(pool, arq, str(sid), "intent_characters", created_by=player_id)
     return {"story": {"id": str(sid), "idea": idea}, "job": job}
 
@@ -72,11 +79,44 @@ async def snapshot(pool: asyncpg.Pool, story_id: str) -> dict:
     chars = [character_from(c) for c in row["chars"]]
     graph = StoryGraph(story_id=str(story_id), revision=row["revision"], nodes=[node_from(n) for n in row["nodes"]],
                        edges=[edge_from(e) for e in row["edges"]])
-    report = graph_rules.validate(graph, [c.id for c in chars], "full") if graph.nodes else None
+    gs = GenerationSettings.model_validate(row["generation_settings"] or {})
+    report = graph_rules.validate(graph, [c.id for c in chars], "full", settings=gs) if graph.nodes else None
     d["characters"] = [c.model_dump(mode="json") for c in chars]
     d["graph"] = graph.model_dump(mode="json")
     d["report"] = report.model_dump(mode="json") if report else {"ok": True, "issues": []}
     return d
+
+
+async def load_settings(pool: asyncpg.Pool, story_id: str) -> GenerationSettings:
+    return GenerationSettings.model_validate(
+        await pool.fetchval("select generation_settings from stories where id = $1", story_id) or {})
+
+
+async def update_settings(pool: asyncpg.Pool, story, settings: GenerationSettings) -> dict:
+    """生成参数随时可以改，从下一次生成开始生效（正在进行的生成不受影响）。"""
+    sid = str(story["id"])
+    await pool.execute("update stories set generation_settings = $2 where id = $1", sid, settings.model_dump())
+    return await detail(pool, sid)
+
+
+async def update_treatment(pool: asyncpg.Pool, story, text: str) -> dict:
+    """作者修改文字版故事；之后生成（或重新生成）故事线时按改过的版本来。"""
+    sid = str(story["id"])
+    await pool.execute("""update stories set treatment = $2, treatment_source = 'user', treatment_updated_at = now()
+                          where id = $1""", sid, text.strip())
+    return await detail(pool, sid)
+
+
+async def regenerate_treatment(pool: asyncpg.Pool, arq, story, player_id: str) -> dict:
+    """按当前的设定和角色重写文字版故事（快速队列，不重跑角色）。"""
+    sid = str(story["id"])
+    if not stage_at_least(story["stage"], "characters"):
+        raise AppError("stage_not_allowed", "角色生成好之后才能写文字版故事")
+    busy = await pool.fetchval("""select exists (select 1 from generation_jobs where story_id = $1
+                                  and system = 'intent_characters' and status in ('queued', 'running'))""", sid)
+    if busy:
+        raise AppError("generation_in_progress", "角色还在生成，文字版故事会在角色写好后自动写出来")
+    return await jobs.enqueue(pool, arq, sid, "treatment", target_id=sid, created_by=player_id)
 
 
 async def update(pool: asyncpg.Pool, story, patch) -> dict:

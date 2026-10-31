@@ -2,6 +2,9 @@
 
 按依赖调度：一个节点的所有前驱写完，它就马上开始写（能读到前驱的实际内容），不用等同一层最慢的那个节点。
 实测比"一层写完再写下一层"快很多：一层里只要有一个节点被服务商卡住，整层都要等。
+
+ScenePipeline 把写场景提前到建地图的同时进行：一幕建好后，前面各幕里选项已经补齐的节点就定稿了，
+定稿且前驱都写完的节点马上开写；地图全部完成（含校验和修复）后，被修复改动过的已写节点重写。
 """
 from __future__ import annotations
 
@@ -23,7 +26,8 @@ from ....contracts import (
     StoryGraph,
 )
 from ....deps import EngineDeps, deps_of
-from ...common import brief_context, character_card, dumps
+from ....errors import QuotaExceeded
+from ...common import brief_context, character_card, dumps, out_degree
 
 log = logging.getLogger("inplay.story")
 
@@ -107,10 +111,14 @@ async def write_scene(deps: EngineDeps, brief: StoryBrief, bible: CharacterBible
     out_labels = "、".join(f"「{e.label}」" for e in graph.edges if e.from_node == node_id) or "（无）"
     node_info = {"id": node.id, "title": node.title, "summary": node.summary, "act": node.act_ref,
                  "is_start": node.is_start, "is_ending": node.is_ending, "ending_type": node.ending_type}
+    lines_lo, lines_hi = deps.generation.lines_range()
+    # 提示词前半段（规则、设定、全部角色卡、写作要求）对同一个故事的每个场景一字不差，服务商可以命中缓存；
+    # 只有"本节点"之后的部分每次不同
     msgs, v = deps.prompts.render(
-        "story.scene_writer", brief=brief_context(brief), characters=dumps([character_card(c, True) for c in present]),
-        node=dumps(node_info), predecessors=preds_text, out_labels=out_labels, is_ending=node.is_ending,
-        ending_type=node.ending_type or "", instruction=instruction or "",
+        "story.scene_writer", brief=brief_context(brief),
+        characters=dumps([character_card(c, True) for c in bible.characters]), lines_lo=lines_lo, lines_hi=lines_hi,
+        node=dumps(node_info), present=dumps([c.id for c in present]), predecessors=preds_text,
+        out_labels=out_labels if not node.is_ending else "（结局，没有选项）", instruction=instruction or "",
     )
     scene = await deps.llm.call(
         "mid", SceneContent, msgs, node="story.scene_writer", prompt_version=v, temperature=0.85,
@@ -127,6 +135,8 @@ async def scene_writer(state: dict, config: RunnableConfig) -> dict:
     try:
         scene = await write_scene(deps, state["brief"], state["characters"], graph, nid, state.get("written", {}),
                                   state.get("instruction"))
+    except QuotaExceeded:
+        raise
     except Exception as e:
         log.warning("scene_writer failed for %s: %s", nid, e)
         if any(n.id == nid for n in graph.nodes):
@@ -141,10 +151,12 @@ async def scene_writer(state: dict, config: RunnableConfig) -> dict:
     return {"written": {nid: scene}}
 
 
-async def _write_one(deps: EngineDeps, state: dict, nid: str, written: dict) -> SceneContent | None:
-    graph = await deps.store.load_graph(deps.story_id)
+async def _write_one(deps: EngineDeps, state: dict, nid: str, written: dict, graph: StoryGraph | None = None) -> SceneContent | None:
+    graph = graph or await deps.store.load_graph(deps.story_id)
     try:
         scene = await write_scene(deps, state["brief"], state["characters"], graph, nid, written, state.get("instruction"))
+    except QuotaExceeded:
+        raise
     except Exception as e:  # noqa: BLE001  单个节点失败不影响其他节点
         log.warning("scene_writer failed for %s: %s", nid, e)
         if any(n.id == nid for n in graph.nodes):
@@ -215,3 +227,121 @@ async def layer_done(state: dict, config: RunnableConfig) -> dict:
 
 async def production_done(state: dict, config: RunnableConfig) -> dict:
     return {}
+
+
+class ScenePipeline:
+    """边建地图边写场景。用法：deps.on_act_built = pipeline.act_built；建图结束后 await pipeline.finish()。"""
+
+    def __init__(self, deps: EngineDeps, brief: StoryBrief, bible: CharacterBible, instruction: str | None = None):
+        self.deps, self.brief, self.bible, self.instruction = deps, brief, bible, instruction
+        self.written: dict[str, SceneContent] = {}
+        self.signature: dict[str, tuple] = {}   # 写的时候这个节点的入边、选项、标题
+        self.started: set[str] = set()
+        self.finished: set[str] = set()
+        self.tasks: set[asyncio.Task] = set()
+        self.built_acts = 0
+        self.final = False
+        self.error: BaseException | None = None
+        self.lock = asyncio.Lock()
+        # 地图结构只在"一幕建好"和"建图结束"时变化：缓存起来，写完一个场景后不用再读一遍数据库（数据库在东京，一次往返就要零点几秒）
+        self.graph: StoryGraph | None = None
+        self._reported = (-1, -1)
+
+    @staticmethod
+    def _sig(graph: StoryGraph, nid: str) -> tuple:
+        n = next(x for x in graph.nodes if x.id == nid)
+        ins = tuple(sorted((e.from_node, e.label) for e in graph.edges if e.to_node == nid))
+        outs = tuple(sorted(e.label for e in graph.edges if e.from_node == nid))
+        return (n.title, n.summary, n.is_ending, n.ending_type, ins, outs)
+
+    def _sealed(self, graph: StoryGraph) -> set[str]:
+        """入边和选项都已经确定、可以开写的节点。"""
+        if self.final:
+            return {n.id for n in graph.nodes}
+        lo = self.deps.generation.choices[0]
+        od = out_degree(graph)
+        acts = sorted({n.act_ref for n in graph.nodes if n.act_ref}, key=lambda a: int(a[3:]) if a[3:].isdigit() else 99)
+        done_acts = set(acts[: max(0, self.built_acts - 1)])  # 最新建好的那一幕，节点的选项要等下一幕才补齐
+        return {n.id for n in graph.nodes if (n.act_ref in done_acts and od.get(n.id, 0) >= lo)}
+
+    async def _reload(self) -> None:
+        self.graph = await self.deps.store.load_graph(self.deps.story_id)
+
+    async def _pump(self) -> None:
+        if self.error is not None or self.graph is None:
+            return
+        async with self.lock:  # 这一段没有 await：只做计算和创建任务
+            graph = self.graph
+            ids = {n.id for n in graph.nodes}
+            preds: dict[str, set[str]] = {i: set() for i in ids}
+            for e in graph.edges:
+                if e.to_node in ids and e.from_node in ids and e.from_node != e.to_node:
+                    preds[e.to_node].add(e.from_node)
+            for nid in self._sealed(graph):
+                if nid in self.started or not preds[nid] <= self.finished:
+                    continue
+                self.started.add(nid)
+                t = asyncio.create_task(self._write(nid, self._sig(graph, nid)))
+                self.tasks.add(t)
+                t.add_done_callback(self.tasks.discard)
+            report = (len(self.finished & ids), len(ids))
+        if report != self._reported:  # 进度只在数字变化时写库、推送
+            self._reported = report
+            await self.deps.progress("content", "场景正在落笔", *report)
+
+    async def _write(self, nid: str, sig: tuple) -> None:
+        try:
+            await self.deps.check_cancelled()
+            state = {"brief": self.brief, "characters": self.bible, "instruction": self.instruction}
+            scene = await _write_one(self.deps, state, nid, dict(self.written), graph=self.graph)
+            if scene is not None:
+                self.written[nid] = scene
+                self.signature[nid] = sig
+            self.finished.add(nid)
+            await self._pump()
+        except BaseException as e:  # 额度用完、取消：记下来，由 act_built / finish 抛出，停掉整个任务
+            if self.error is None:
+                self.error = e
+            raise
+
+    def _raise(self) -> None:
+        if self.error is not None:
+            for t in list(self.tasks):
+                t.cancel()
+            raise self.error
+
+    async def act_built(self, n: int) -> None:
+        self._raise()
+        self.built_acts = n
+        await self._reload()
+        await self._pump()
+
+    async def _drain(self) -> None:
+        while self.tasks:
+            await asyncio.gather(*list(self.tasks), return_exceptions=True)
+            self._raise()
+
+    async def finish(self) -> dict[str, SceneContent]:
+        """地图已经完成：剩下的节点全部开写；被修复改动过（入边、选项、标题变了）的已写节点重写。"""
+        self._raise()
+        self.final = True
+        await self._reload()
+        await self._pump()
+        await self._drain()
+        await self._reload()
+        graph = self.graph
+        ids = {n.id for n in graph.nodes}
+        stale = [nid for nid, sig in self.signature.items() if nid in ids and self._sig(graph, nid) != sig]
+        missing = [nid for nid in ids if nid not in self.started]
+        if stale or missing:
+            log.info("pipeline: rewrite %d changed scenes, write %d new", len(stale), len(missing))
+            for nid in stale:
+                self.started.discard(nid)
+                self.finished.discard(nid)
+            await self._pump()
+            await self._drain()
+        return self.written
+
+    def cancel(self) -> None:
+        for t in list(self.tasks):
+            t.cancel()

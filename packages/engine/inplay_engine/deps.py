@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from langchain_core.runnables import RunnableConfig
 
-from .contracts import Progress
+from .contracts import GenerationSettings, Progress
 from .llm import CostLedger, LLMSettings, StructuredCaller
 from .orchestrator.flags import FeatureFlags
 from .ports import AssetStore, Clock, EventSink, JobCancelled, StoryStore, SystemClock
@@ -31,7 +32,11 @@ class EngineDeps:
     story_id: str
     clock: Clock = field(default_factory=SystemClock)
     ledger: CostLedger = field(default_factory=CostLedger)
-    image_sem: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(8))
+    image_sem: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(16))
+    # 这个故事的生成参数（角色数、幕数、场景数……），worker 启动任务时从数据库读
+    generation: GenerationSettings = field(default_factory=GenerationSettings)
+    # 故事线流水线：graph_builder 每建好一幕调用一次（参数是已经建好的幕数），让场景写作提前开始
+    on_act_built: Callable[[int], Awaitable[None]] | None = None
 
     def event(self, cls, **kw) -> Any:
         return cls(job_id=self.job_id, **kw)

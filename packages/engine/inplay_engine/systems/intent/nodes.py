@@ -5,7 +5,7 @@ import hashlib
 
 from langchain_core.runnables import RunnableConfig
 
-from ...contracts import BriefReady, IntentDraft, Limits, SafetyFlags, StoryBrief, TargetShape
+from ...contracts import BriefReady, GenerationSettings, IntentDraft, Limits, SafetyFlags, StoryBrief, TargetShape
 from ...deps import deps_of
 from ..common import dumps
 
@@ -26,14 +26,33 @@ async def safety_gate(state: dict, config: RunnableConfig) -> dict:
     return {"rejected": None if res.ok else SafetyFlags(allowed=False, reasons=res.reasons)}
 
 
-def _clean(brief: StoryBrief) -> StoryBrief:
+def settings_text(g: GenerationSettings) -> str:
+    """作者在高级设置里明确选了的要求（自动 / 默认的不写，让模型自己判断）。"""
+    rows = []
+    purposes = {"entertain": "娱乐", "educate": "教育", "promote": "宣传"}
+    if g.purpose != "auto":
+        rows.append(f"- 用途：{purposes[g.purpose]}（purpose = {g.purpose}）")
+    if g.art_style:
+        rows.append(f"- 画风：{g.art_style}（art_style.description 以这段为准，可以补充细节）")
+    rows.append(f"- 预计游玩时长 {g.minutes[0]}–{g.minutes[1]} 分钟，大约 {g.characters[0]}–{g.characters[1]} 个角色")
+    return "\n".join(rows)
+
+
+def _clean(brief: StoryBrief, g: GenerationSettings | None = None) -> StoryBrief:
     cands = [t.strip()[: Limits.TITLE_MAX] for t in brief.title_candidates if t and t.strip()]
     if not cands:
         cands = [brief.title.strip()[: Limits.TITLE_MAX] or "无名的故事"]
     brief.title_candidates = cands[:3]
     brief.title = (brief.title or cands[0]).strip()[: Limits.TITLE_MAX]
     brief.logline = brief.logline.strip()[: Limits.LOGLINE_MAX]
-    brief.target_shape = TargetShape()
+    g = g or GenerationSettings()
+    # 目标规模来自作者的生成参数（默认值等于改造前写死的值）
+    brief.target_shape = TargetShape(node_count=list(g.scenes), ending_count=list(g.endings), depth=list(g.depth),
+                                     minutes=list(g.minutes))
+    if g.purpose != "auto":
+        brief.purpose = g.purpose
+    if g.art_style and g.art_style not in brief.art_style.description:
+        brief.art_style.description = f"{g.art_style}，{brief.art_style.description}"[:200]
     brief.safety = SafetyFlags(allowed=True)
     if not brief.art_style.palette:
         brief.art_style.palette = ["#1E2A38", "#C8A464", "#6FA8A8"]
@@ -44,10 +63,11 @@ async def brief_composer(state: dict, config: RunnableConfig) -> dict:
     deps = deps_of(config)
     await deps.check_cancelled()
     await deps.progress("intent", "故事设定正在成形")
-    msgs, v = deps.prompts.render("intent.composer", idea=state["idea"], draft=dumps(state["draft"]))
+    msgs, v = deps.prompts.render("intent.composer", idea=state["idea"], draft=dumps(state["draft"]),
+                                  settings=settings_text(deps.generation))
     brief = await deps.llm.call("strong", StoryBrief, msgs, node="intent.composer", prompt_version=v, temperature=0.6,
                                 fake_ctx={"idea": state["idea"]})
-    brief = _clean(brief)
+    brief = _clean(brief, deps.generation)
     version = await deps.store.save_brief(deps.story_id, brief, "ai")
     await deps.emit(BriefReady, brief=brief)
     return {"brief": brief, "brief_version": version}

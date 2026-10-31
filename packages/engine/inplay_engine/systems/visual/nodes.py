@@ -10,11 +10,12 @@ import time
 from langchain_core.runnables import RunnableConfig
 from langgraph.types import Send
 
+from ...errors import QuotaExceeded
 from ...contracts import CharacterBible, GraphNode, ImagePrompt, ImageReady, JobError, NodeContent, StoryBrief
 from ...deps import EngineDeps, deps_of
 from ...llm import usd_to_cents
 from ...ports import CallRecord, ImageMeta
-from ..common import dumps, reference_images, seed_of
+from ..common import reference_images, seed_of
 
 log = logging.getLogger("inplay.visual")
 
@@ -25,6 +26,7 @@ async def select_dirty_nodes(state: dict, config: RunnableConfig) -> dict:
     only = state.get("only_ids")
     targets = [n for n in graph.nodes
                if n.content_status == "ready" and (n.id in only if only else n.image_status in ("dirty", "failed", "none"))]
+    targets.sort(key=lambda n: (not n.is_start, n.is_ending))  # 起点（默认封面）先画
     for n in targets:
         node = await deps.store.set_node_image(n.id, None, "rendering")
         await deps.emit(NodeContent, node=node)
@@ -40,20 +42,32 @@ def fan_out_render(state: dict):
 
 
 async def prompt_builder(deps: EngineDeps, brief: StoryBrief, bible: CharacterBible, node: GraphNode) -> ImagePrompt:
+    """按"场景 → 人物（外貌）→ 构图 → 光线和氛围"的顺序把画面说明拼成生图提示词（画风在 image_generator 里加在最前面）。
+
+    以前这里每张图前要再调一次文字模型改写（约 8 秒、1300 输入 token）；场景编剧写的画面说明已经是结构化的，直接拼就够了。
+    """
     chars = bible.by_id()
-    present = (node.visual_brief.characters_present if node.visual_brief else []) or node.character_ids
+    vb = node.visual_brief
+    present = (vb.characters_present if vb else []) or node.character_ids
     present = [c for c in present if c in chars][:4]
-    char_text = "\n".join(f"- {chars[c].name}（id {c}）：{chars[c].appearance}" for c in present) or "（画面里没有角色）"
-    msgs, v = deps.prompts.render(
-        "visual.prompt_builder", art_style=brief.art_style.description, title=node.title,
-        narration=node.narration or node.summary or "", visual_brief=dumps(node.visual_brief or {}),
-        characters=char_text,
-    )
-    ip = await deps.llm.call("mid", ImagePrompt, msgs, node="visual.prompt_builder", prompt_version=v,
-                             temperature=0.5, fake_ctx={"node": {"title": node.title}, "characters_present": present})
-    ip.ref_character_ids = [c for c in (ip.ref_character_ids or present) if c in chars][:4]
-    ip.aspect = "16:9"
-    return ip
+    parts = [f"电影场景：{node.title}"]
+    if vb and vb.setting:
+        parts.append(vb.setting)
+    if present:
+        parts.append("画面里的人物：" + "；".join(f"{chars[c].name}，{chars[c].appearance or chars[c].role}" for c in present))
+    else:
+        parts.append("画面里没有人物，只有环境")
+    if vb and vb.composition:
+        parts.append(f"构图：{vb.composition}")
+    if vb and vb.lighting:
+        parts.append(f"光线：{vb.lighting}")
+    if vb and vb.mood:
+        parts.append(f"氛围：{vb.mood}")
+    story = (node.narration or node.summary or "").strip()
+    if story:
+        parts.append(f"情节：{story[:120]}")
+    parts.append("画面中不要出现任何文字、字幕或可读的标志")
+    return ImagePrompt(prompt="。".join(p.rstrip("。") for p in parts), negative="", ref_character_ids=present, aspect="16:9")
 
 
 async def image_generator(deps: EngineDeps, brief: StoryBrief, bible: CharacterBible, node: GraphNode,
@@ -87,6 +101,8 @@ async def render_node(deps: EngineDeps, brief: StoryBrief, bible: CharacterBible
     try:
         ip = await prompt_builder(deps, brief, bible, node)
         aid = await image_generator(deps, brief, bible, node, ip)
+    except QuotaExceeded:
+        raise
     except Exception as e:
         log.warning("render failed for %s: %s", node_id, e)
         if any(n.id == node_id for n in (await deps.store.load_graph(deps.story_id)).nodes):

@@ -18,6 +18,7 @@ from inplay_engine.deps import EngineDeps
 from inplay_engine.llm import LLMRouter, StructuredCaller
 from inplay_engine.orchestrator.runs import RUNS
 from inplay_engine.ports import JobCancelled
+from inplay_engine.errors import QUOTA_MESSAGE, QuotaExceeded
 from inplay_engine.systems.common import RejectedIdea
 from inplay_engine.tools.image import make_image_client
 from inplay_engine.tools.moderation import make_moderator
@@ -64,11 +65,13 @@ async def run_job(pool, redis, arq, job_id: str) -> None:
     caller = StructuredCaller(router, record=store.record_call, job_id=job_id, story_id=sid)
     loaded = await store.load_brief(sid)
     palette = loaded[1].art_style.palette if loaded else None
+    generation = await store.load_settings(sid)
     deps = EngineDeps(
         store=store, assets=PgAssetStore(pool), events=events, llm=caller,
         images=make_image_client(llm_settings, router.headers, palette),
         moderation=make_moderator(llm_settings.moderation_provider, caller), prompts=PromptLibrary(),
         flags=settings.flags, settings=llm_settings, job_id=job_id, story_id=sid,
+        image_sem=asyncio.Semaphore(llm_settings.image_concurrency), generation=generation,
     )
 
     async def heartbeat():
@@ -87,6 +90,9 @@ async def run_job(pool, redis, arq, job_id: str) -> None:
         await asyncio.wait_for(RUNS[job["system"]](deps, dict(job["params"] or {})), TIMEOUTS[kind])
     except JobCancelled:
         status = "cancelled"
+    except QuotaExceeded:
+        status, error = "failed", QUOTA_MESSAGE
+        await events.emit(deps.event(JobError, code="quota_exceeded", message=error))
     except RejectedIdea as e:
         status, error = "failed", f"这个想法不适合创作：{e}"
         await events.emit(deps.event(JobError, code="idea_rejected", message=error))

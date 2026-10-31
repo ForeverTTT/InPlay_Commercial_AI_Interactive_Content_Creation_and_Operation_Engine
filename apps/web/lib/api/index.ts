@@ -1,6 +1,6 @@
 // 每个模块导出强类型函数（工程架构设计 11.2）
 import type {
-  CharacterProfile, CommunityCard, DraftSnapshot, EdgeRow, GraphEdge, GraphNode, JobOut, MapData, MyPlay, MyStory,
+  CharacterProfile, CommunityCard, DraftSnapshot, EdgeRow, GenerationSettings, GraphEdge, GraphNode, JobOut, MapData, MyJob, MyPlay, MyStory,
   NodeRow, Overview, Playable, PlayProgress, PublishCheck, Range, StoryDetail, Summary, ValidationReport, VersionOut, Visibility,
 } from "../types";
 import { api, beacon } from "./client";
@@ -35,7 +35,13 @@ export const me = {
 };
 
 export const stories = {
-  create: (idea: string) => api<{ story: { id: string; idea: string }; job: JobOut }>("/stories", { method: "POST", json: { idea } }),
+  create: (idea: string, settings?: GenerationSettings) =>
+    api<{ story: { id: string; idea: string }; job: JobOut }>("/stories", { method: "POST", json: { idea, settings } }),
+  /** 生成参数：随时可改，从下一次生成开始生效 */
+  putSettings: (id: string, settings: GenerationSettings) => api<StoryDetail>(`/stories/${id}/settings`, { method: "PUT", json: { settings } }),
+  /** 文字版故事：作者修改 / 按当前角色重写 */
+  putTreatment: (id: string, text: string) => api<StoryDetail>(`/stories/${id}/treatment`, { method: "PUT", json: { text } }),
+  regenerateTreatment: (id: string) => api<{ job: JobOut }>(`/stories/${id}/treatment/regenerate`, { method: "POST" }),
   get: (id: string) => api<StoryDetail>(`/stories/${id}`),
   patch: (id: string, patch: Partial<{ title: string; logline: string; tone: string; art_style: string; visibility: Visibility; last_step: string }>) =>
     api<StoryDetail>(`/stories/${id}`, { method: "PATCH", json: patch }),
@@ -81,6 +87,14 @@ export const render = {
 export const jobs = {
   get: (id: string) => api<JobOut>(`/jobs/${id}`),
   active: (sid: string) => api<JobOut[]>(`/stories/${sid}/jobs/active`),
+  cancel: (id: string) => api<JobOut>(`/jobs/${id}/cancel`, { method: "POST" }),
+  /** 全站任务中心：我进行中的任务和刚结束的任务 */
+  mine: () => api<MyJob[]>("/me/jobs"),
+};
+
+/** 运行模式：real = 真实模型；否则是离线示例模式（固定样例内容） */
+export const meta = {
+  get: () => api<{ llm: string; image: string; real: boolean }>("/meta"),
 };
 
 export const publish = {

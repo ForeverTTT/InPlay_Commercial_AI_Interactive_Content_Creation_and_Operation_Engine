@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState, Skeleton } from "@/components/ui/Decor";
 import { Dropdown, TopToast } from "@/components/ui/Misc";
 import { ConfirmDialog } from "@/components/ui/Overlay";
-import { analytics, characters as charApi, friendly, graph as graphApi, publish as publishApi, render, stories } from "@/lib/api";
+import { analytics, characters as charApi, friendly, graph as graphApi, jobs as jobsApi, publish as publishApi, render, stories } from "@/lib/api";
+import { elapsed, OfflineBadge } from "@/components/ui/TaskCenter";
 import { useStudio } from "@/lib/store/studio";
 import type { Range, VersionOut } from "@/lib/types";
 import { LIMITS } from "@inplay/story-schema";
@@ -64,14 +65,30 @@ function TitleEdit() {
 function ProgressLine() {
   const s = useStudio();
   const jobs = Object.values(s.activeJobs);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!jobs.length) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [jobs.length]);
   if (!jobs.length) return null;
-  const main = jobs.find((j) => ["storyline", "visual", "intent_characters"].includes(j.system)) ?? jobs[0];
+  const main = jobs.find((j) => ["storyline", "visual", "intent_characters", "treatment"].includes(j.system)) ?? jobs[0];
   const p = s.progress[main.id] ?? main.progress ?? {};
-  const label = p.label || { storyline: "故事线正在构思", visual: "画面正在显影", intent_characters: "角色正在登场", fill_node: "这一段正在落笔",
-    render_node: "画面正在显影", avatar: "画像正在显影", complete_character: "角色正在补全" }[main.system];
+  const label = p.label || ({ storyline: "故事线正在构思", visual: "画面正在显影", intent_characters: "角色正在登场", fill_node: "这一段正在落笔",
+    render_node: "画面正在显影", avatar: "画像正在显影", complete_character: "角色正在补全", treatment: "文字版故事正在落笔" } as Record<string, string>)[main.system];
+  // 生成在后台进行：可以继续浏览、切换步骤、离开页面；需要时可以取消（已经生成好的内容保留）
+  const cancel = async () => {
+    try { await jobsApi.cancel(main.id); await s.refresh(); s.say("已取消，已经生成好的内容都保留着"); }
+    catch (e) { s.say(friendly(e), "warn"); }
+  };
   return (
-    <p className="text-xs text-t2 fade-in" key={label}>
-      {label}{p.total ? <span className="num ml-2 text-goldtext">{p.done ?? 0} / {p.total}</span> : null}
+    <p className="flex items-center gap-2 whitespace-nowrap text-xs text-t2 fade-in">
+      <span key={label}>{label}</span>
+      {p.total ? <span className="num text-goldtext">{p.done ?? 0} / {p.total}</span> : null}
+      <span className="font-mono text-[10px] text-t3">{elapsed(main.created_at, now)}</span>
+      {["storyline", "visual", "intent_characters", "treatment"].includes(main.system) && (
+        <button type="button" onClick={() => void cancel()} className="text-t3 underline-offset-2 hover:text-bad hover:underline">取消</button>
+      )}
     </p>
   );
 }
@@ -227,13 +244,14 @@ export function StudioShell({ id }: { id: string }) {
             <span className="font-logo text-[19px]" style={{ fontWeight: 700, letterSpacing: "0.06em" }}>InPlay</span>
           </Link>
           <span aria-hidden className="h-[18px] w-px shrink-0 bg-line2" />
-          <div className="min-w-0">
+          <div className="min-w-0 overflow-hidden">
             <TitleEdit />
             <motion.p initial={fromLobby ? { y: 120, opacity: 0, fontSize: "20px" } : false} animate={{ y: 0, opacity: 1, fontSize: "11px" }}
               transition={{ duration: 0.48, ease: [0.2, 0.8, 0.2, 1] }} className="hidden max-w-[360px] truncate font-serif text-[11px] leading-tight text-t3 xl:block" title={detail?.story.idea}>
               {detail?.story.idea}
             </motion.p>
           </div>
+          <OfflineBadge />
           <span className="hidden shrink-0 font-mono text-[10px] text-t3 min-[1400px]:inline" style={{ letterSpacing: "0.16em" }}>
             {published ? `V${detail!.current_version!.version_no}` : "DRAFT"} · {generating ? "WRITING" : "SAVED"}
           </span>
@@ -299,7 +317,7 @@ export function StudioShell({ id }: { id: string }) {
             </ReactFlowProvider>
           )}
         </LayoutGroup>
-        {view === "edit" && showMapStep && nodes.length > 0 && <ValidationBar mode={generating ? "full" : "confirm"} />}
+        {view === "edit" && showMapStep && nodes.length > 0 && <ValidationBar mode={generating ? "full" : "confirm"} generating={generating} />}
       </main>
 
       {/* —— 浮层 —— */}
@@ -313,7 +331,7 @@ export function StudioShell({ id }: { id: string }) {
       )}
       {view === "data" && <DataPanel storyId={id} data={mapQ.data} selection={dataSel} onClose={() => setDataSel(null)} versionId={params.version} />}
       <ConfirmDialog open={confirmChars} onClose={() => setConfirmChars(false)} title="确认角色"
-        message="角色确认后将不能再修改。确认后故事线会自动开始生成。" confirmText="确认角色" busy={busy} onConfirm={doConfirmChars} />
+        message="角色确认后将不能再修改。确认后会按文字版故事和故事线参数自动生成故事线（在后台进行，可以随时离开这个页面）。" confirmText="确认角色" busy={busy} onConfirm={doConfirmChars} />
       <PublishModal open={publishOpen} onClose={() => setPublishOpen(false)} onPublished={(v) => { setPublishOpen(false); setBanner(v); void versions.refetch(); }} />
       {banner && <PublishedBanner storyId={id} versionNo={banner.version_no} onClose={() => setBanner(null)}
         onData={() => params.set({ view: "data", version: null })} />}

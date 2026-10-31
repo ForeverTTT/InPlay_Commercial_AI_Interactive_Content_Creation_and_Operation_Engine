@@ -1,0 +1,65 @@
+flowchart TB
+  IDEA(["User's one-line idea"])
+
+  subgraph J1["job 1 · intent_characters (bulk queue)"]
+    direction TB
+    P["<b>intent_parser</b><br/>extract genre, tone, must-include"]
+    G["<b>safety_gate</b><br/>moderation · runs alongside the parser"]
+    BC["<b>brief_composer</b><br/>StoryBrief"]
+    CP["<b>cast_planner</b><br/>3–5 role slots"]
+    CW["<b>character_writer</b> × N<br/>all in parallel"]
+    AV["<b>avatar_generator</b> × N<br/>starts as soon as each writer finishes"]
+    CA["<b>cast_assembler</b><br/>merge cast · relations"]
+    TR["<b>treatment_writer</b><br/>full story draft · parallel with avatars"]
+  end
+
+  IDEA --> P & G
+  P --> BC
+  G --> BC
+  BC --> CP --> CW
+  CW --> AV
+  CW --> CA --> TR
+  AV --> H1{{"Author edits and confirms<br/>the cast and the story draft"}}
+  TR --> H1
+
+  subgraph J2["job 2 · storyline (bulk queue)"]
+    direction TB
+    PP["<b>plot_planner</b><br/>follows the confirmed story draft"]
+    A1["<b>graph_builder</b> · act 1"]
+    A2["<b>graph_builder</b> · act 2"]
+    A3["<b>graph_builder</b> · act 3"]
+    S1["<b>scene_writer</b> · act 1<br/>+ image prompts"]
+    S2["<b>scene_writer</b> · act 2<br/>+ image prompts"]
+    S3["<b>scene_writer</b> · act 3<br/>+ image prompts"]
+    V["<b>graph_validator · repairer</b><br/>rewrite only the scenes it touched"]
+    PP --> A1 --> A2 --> A3
+    A1 --> S1
+    A2 --> S2
+    A3 --> S3
+    S1 --> S2 --> S3
+    S3 --> V
+  end
+
+  H1 --> PP
+  V --> H2{{"Author edits and<br/>confirms the storyline"}}
+
+  subgraph J3["job 3 · visual (bulk queue)"]
+    direction TB
+    IG["<b>image_generator</b> × N<br/>up to 12 at once · cover first"]
+  end
+
+  H2 --> IG --> OUT(["Ready to preview and publish"])
+
+  classDef llm fill:#fbf3e2,stroke:#a57c2c,stroke-width:1.5px,color:#1d1a14
+  classDef llmnew fill:#fbf3e2,stroke:#a57c2c,stroke-width:1.5px,stroke-dasharray:6 4,color:#1d1a14
+  classDef code fill:#e8f3f3,stroke:#3f7f81,stroke-width:1.5px,color:#1d1a14
+  classDef tool fill:#edf4e7,stroke:#5e8a47,stroke-width:1.5px,color:#1d1a14
+  classDef toolnew fill:#edf4e7,stroke:#5e8a47,stroke-width:1.5px,stroke-dasharray:6 4,color:#1d1a14
+  classDef human fill:#fbeae5,stroke:#b5432c,stroke-width:1.5px,color:#1d1a14
+  classDef io fill:#ffffff,stroke:#2a2620,stroke-width:1.2px,color:#1d1a14
+  class P,BC,CP,CW,PP,A1,A2,A3 llm
+  class G,TR,S1,S2,S3 llmnew
+  class CA,V code
+  class AV,IG toolnew
+  class H1,H2 human
+  class IDEA,OUT io

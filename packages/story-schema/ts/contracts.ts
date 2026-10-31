@@ -12,7 +12,14 @@ export type Title = string;
  * 一句话简介，不超过 60 字
  */
 export type Logline = string;
+/**
+ * 2–4 个字的类型，例如：留学、悬疑、职场、校园
+ */
 export type Genre = string;
+/**
+ * 英文副标题，2–5 个英文单词，像电影海报上的那一行，例如 A Story of Arrival
+ */
+export type TaglineEn = string;
 export type Purpose = "entertain" | "educate" | "promote" | "other";
 /**
  * 故事发生的时间
@@ -223,6 +230,8 @@ export type Issues = Issue[];
 export type SchemaVersion = "1.0";
 export type Title3 = string;
 export type Logline1 = string;
+export type Genre1 = string;
+export type Tagline = string;
 export type Tone1 = string;
 export type ArtStyle1 = string;
 export type Palette1 = string[];
@@ -310,6 +319,48 @@ export type JobId14 = string;
 export type Revision15 = number | null;
 export type Type14 = "done";
 export type Status = "done" | "failed" | "cancelled";
+export type JobId15 = string;
+export type Revision16 = number | null;
+export type Type15 = "treatment_ready";
+export type Text1 = string;
+/**
+ * 角色数量范围
+ */
+export type Characters2 = number[];
+/**
+ * 预计游玩时长（分钟）
+ */
+export type Minutes1 = number[];
+export type Purpose1 = "auto" | "entertain" | "educate" | "promote";
+/**
+ * 画风；空 = 由 AI 按题材决定
+ */
+export type ArtStyle2 = string;
+/**
+ * 幕数
+ */
+export type Acts1 = number;
+/**
+ * 场景总数（含结局）
+ */
+export type Scenes = number[];
+/**
+ * 结局数
+ */
+export type Endings = number[];
+/**
+ * 每个场景的选项数
+ */
+export type Choices = number[];
+/**
+ * 从起点到结局经过几个选择
+ */
+export type Depth1 = number[];
+export type Dialogue = "short" | "medium" | "long";
+/**
+ * 完整的文字版故事，800–1500 字，分 4–6 段，用空行分段：开端（主角是谁、处境）→ 发展（冲突升级、关键人物登场）→ 关键抉择（玩家会在哪几个地方做选择、每个选择通向哪里）→ 几种结局（好结局、坏结局分别是怎么走到的）。用第三人称叙述，具体、有画面感，人物只用给定的角色。
+ */
+export type Text2 = string;
 
 export interface InPlayContracts {
   StoryBrief?: StoryBrief;
@@ -340,6 +391,9 @@ export interface InPlayContracts {
   StageChanged?: StageChanged;
   JobError?: JobError;
   JobDone?: JobDone;
+  TreatmentReady?: TreatmentReady;
+  GenerationSettings?: GenerationSettings;
+  StoryTreatment?: StoryTreatment;
 }
 /**
  * This interface was referenced by `InPlayContracts`'s JSON-Schema
@@ -350,6 +404,7 @@ export interface StoryBrief {
   title: Title;
   logline: Logline;
   genre: Genre;
+  tagline_en?: TaglineEn;
   purpose: Purpose;
   setting: Setting;
   tone: Tone;
@@ -610,6 +665,8 @@ export interface PublishedGraph {
 export interface PublishedStory {
   title: Title3;
   logline?: Logline1;
+  genre?: Genre1;
+  tagline?: Tagline;
   tone?: Tone1;
   art_style?: ArtStyle1;
   palette?: Palette1;
@@ -808,4 +865,39 @@ export interface JobDone {
   revision?: Revision15;
   type?: Type14;
   status: Status;
+}
+/**
+ * 文字版故事写好了（和头像同时进行，不用等整个任务结束就能先看到）。
+ *
+ * This interface was referenced by `InPlayContracts`'s JSON-Schema
+ * via the `definition` "TreatmentReady".
+ */
+export interface TreatmentReady {
+  job_id: JobId15;
+  revision?: Revision16;
+  type?: Type15;
+  text: Text1;
+}
+/**
+ * This interface was referenced by `InPlayContracts`'s JSON-Schema
+ * via the `definition` "GenerationSettings".
+ */
+export interface GenerationSettings {
+  characters?: Characters2;
+  minutes?: Minutes1;
+  purpose?: Purpose1;
+  art_style?: ArtStyle2;
+  acts?: Acts1;
+  scenes?: Scenes;
+  endings?: Endings;
+  choices?: Choices;
+  depth?: Depth1;
+  dialogue?: Dialogue;
+}
+/**
+ * This interface was referenced by `InPlayContracts`'s JSON-Schema
+ * via the `definition` "StoryTreatment".
+ */
+export interface StoryTreatment {
+  text: Text2;
 }

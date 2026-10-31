@@ -18,8 +18,10 @@ from ..schemas import (
     PositionsIn,
     PublishIn,
     RevisionIn,
+    SettingsIn,
     StoryIn,
     StoryPatch,
+    TreatmentIn,
     ValidateIn,
 )
 from ..services import characters as char_svc
@@ -68,7 +70,25 @@ async def my_plays(request: Request, player: Player = UserDep):
 # —— stories ——
 @router.post("/stories", status_code=201)
 async def create_story(body: StoryIn, request: Request, player: Player = UserDep):
-    return await story_svc.create(P(request), A(request), player.id, body.idea)
+    return await story_svc.create(P(request), A(request), player.id, body.idea, body.settings)
+
+
+@router.put("/stories/{sid}/settings")
+async def put_settings(sid: str, body: SettingsIn, request: Request, player: Player = UserDep):
+    s = await owned_story(P(request), sid, player)
+    return await story_svc.update_settings(P(request), s, body.settings)
+
+
+@router.put("/stories/{sid}/treatment")
+async def put_treatment(sid: str, body: TreatmentIn, request: Request, player: Player = UserDep):
+    s = await owned_story(P(request), sid, player)
+    return await story_svc.update_treatment(P(request), s, body.text)
+
+
+@router.post("/stories/{sid}/treatment/regenerate")
+async def regenerate_treatment(sid: str, request: Request, player: Player = UserDep):
+    s = await owned_story(P(request), sid, player)
+    return {"job": await story_svc.regenerate_treatment(P(request), A(request), s, player.id)}
 
 
 @router.get("/stories/{sid}")
@@ -225,6 +245,17 @@ async def render_node(nid: str, request: Request, player: Player = UserDep):
 @router.get("/jobs/{jid}")
 async def get_job(jid: str, request: Request, player: Player = UserDep):
     return await job_svc.get(P(request), jid, player.id)
+
+
+@router.post("/jobs/{jid}/cancel")
+async def cancel_job(jid: str, request: Request, player: Player = UserDep):
+    return await job_svc.cancel(P(request), jid, player.id)
+
+
+@router.get("/me/jobs")
+async def my_jobs(request: Request, player: Player = UserDep):
+    """全站任务中心：进行中的任务和刚结束的任务。"""
+    return await job_svc.mine(P(request), player.id)
 
 
 @router.get("/jobs/{jid}/stream")

@@ -16,7 +16,7 @@ const ts = await compile(schema, "InPlayContracts", {
 });
 fs.writeFileSync(path.join(ROOT, "ts", "contracts.ts"), ts);
 
-const events = ["BriefReady", "CharacterAdded", "CharacterUpdated", "AvatarReady", "NodeAdded", "EdgeAdded", "NodeRemoved",
+const events = ["BriefReady", "TreatmentReady", "CharacterAdded", "CharacterUpdated", "AvatarReady", "NodeAdded", "EdgeAdded", "NodeRemoved",
   "EdgeRemoved", "NodeContent", "ImageReady", "Validation", "Progress", "StageChanged", "JobError", "JobDone"];
 fs.writeFileSync(path.join(ROOT, "ts", "index.ts"),
   `// 自动生成：pnpm --filter @inplay/story-schema gen

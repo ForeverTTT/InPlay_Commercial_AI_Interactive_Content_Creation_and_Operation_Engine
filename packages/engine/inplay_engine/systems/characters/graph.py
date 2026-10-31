@@ -1,6 +1,8 @@
 """② 角色设计系统 CharacterSystem（Agent 架构方案第 4 节）。
 
-START → cast_planner ──Send──▶ character_writer（并行）→ cast_assembler ──Send──▶ avatar_generator（并行）→ END
+START → cast_planner → cast_production → END
+cast_production 在一个节点里按依赖并发：每个角色写好就存库并马上画头像；全部写好后整理重名和关系，
+再写文字版故事（treatment），和还没画完的头像同时进行。
 P1 的 cast_reviewer 由 FeatureFlags.reviewers 控制，P0 不运行。
 另有两个小图：complete_character（续写简介）、avatar（重绘头像）。
 """
@@ -15,12 +17,9 @@ from langgraph.graph import END, START, StateGraph
 from ...contracts import CastPlan, CharacterProfile, StoryBrief
 from .nodes import (
     avatar_generator,
-    cast_assembler,
     cast_planner,
+    cast_production,
     character_completer,
-    character_writer,
-    fan_out_avatars,
-    fan_out_writers,
 )
 
 
@@ -36,14 +35,10 @@ class CharacterState(TypedDict, total=False):
 def build_graph():
     g = StateGraph(CharacterState)
     g.add_node("cast_planner", cast_planner)
-    g.add_node("character_writer", character_writer)
-    g.add_node("cast_assembler", cast_assembler)
-    g.add_node("avatar_generator", avatar_generator)
+    g.add_node("cast_production", cast_production)
     g.add_edge(START, "cast_planner")
-    g.add_conditional_edges("cast_planner", fan_out_writers, ["character_writer"])
-    g.add_edge("character_writer", "cast_assembler")
-    g.add_conditional_edges("cast_assembler", fan_out_avatars, ["avatar_generator"])
-    g.add_edge("avatar_generator", END)
+    g.add_edge("cast_planner", "cast_production")
+    g.add_edge("cast_production", END)
     return g.compile(name="CharacterSystem")
 
 

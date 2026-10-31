@@ -58,7 +58,8 @@ export function CharacterDrawer() {
   const busy = !!c && jobs.some((j) => (j.system === "avatar" || j.system === "complete_character") && j.target_id === c.id);
   const generating = jobs.some((j) => j.system === "intent_characters");
   const err = c ? s.errors.filter((e) => e.target === c.id).at(-1) : undefined;
-  const readOnly = locked || generating;
+  // 角色生成任务进行中：头像已经画好的角色可以先改，还在画头像的角色等画完再改
+  const readOnly = locked || (generating && !c?.avatar_url);
 
   async function save(patch: Partial<CharacterProfile>) {
     if (!c) return;
@@ -117,7 +118,7 @@ export function CharacterDrawer() {
                 {err && !busy && <p className="text-ember">{err.message || "这一段没能写成，再试一次"}</p>}
                 {hint && !busy && <p className="text-goldtext">{hint}</p>}
                 {locked && <p className="text-t3">角色已确认，只能查看</p>}
-                {generating && !locked && <p className="text-t3">角色还在登场，稍后再修改</p>}
+                {generating && !locked && !c?.avatar_url && <p className="text-t3">头像还在画，画好后就可以修改</p>}
               </div>
             </div>
             <Field label="名字"><CommitInput value={c.name} maxLength={20} disabled={readOnly} onCommit={(v) => v.trim() && save({ name: v.trim() })} className="font-serif text-lg" /></Field>

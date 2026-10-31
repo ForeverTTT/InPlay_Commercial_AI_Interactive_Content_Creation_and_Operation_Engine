@@ -10,12 +10,12 @@ from ..contracts import CharacterProfile, StageChanged, Validation
 from ..deps import EngineDeps
 from ..systems.characters.graph import build_avatar_graph, build_complete_graph
 from ..systems.characters.graph import build_graph as build_characters
-from ..systems.characters.nodes import generate_avatar
+from ..systems.characters.nodes import generate_avatar, write_treatment
 from ..systems.common import RejectedIdea
 from ..systems.intent.graph import build_graph as build_intent
 from ..systems.story.architecture import build_graph as build_architecture
 from ..systems.story.mini_graphs import build_fill_graph
-from ..systems.story.production import build_graph as build_production
+from ..systems.story.nodes.production import ScenePipeline
 from ..systems.visual.graph import build_graph as build_visual
 from ..tools import graph_rules
 
@@ -54,16 +54,27 @@ async def run_intent_characters(deps: EngineDeps, params: dict) -> None:
 
 
 async def run_storyline(deps: EngineDeps, params: dict) -> None:
-    """③：故事线架构 → 内容生产。"""
+    """③：故事线架构和场景写作同时进行（ScenePipeline）：一幕建好，前面几幕的场景就开始写；
+    建图（含校验、修复）完成后写完剩下的场景，并重写被修复改动过的场景。规划按作者确认过的文字版故事来。"""
     version, brief = await _brief(deps)
     bible = await deps.store.load_characters(deps.story_id)
+    treatment = await deps.store.load_treatment(deps.story_id)
     await deps.store.clear_graph(deps.story_id)
-    await build_architecture().ainvoke(
-        {"brief": brief, "brief_version": version, "characters": bible, "validate": deps.flags.graph_validator},
-        _config(deps))
-    await build_production().ainvoke({"brief": brief, "characters": bible}, _config(deps))
+    pipeline = ScenePipeline(deps, brief, bible)
+    deps.on_act_built = pipeline.act_built
+    try:
+        await build_architecture().ainvoke(
+            {"brief": brief, "brief_version": version, "characters": bible, "validate": deps.flags.graph_validator,
+             "treatment": treatment or ""},
+            _config(deps))
+        await pipeline.finish()
+    except BaseException:
+        pipeline.cancel()
+        raise
+    finally:
+        deps.on_act_built = None
     graph = await deps.store.load_graph(deps.story_id)
-    report = graph_rules.validate(graph, [c.id for c in bible.characters], "full")
+    report = graph_rules.validate(graph, [c.id for c in bible.characters], "full", settings=deps.generation)
     await deps.emit(Validation, report=report, revision=graph.revision)
     await _advance(deps, "storyline")
 
@@ -109,6 +120,13 @@ async def run_complete_character(deps: EngineDeps, params: dict) -> None:
     await build_complete_graph().ainvoke({"brief": brief, "character": c, "others": others}, _config(deps))
 
 
+async def run_treatment(deps: EngineDeps, params: dict) -> None:
+    """单独重写文字版故事（角色页"重新生成"），用当前的设定和角色。"""
+    _, brief = await _brief(deps)
+    bible = await deps.store.load_characters(deps.story_id)
+    await write_treatment(deps, brief, bible.characters)
+
+
 async def run_avatar(deps: EngineDeps, params: dict) -> None:
     _, brief = await _brief(deps)
     _, c = await _character(deps, params["character_id"])
@@ -125,6 +143,7 @@ RUNS = {
     "fill_node": run_fill_node,
     "complete_character": run_complete_character,
     "avatar": run_avatar,
+    "treatment": run_treatment,
 }
 
 __all__ = ["RUNS", "RejectedIdea", "generate_avatar"]

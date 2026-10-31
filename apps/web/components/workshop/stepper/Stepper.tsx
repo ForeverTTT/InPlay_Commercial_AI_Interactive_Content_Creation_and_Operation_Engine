@@ -39,7 +39,7 @@ export function ViewToggle({ view, onChange, dataEnabled }: { view: "edit" | "da
       {(["edit", "data"] as const).map((v, i) => (
         <button key={v} disabled={v === "data" && !dataEnabled} onClick={() => onChange(v)} aria-pressed={view === v}
           title={v === "data" && !dataEnabled ? "发布后才能查看数据" : undefined}
-          className={clsx("px-3.5 transition-colors duration-fast", i > 0 && "border-l border-line",
+          className={clsx("whitespace-nowrap px-3.5 transition-colors duration-fast", i > 0 && "border-l border-line",
             view === v ? "text-t1" : "text-t3 hover:text-t1", v === "data" && !dataEnabled && "!text-t4")}
           style={view === v ? { boxShadow: "inset 0 -2px 0 var(--gold)" } : undefined}>
           {v === "edit" ? "编辑" : "数据"}

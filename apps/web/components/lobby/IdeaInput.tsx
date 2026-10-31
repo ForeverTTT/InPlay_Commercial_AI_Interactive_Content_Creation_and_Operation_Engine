@@ -1,11 +1,15 @@
 "use client";
 // 创作台的输入面板（界面设计 5.2）：玻璃面板；宋体 24px 多行输入，左侧暗金 ›、下方暗金线；示例开场；Ctrl + Enter 开始创作
+// "高级设置"可以在开始前调角色数、时长、用途、画风和故事规模（默认值就是平时的规模；之后在角色页还能再改故事规模）
 import clsx from "clsx";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { friendly, stories } from "@/lib/api";
 import { useIdentity } from "@/lib/identity/IdentityProvider";
+import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings";
+import { CastFields, EstimateLine, StoryFields } from "../ui/SettingsFields";
 import { LIMITS } from "@inplay/story-schema";
 
 const EXAMPLES: { label: string; idea: string }[] = [
@@ -18,6 +22,7 @@ const PLACEHOLDER = "一个新入职的银行柜员，第一次独自接待一�
 
 export const IDEA_KEY = "inplay.transition.idea";
 const PENDING_KEY = "inplay.pending_idea";
+const SETTINGS_KEY = "inplay.create_settings";
 
 export function IdeaInput() {
   const router = useRouter();
@@ -26,7 +31,22 @@ export function IdeaInput() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [lifting, setLifting] = useState(false);
+  const [advanced, setAdvanced] = useState(false);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const { user } = useIdentity();
+  const changed = JSON.stringify(settings) !== JSON.stringify(DEFAULT_SETTINGS);
+
+  // 高级设置记在本机：下次创作沿用
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (raw) setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(raw) });
+    } catch { /* 忽略 */ }
+  }, []);
+  const updateSettings = (v: Settings) => {
+    setSettings(v);
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(v)); } catch { /* 忽略 */ }
+  };
 
   // 没登录时写下的想法：登录 / 注册回来后自动填回去
   useEffect(() => {
@@ -66,7 +86,7 @@ export function IdeaInput() {
     setBusy(true);
     setErr(null);
     try {
-      const r = await stories.create(value.trim());
+      const r = await stories.create(value.trim(), changed ? settings : undefined);
       try { sessionStorage.setItem(IDEA_KEY, value.trim()); } catch { /* 忽略 */ }
       setLifting(true); // 这句话"浮起"，然后过渡到故事工坊
       setTimeout(() => router.push(`/studio/${r.story.id}?step=characters`), 420);
@@ -113,6 +133,40 @@ export function IdeaInput() {
             {x.label}
           </button>
         ))}
+      </div>
+      <div className="border-t border-line pt-4">
+        <button type="button" onClick={() => setAdvanced((v) => !v)} aria-expanded={advanced}
+          className="flex w-full items-center justify-between text-[13px] text-t2 transition-colors hover:text-t1">
+          <span className="flex items-center gap-2">
+            <SlidersHorizontal size={14} strokeWidth={1.5} />高级设置
+            {changed && <span className="font-mono text-[10px] text-goldtext" style={{ letterSpacing: "0.14em" }}>已调整</span>}
+          </span>
+          <span className="flex items-center gap-2 text-xs text-t3">
+            {!advanced && "角色数、时长、画风、故事规模"}
+            <ChevronDown size={15} strokeWidth={1.5} className={clsx("transition-transform", advanced && "rotate-180")} />
+          </span>
+        </button>
+        <AnimatePresence initial={false}>
+          {advanced && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.24 }} className="overflow-hidden">
+              <div className="mt-3 flex flex-col gap-5">
+                <div>
+                  <span className="kicker mb-1 block">CAST · 角色与风格</span>
+                  <CastFields value={settings} onChange={updateSettings} />
+                </div>
+                <div>
+                  <span className="kicker mb-1 block">SCALE · 故事规模</span>
+                  <StoryFields value={settings} onChange={updateSettings} />
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-between">
+                <EstimateLine value={settings} />
+                {changed && <button type="button" onClick={() => updateSettings(DEFAULT_SETTINGS)} className="text-xs text-t3 hover:text-t1">恢复默认</button>}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
         <span className={clsx("font-mono text-[11px]", err ? "text-bad" : "text-t3")} style={{ letterSpacing: "0.12em" }}>

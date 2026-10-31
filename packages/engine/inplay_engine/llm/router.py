@@ -27,8 +27,14 @@ class LLMSettings:
     image_model: str = "qwen/qwen-image-2.1-turbo"
     moderation_provider: str = "fake"  # llm / keyword / fake
     usd_cny_rate: float = 7.2
-    max_concurrency: int = 6
-    timeout_s: float = 120.0  # 单次模型调用的总时长上限（秒）
+    max_concurrency: int = 10   # 一个任务里同时进行的文字调用数（LLM_MAX_CONCURRENCY）
+    image_concurrency: int = 16  # 一个任务里同时进行的生图数（IMAGE_MAX_CONCURRENCY）
+    timeout_s: float = 180.0     # 单次模型调用的总时长上限（秒）
+    # 流式调用时的卡住检测：first_token_s 秒内没有收到第一个字、或两段输出之间超过 idle_s 秒，就判定服务商卡住，
+    # 立刻重发（以前要等满 120 秒总超时）
+    stream: bool = True
+    first_token_s: float = 25.0
+    idle_s: float = 30.0
     fake_latency_s: float = 0.35
 
     @classmethod
@@ -43,7 +49,12 @@ class LLMSettings:
             image_model=env.get("IMAGE_MODEL", cls.image_model),
             moderation_provider=env.get("MODERATION_PROVIDER", "fake"),
             usd_cny_rate=float(env.get("USD_CNY_RATE", 7.2)),
-            timeout_s=float(env.get("LLM_TIMEOUT_S", 120)),
+            timeout_s=float(env.get("LLM_TIMEOUT_S", 180)),
+            max_concurrency=int(env.get("LLM_MAX_CONCURRENCY", 10)),
+            image_concurrency=int(env.get("IMAGE_MAX_CONCURRENCY", 16)),
+            stream=str(env.get("LLM_STREAM", "true")).lower() not in ("0", "false", "no"),
+            first_token_s=float(env.get("LLM_FIRST_TOKEN_S", 25)),
+            idle_s=float(env.get("LLM_IDLE_S", 30)),
         )
         for role in ("strong", "mid", "cheap", "vision"):
             v = env.get(f"LLM_MODEL_{role.upper()}")

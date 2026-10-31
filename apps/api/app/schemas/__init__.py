@@ -3,12 +3,30 @@ from __future__ import annotations
 
 from typing import Literal
 
-from inplay_engine.contracts import DialogueLine, EndingType, Limits, PlayEventType, PlaySource, Visibility
+from inplay_engine.contracts import (
+    DialogueLine,
+    EndingType,
+    GenerationSettings,
+    Limits,
+    PlayEventType,
+    PlaySource,
+    Visibility,
+)
 from pydantic import BaseModel, Field
 
 
 class StoryIn(BaseModel):
     idea: str = Field(min_length=Limits.IDEA_MIN, max_length=Limits.IDEA_MAX)
+    # 首页高级设置里的生成参数；不给 = 全部用默认值
+    settings: GenerationSettings | None = None
+
+
+class SettingsIn(BaseModel):
+    settings: GenerationSettings
+
+
+class TreatmentIn(BaseModel):
+    text: str = Field(min_length=20, max_length=3000)
 
 
 class StoryPatch(BaseModel):

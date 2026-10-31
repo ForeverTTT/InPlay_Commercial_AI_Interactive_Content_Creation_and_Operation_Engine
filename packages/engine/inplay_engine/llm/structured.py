@@ -3,7 +3,10 @@
 - 经 OpenRouter 的 OpenAI 兼容接口调用；response_format 用 json_schema，并要求 provider.require_parameters，
   只把请求发给支持结构化输出的服务商；服务商拒绝 json_schema 时退回 json_object + 提示词里的 schema。
 - Pydantic 校验失败时，把错误喂回模型重试，最多 max_retries 次；仍失败抛 StructuredOutputError。
-- 无论成败都记录 llm_calls（tokens、耗时、成本）。
+- 默认流式调用：first_token_s 秒内没有第一个字、或输出中途停顿超过 idle_s 秒，判定服务商卡住，马上重发
+  （以前只有 120 秒总超时，卡住的调用要白等两分钟）。
+- 额度用完（402 / 403 Key limit）抛 QuotaExceeded，整个任务停下。
+- 无论成败都记录 llm_calls（tokens、命中缓存的 tokens、耗时、成本）。
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ from typing import Any, TypeVar
 import openai
 from pydantic import BaseModel, ValidationError
 
+from ..errors import QuotaExceeded, is_quota_error
 from ..ports import CallRecord
 from .cost import CostLedger, usd_to_cents
 from .fake import FakeLLM
@@ -31,6 +35,25 @@ _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.MULTILINE)
 
 class StructuredOutputError(Exception):
     pass
+
+
+class StallError(TimeoutError):
+    """流式调用卡住：太久没有收到输出。按暂时性错误处理，马上重发。"""
+
+
+def _usage_numbers(usage) -> tuple[int, int, int, float | None]:
+    """(输入 token, 输出 token, 命中缓存的输入 token, 美元成本)；兼容 OpenAI 和 OpenRouter 的 usage 写法。"""
+    if usage is None:
+        return 0, 0, 0, None
+    tin = getattr(usage, "prompt_tokens", 0) or 0
+    tout = getattr(usage, "completion_tokens", 0) or 0
+    extra = getattr(usage, "model_extra", None) or {}
+    details = getattr(usage, "prompt_tokens_details", None) or extra.get("prompt_tokens_details")
+    cached = (details.get("cached_tokens") if isinstance(details, dict) else getattr(details, "cached_tokens", 0)) or 0
+    cost = getattr(usage, "cost", None)
+    if cost is None:
+        cost = extra.get("cost")
+    return tin, tout, int(cached), cost
 
 
 def _strip(content: str) -> str:
@@ -80,6 +103,62 @@ class StructuredCaller:
             return obj
         return await self._call_real(role, schema, messages, agent_node, temperature, max_retries)
 
+    async def _stream(self, **kw) -> tuple[str, Any]:
+        """流式请求：返回 (完整文本, usage)。第一个字超过 first_token_s、两段输出间隔超过 idle_s、
+        总时长超过 timeout_s 都抛 StallError。服务商的保活注释不算输出，SDK 会直接跳过。"""
+        s = self.settings
+        loop = asyncio.get_running_loop()
+        start = loop.time()
+        stream = await asyncio.wait_for(
+            self.client.chat.completions.create(**kw, stream=True, stream_options={"include_usage": True}),
+            timeout=s.first_token_s)
+        parts: list[str] = []
+        usage = None
+        progressed = False
+        it = stream.__aiter__()
+        try:
+            while True:
+                left = s.timeout_s - (loop.time() - start)
+                if left <= 0:
+                    raise StallError(f"总时长超过 {s.timeout_s:.0f} 秒")
+                wait = min(s.idle_s if progressed else s.first_token_s, left)
+                try:
+                    chunk = await asyncio.wait_for(it.__anext__(), timeout=wait)
+                except StopAsyncIteration:
+                    break
+                except TimeoutError as e:
+                    raise StallError(f"{wait:.0f} 秒没有新的输出" if progressed else f"{wait:.0f} 秒没有开始输出") from e
+                if getattr(chunk, "usage", None):
+                    usage = chunk.usage
+                for ch in chunk.choices or []:
+                    d = ch.delta
+                    if d is None:
+                        continue
+                    if d.content:
+                        parts.append(d.content)
+                        progressed = True
+                    elif (getattr(d, "model_extra", None) or {}).get("reasoning"):
+                        progressed = True  # 思考中的输出也算在动
+        finally:
+            try:
+                await stream.close()
+            except Exception:  # noqa: BLE001
+                pass
+        return "".join(parts), usage
+
+    async def _request(self, **kw) -> tuple[str, Any]:
+        """一次请求（流式或非流式）；额度用完转成 QuotaExceeded。"""
+        try:
+            if self.settings.stream:
+                return await self._stream(**kw)
+            # 非流式：总时长上限（OpenRouter 生成期间会持续发送保活注释，HTTP 读超时永远不会触发）
+            resp = await asyncio.wait_for(self.client.chat.completions.create(**kw), timeout=self.settings.timeout_s)
+            return ((resp.choices[0].message.content or "") if resp.choices else ""), resp.usage
+        except openai.APIStatusError as e:
+            if is_quota_error(e.status_code, str(e)):
+                raise QuotaExceeded(str(e)) from e
+            raise
+
     async def _call_real(self, role, schema, messages, agent_node, temperature, max_retries):
         js = schema.model_json_schema()
         schema_text = json.dumps(js, ensure_ascii=False)
@@ -107,11 +186,11 @@ class StructuredCaller:
                 if reasoning is not None:
                     extra["reasoning"] = reasoning
                 async with self.sem:
-                    # 总时长上限：OpenRouter 生成期间会持续发送保活注释，HTTP 读超时永远不会触发，服务商卡住时会一直挂着
-                    resp = await asyncio.wait_for(self.client.chat.completions.create(
-                        model=model, messages=msgs, temperature=temperature, response_format=response_format,
-                        extra_body=extra,
-                    ), timeout=self.router.settings.timeout_s)
+                    content, usage = await self._request(model=model, messages=msgs, temperature=temperature,
+                                                         response_format=response_format, extra_body=extra)
+            except QuotaExceeded:
+                await self._record(agent_node, role, 0, 0, 0, t0, False, "quota exceeded")
+                raise
             except (openai.BadRequestError, openai.NotFoundError) as e:
                 if reasoning is not None:  # 服务商不支持 reasoning 参数：去掉后重试
                     log.warning("%s: reasoning param rejected (%s), retry without it", agent_node, e)
@@ -133,17 +212,11 @@ class StructuredCaller:
                     raise StructuredOutputError(f"模型服务暂时不可用：{type(e).__name__}") from e
                 await asyncio.sleep(2 ** transient)
                 continue
-            usage = resp.usage
-            tin = getattr(usage, "prompt_tokens", 0) or 0
-            tout = getattr(usage, "completion_tokens", 0) or 0
-            cost = getattr(usage, "cost", None)
-            if cost is None and usage is not None and getattr(usage, "model_extra", None):
-                cost = usage.model_extra.get("cost")
+            tin, tout, cached, cost = _usage_numbers(usage)
             cents = usd_to_cents(cost, self.settings.usd_cny_rate)
-            content = (resp.choices[0].message.content or "") if resp.choices else ""
             try:
                 obj = schema.model_validate_json(_strip(content))
-                await self._record(agent_node, role, tin, tout, cents, t0, True, None)
+                await self._record(agent_node, role, tin, tout, cents, t0, True, None, cached)
                 self.ledger.add(agent_node, tin, tout, 0, cents)
                 return obj
             except (ValidationError, ValueError) as e:
@@ -157,12 +230,13 @@ class StructuredCaller:
                 attempt += 1
         raise StructuredOutputError(f"{agent_node} 连续 {max_retries + 1} 次输出格式不正确：{last_err[:300]}")
 
-    async def _record(self, agent_node, role, tin, tout, cents, t0, ok, error):
+    async def _record(self, agent_node, role, tin, tout, cents, t0, ok, error, cached: int = 0):
         try:
             await self.record(CallRecord(
                 job_id=self.job_id, story_id=self.story_id, agent_node=agent_node, kind="llm",
                 model=("fake" if self.fake else self.router.model(role)), tokens_in=tin, tokens_out=tout,
                 latency_ms=int((time.perf_counter() - t0) * 1000), cost_cents=cents, ok=ok, error=error,
+                tokens_cached=cached,
             ))
         except Exception:  # 记录失败不能影响生成
             log.exception("record_call failed")

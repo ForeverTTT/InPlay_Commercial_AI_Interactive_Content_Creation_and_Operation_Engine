@@ -57,6 +57,33 @@ async def active_for_story(pool: asyncpg.Pool, story_id: str) -> list[dict]:
     return [r["job"] for r in rows]
 
 
+async def cancel(pool: asyncpg.Pool, job_id: str, owner_id: str) -> dict:
+    """取消排队中或进行中的任务：worker 在每一步之间检查到 cancelled 就停下，已经生成好的内容保留。"""
+    try:
+        row = await pool.fetchrow(f"""
+          with u as (update generation_jobs j set status = 'cancelled', finished_at = now()
+                     from stories s where s.id = j.story_id and j.id = $1::uuid and s.owner_id = $2
+                       and j.status in ('queued', 'running') returning j.*)
+          select {JOB_JSON} as job from u j""", job_id, owner_id)
+    except (asyncpg.DataError, ValueError):
+        row = None
+    if row is None:
+        return await get(pool, job_id, owner_id)  # 已经结束了：返回当前状态
+    return row["job"]
+
+
+async def mine(pool: asyncpg.Pool, owner_id: str) -> list[dict]:
+    """全站任务中心：这个用户进行中的任务，和最近 3 分钟内结束的任务（用来弹"已完成"提示）。"""
+    rows = await pool.fetch(f"""
+      select {JOB_JSON} as job, coalesce(s.title, left(s.idea, 16)) as title, j.started_at
+      from generation_jobs j join stories s on s.id = j.story_id
+      where s.owner_id = $1 and s.deleted_at is null
+        and (j.status in ('queued', 'running') or j.finished_at > now() - interval '3 minutes')
+      order by j.created_at desc limit 20""", owner_id)
+    return [{**r["job"], "story_title": r["title"],
+             "started_at": r["started_at"].isoformat() if r["started_at"] else None} for r in rows]
+
+
 async def get(pool: asyncpg.Pool, job_id: str, owner_id: str) -> dict:
     try:
         row = await pool.fetchrow(f"""select {JOB_JSON} as job from generation_jobs j join stories s on s.id = j.story_id

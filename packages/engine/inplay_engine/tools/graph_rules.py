@@ -9,6 +9,7 @@ from collections import defaultdict, deque
 from collections.abc import Iterable
 from typing import Literal
 
+from ..contracts.settings import GenerationSettings
 from ..contracts import Issue, Limits, StoryGraph, ValidationReport
 
 Mode = Literal["incremental", "full", "confirm", "publish"]
@@ -125,7 +126,9 @@ def depth_range(graph: StoryGraph) -> tuple[int, int] | None:
     return min(short[e] for e in reached), max(long[e] for e in reached)
 
 
-def validate(graph: StoryGraph, characters: Iterable[str], mode: Mode) -> ValidationReport:
+def validate(graph: StoryGraph, characters: Iterable[str], mode: Mode,
+             settings: GenerationSettings | None = None) -> ValidationReport:
+    """settings：作者的生成参数，规模类警告（节点数、结局数、步数）按它的范围；不给就用默认值。错误类规则不变。"""
     chars = set(characters)
     nodes = {n.id: n for n in graph.nodes}
     issues: list[Issue] = []
@@ -183,14 +186,15 @@ def validate(graph: StoryGraph, characters: Iterable[str], mode: Mode) -> Valida
                 if n.id not in reach:
                     add("unreachable", n.id, f"从起点走不到「{n.title}」")
         # —— 警告：规模 ——
-        lo, hi = Limits.NODES_RANGE
+        g = settings or GenerationSettings()
+        lo, hi = g.scenes
         if not lo <= len(graph.nodes) <= hi:
             add("node_count_range", None, f"建议 {lo}–{hi} 个节点，现在有 {len(graph.nodes)} 个", "warn")
-        lo, hi = Limits.ENDINGS_RANGE
+        lo, hi = g.endings
         if not lo <= len(endings) <= hi:
             add("ending_count_range", None, f"建议 {lo}–{hi} 个结局，现在有 {len(endings)} 个", "warn")
         dr = depth_range(graph)
-        lo, hi = Limits.DEPTH_RANGE
+        lo, hi = g.depth
         if dr is not None and (dr[0] < lo or dr[1] > hi):
             add("depth_range", None, f"建议从起点到结局走 {lo}–{hi} 步，现在是 {dr[0]}–{dr[1]} 步", "warn")
 

@@ -8,7 +8,9 @@ import { ArtPlaceholder, CornerMarks } from "@/components/ui/Decor";
 import { useStudio } from "@/lib/store/studio";
 import type { CharacterProfile } from "@/lib/types";
 import { LIMITS } from "@inplay/story-schema";
+import { withDefaults } from "@/lib/settings";
 import { BriefCard } from "../brief/Brief";
+import { StoryParamsPanel, TreatmentPanel } from "./StoryPrep";
 
 export function useCharacterState() {
   const s = useStudio();
@@ -20,7 +22,7 @@ export function useCharacterState() {
   const generating = jobs.some((j) => j.system === "intent_characters");
   const allReady = list.length > 0 && list.every((c) => !!c.avatar_url);
   const canConfirm = !generating && allReady && list.length >= LIMITS.CHARACTERS_MIN && list.length <= LIMITS.CHARACTERS_MAX
-    && !jobs.some((j) => j.system === "avatar" || j.system === "complete_character");
+    && !jobs.some((j) => j.system === "avatar" || j.system === "complete_character" || j.system === "treatment");
   return { list, avatarBusy, failed, generating, allReady, canConfirm };
 }
 
@@ -57,6 +59,7 @@ export function CharacterStage({ onConfirm }: { onConfirm: () => void }) {
   const label = Object.values(s.progress).at(-1)?.label;
   const palette = s.brief?.art_style?.palette;
   const [hover, setHover] = useState(false);
+  const minChars = withDefaults(s.detail?.settings).characters[0];
   return (
     <div className="absolute inset-0 overflow-y-auto contour">
       <div className="absolute inset-0 vignette pointer-events-none" />
@@ -68,7 +71,7 @@ export function CharacterStage({ onConfirm }: { onConfirm: () => void }) {
               selected={s.selection?.kind === "character" && s.selection.id === c.id}
               failed={failed(c)} busy={avatarBusy(c.id!)} onClick={() => s.select({ kind: "character", id: c.id! })} />
           ))}
-          {generating && list.length < 3 && Array.from({ length: 3 - list.length }).map((_, i) => (
+          {generating && list.length < minChars && Array.from({ length: minChars - list.length }).map((_, i) => (
             <div key={`ph${i}`} className="w-[176px]">
               <ArtPlaceholder palette={palette} seed={`p${i}`} className="aspect-[3/4] border border-line" />
               <div className="mt-4 h-5 w-20 shimmer" />
@@ -82,13 +85,19 @@ export function CharacterStage({ onConfirm }: { onConfirm: () => void }) {
             </button>
           )}
         </div>
-        <div className="mt-16 flex flex-col items-center gap-3">
+        {s.brief && (
+          <div className="mt-16 grid w-full max-w-[1180px] items-start gap-6" style={{ gridTemplateColumns: "minmax(0, 1.6fr) minmax(340px, 1fr)" }}>
+            <TreatmentPanel />
+            <StoryParamsPanel />
+          </div>
+        )}
+        <div className="mt-12 flex flex-col items-center gap-3">
           {generating && <p className="text-sm text-t2 fade-in">{label ?? "角色正在登场"}</p>}
           {!locked && (
             <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} className="flex flex-col items-center gap-3">
               <button disabled={!canConfirm} onClick={onConfirm}
                 className="btn-gold h-[52px] px-10 text-base">
-                确认角色
+                确认角色和故事，生成故事线
               </button>
               <p className={clsx("h-5 text-xs text-t3 transition-opacity", hover && !canConfirm ? "opacity-100" : "opacity-0")}>
                 {list.length < LIMITS.CHARACTERS_MIN ? `至少需要 ${LIMITS.CHARACTERS_MIN} 个角色` : "等所有头像都画好后才能确认"}

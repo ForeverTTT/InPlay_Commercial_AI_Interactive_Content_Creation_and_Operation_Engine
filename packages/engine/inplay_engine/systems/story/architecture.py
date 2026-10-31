@@ -29,6 +29,7 @@ class ArchitectureState(TypedDict, total=False):
     brief_version: int
     characters: CharacterBible
     validate: bool
+    treatment: str  # 作者确认过的文字版故事（可以为空）
     context: dict
     outline: PlotOutline | None
     act_index: int

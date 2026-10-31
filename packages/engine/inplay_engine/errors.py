@@ -1,0 +1,19 @@
+"""引擎里需要特殊处理的错误。"""
+from __future__ import annotations
+
+QUOTA_MESSAGE = "模型额度用完了：请到 OpenRouter 充值，或在 Keys 页面提高这个 Key 的额度上限，然后再试一次"
+
+
+class QuotaExceeded(Exception):
+    """模型服务额度用完（OpenRouter 返回 402，或 403 Key limit exceeded）。
+
+    单个场景 / 单张图失败时引擎会跳过继续；额度用完时继续也只会全部失败，所以整个任务立刻停下，提示去充值。
+    """
+
+    def __init__(self, detail: str = ""):
+        super().__init__(QUOTA_MESSAGE + (f"（{detail[:120]}）" if detail else ""))
+
+
+def is_quota_error(status: int, message: str) -> bool:
+    m = (message or "").lower()
+    return status == 402 or (status == 403 and any(k in m for k in ("limit", "credit", "quota", "balance")))

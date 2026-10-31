@@ -25,6 +25,12 @@ class CharacterAdded(BaseEvent):
     character: CharacterProfile
 
 
+class TreatmentReady(BaseEvent):
+    """文字版故事写好了（和头像同时进行，不用等整个任务结束就能先看到）。"""
+    type: Literal["treatment_ready"] = "treatment_ready"
+    text: str
+
+
 class CharacterUpdated(BaseEvent):
     type: Literal["character_updated"] = "character_updated"
     character: CharacterProfile
@@ -98,7 +104,7 @@ class JobDone(BaseEvent):
 
 
 StreamEvent = Annotated[
-    BriefReady | CharacterAdded | CharacterUpdated | AvatarReady | NodeAdded | EdgeAdded | NodeRemoved | EdgeRemoved | NodeContent | ImageReady | Validation | Progress | StageChanged | JobError | JobDone,
+    BriefReady | TreatmentReady | CharacterAdded | CharacterUpdated | AvatarReady | NodeAdded | EdgeAdded | NodeRemoved | EdgeRemoved | NodeContent | ImageReady | Validation | Progress | StageChanged | JobError | JobDone,
     Field(discriminator="type"),
 ]
 

@@ -15,6 +15,21 @@ if (problems.length) {
   process.exit(1);
 }
 
+// 真实模型模式：先看一眼 OpenRouter 额度。额度用完时所有生成都会失败，提前说清楚（不阻止启动，浏览和游玩照常可用）
+if (!fake && env.LLM_PROVIDER !== "fake" && env.OPENROUTER_API_KEY) {
+  try {
+    const r = await fetch(`${env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1"}/key`, {
+      headers: { Authorization: `Bearer ${env.OPENROUTER_API_KEY}` }, signal: AbortSignal.timeout(10000) });
+    const d = r.ok ? (await r.json()).data ?? {} : null;
+    const left = d && d.limit != null ? d.limit_remaining ?? d.limit - (d.usage ?? 0) : null;
+    if (!r.ok) console.warn(`\n⚠ OpenRouter Key 校验失败（${r.status}）：生成会失败，请检查 .env 里的 OPENROUTER_API_KEY\n`);
+    else if (left != null && left <= 0.5)
+      console.warn(`\n⚠ OpenRouter 额度只剩 $${left.toFixed(2)}（上限 $${d.limit}）：生成会提示"模型额度用完了"。\n` +
+        "  请到 https://openrouter.ai 充值或在 Keys 页面提高上限；只想看界面可以用 pnpm dev --fake\n");
+    else console.log(`OpenRouter 额度：${left == null ? "不限额" : `剩 $${left.toFixed(2)}`}`);
+  } catch { console.warn("⚠ 连不上 OpenRouter，暂时没法确认额度"); }
+}
+
 // 上次没正常退出（关掉终端、会话中断）留下的本项目进程：先清理，否则端口被占、数据库连接名额被占
 function stalePids() {
   if (process.platform !== "win32") return [];
@@ -80,6 +95,23 @@ for (const [name, cmd, cwd, color] of procs) {
 }
 console.log(`\n${fake ? "（fake 模式：不调用真实模型）" : "（真实模型：会产生 OpenRouter 费用）"}`);
 console.log("启动中……数据库在东京，第一次连接要几秒。准备好后用浏览器打开 http://localhost:3000\n按 Ctrl+C 停止全部进程。\n");
+
+// 预热：开发模式下 Next.js 第一次打开某个页面要现场编译几秒，看起来像"点了没反应"。
+// 前端起来后在后台把主要页面先访问一遍（动态路由用占位 id，只为触发编译）
+if (!args.includes("--no-web")) {
+  const pages = ["/", "/dashboard", "/login", "/register", "/studio/warmup", "/play/warmup", "/dashboard/warmup", "/dashboard/plays/warmup"];
+  const warm = async () => {
+    for (let i = 0; i < 60; i++) {
+      try { await fetch("http://localhost:3000/", { signal: AbortSignal.timeout(60000) }); break; }
+      catch { await new Promise((r) => setTimeout(r, 2000)); }
+    }
+    for (const p of pages) {
+      try { await fetch(`http://localhost:3000${p}`, { signal: AbortSignal.timeout(120000) }); } catch { /* 忽略 */ }
+    }
+    console.log("页面预热完成：第一次打开各页面不用再等编译");
+  };
+  setTimeout(() => void warm(), 3000);
+}
 
 let stopping = false;
 function stop() {

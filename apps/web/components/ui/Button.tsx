@@ -12,7 +12,7 @@ export function Button({ variant = "ghost", size = "md", className, children, bu
       {...rest}
       disabled={rest.disabled || busy}
       className={clsx(
-        "relative inline-flex items-center justify-center gap-2 rounded-sm transition-colors duration-fast ease-cine",
+        "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm transition-colors duration-fast ease-cine",
         "disabled:opacity-40",
         size === "sm" && "h-9 px-4 text-sm",
         size === "md" && "h-10 px-5 text-sm",

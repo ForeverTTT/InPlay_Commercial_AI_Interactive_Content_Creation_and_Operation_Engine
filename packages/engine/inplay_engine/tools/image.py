@@ -17,6 +17,8 @@ from typing import Literal, Protocol
 
 import httpx
 
+from ..errors import QuotaExceeded, is_quota_error
+
 log = logging.getLogger("inplay.image")
 
 Aspect = Literal["16:9", "3:4"]
@@ -65,7 +67,7 @@ class OpenRouterImageClient:
         if refs:
             body["input_references"] = [{"type": "image_url", "image_url": {"url": u}} for u in refs[:4]]
         last = None
-        for attempt in range(2):  # 失败返回 502 且不计费，可以重试一次
+        for attempt in range(3):  # 失败返回 502 且不计费；限流 429 也退避后重试
             t0 = time.perf_counter()
             try:
                 async with httpx.AsyncClient(timeout=self.timeout) as c:
@@ -87,11 +89,13 @@ class OpenRouterImageClient:
                 msg = r.json().get("error", {}).get("message", msg)
             except ValueError:  # 响应不是 JSON：用原始文本
                 pass
+            if is_quota_error(r.status_code, msg):
+                raise QuotaExceeded(msg)
             retryable = r.status_code >= 500 or r.status_code == 429
             last = ImageError(f"生图失败（{r.status_code}）：{msg}", retryable=retryable)
             if not retryable:
                 break
-            await asyncio.sleep(3)
+            await asyncio.sleep(3 * (attempt + 1))
         raise last or ImageError("生图失败")
 
 

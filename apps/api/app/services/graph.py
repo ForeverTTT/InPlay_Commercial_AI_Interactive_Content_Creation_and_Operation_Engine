@@ -206,7 +206,8 @@ async def save_positions(pool: asyncpg.Pool, story, positions) -> None:
 async def validate(pool: asyncpg.Pool, story, mode: str) -> dict:
     sid = str(story["id"])
     graph = await repo.load(pool, sid)
-    return graph_rules.validate(graph, await _char_ids(pool, sid), mode).model_dump(mode="json")
+    gs = await stories.load_settings(pool, sid)
+    return graph_rules.validate(graph, await _char_ids(pool, sid), mode, settings=gs).model_dump(mode="json")
 
 
 async def fill(pool, arq, story, nid: str, instruction: str | None, player_id: str) -> dict:
@@ -233,7 +234,7 @@ async def confirm(pool, arq, story, revision: int, player_id: str) -> dict:
     graph = await repo.load(pool, sid)
     if graph.revision != revision:
         raise AppError("revision_conflict", "故事已被修改，请刷新", {"revision": graph.revision})
-    report = graph_rules.validate(graph, await _char_ids(pool, sid), "confirm")
+    report = graph_rules.validate(graph, await _char_ids(pool, sid), "confirm", settings=await stories.load_settings(pool, sid))
     if not report.ok:
         errs = [i.model_dump(mode="json") for i in report.issues if i.severity == "error"]
         raise AppError("confirm_blocked", f"还有 {len(errs)} 处需要处理", {"issues": errs})

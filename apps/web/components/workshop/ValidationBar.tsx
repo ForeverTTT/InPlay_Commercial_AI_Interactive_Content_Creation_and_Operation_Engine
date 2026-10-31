@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { useStudio } from "@/lib/store/studio";
 import { focusOn } from "./map/StoryMap";
 
-const DEPTH_HINT = 7;
+const DEPTH_HINT = 7; // 默认值；实际按这个故事的生成参数（最长路线）
 
 /** 从起点到任一结局的最长路线（选择次数） */
 function longestPath(nodes: Record<string, { id: string; is_start?: boolean; is_ending?: boolean }>, edges: { from_node: string; to_node: string }[]): number {
@@ -29,11 +29,12 @@ function longestPath(nodes: Record<string, { id: string; is_start?: boolean; is_
   return start ? go(start.id) : 0;
 }
 
-export function ValidationBar({ mode }: { mode: "full" | "confirm" }) {
+export function ValidationBar({ mode, generating = false }: { mode: "full" | "confirm"; generating?: boolean }) {
   const s = useStudio();
   const [open, setOpen] = useState(false);
   const report = useMemo(() => s.report(mode), [s.nodes, s.edges, s.characters, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const depth = useMemo(() => longestPath(s.nodes, Object.values(s.edges)), [s.nodes, s.edges]);
+  const depthHint = (s.detail?.settings?.depth as number[] | undefined)?.[1] ?? DEPTH_HINT;
   const errors = report.issues.filter((i) => i.severity === "error");
   const warns = report.issues.filter((i) => i.severity === "warn");
   const list = [...errors, ...warns];
@@ -41,6 +42,18 @@ export function ValidationBar({ mode }: { mode: "full" | "confirm" }) {
   const shown = open ? list : list.slice(0, 1);
   const nodes = Object.values(s.nodes);
   const endings = nodes.filter((n) => n.is_ending).length;
+  if (generating) {
+    // 生成中不报结构问题（还没建完的幕自然缺选项），等生成结束再检查
+    const written = nodes.filter((n) => n.content_status === "ready").length;
+    return (
+      <div role="status" className="absolute inset-x-0 bottom-0 z-20 flex h-14 items-center justify-between gap-6 border-t border-line bg-bg0 px-6 text-[13px]">
+        <span className="text-t2">故事线正在生成：每建好一幕，就开始写这一幕的场景；全部完成后再检查结构</span>
+        <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.12em" }}>
+          {nodes.length} SCENES · {written} WRITTEN · {endings} ENDINGS
+        </span>
+      </div>
+    );
+  }
   return (
     <div role="status" className="absolute inset-x-0 bottom-0 z-20 border-t border-line bg-bg0 px-6">
       {open && list.length > 1 && (
@@ -85,10 +98,10 @@ export function ValidationBar({ mode }: { mode: "full" | "confirm" }) {
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-moss" style={{ boxShadow: "0 0 8px var(--moss)" }} />结构没有问题
             </span>
           )}
-          {depth > DEPTH_HINT ? (
+          {depth > depthHint ? (
             <span className="flex shrink-0 items-center gap-2 text-goldtext">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ boxShadow: "inset 0 0 0 1px var(--gold)" }} />
-              最长路线 {depth} 步，建议不超过 {DEPTH_HINT} 步
+              最长路线 {depth} 步，建议不超过 {depthHint} 步
             </span>
           ) : depth > 0 ? <span className="shrink-0 text-t3">最长路线 {depth} 步</span> : null}
         </div>
