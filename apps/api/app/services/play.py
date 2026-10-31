@@ -67,7 +67,7 @@ async def start(pool: asyncpg.Pool, data, player_id: str) -> str:
     return str(row["id"])
 
 
-async def _current_endings(pool: asyncpg.Pool, story_id: str) -> list[str]:
+async def _current_graph(pool: asyncpg.Pool, story_id: str) -> dict:
     try:
         g = await pool.fetchval("""
           select v.graph_json from stories s join story_versions v on v.id = s.current_version_id
@@ -76,6 +76,11 @@ async def _current_endings(pool: asyncpg.Pool, story_id: str) -> list[str]:
         g = None
     if g is None:
         raise not_found("这个故事已经下架，或者不存在")
+    return g
+
+
+async def _current_endings(pool: asyncpg.Pool, story_id: str) -> list[str]:
+    g = await _current_graph(pool, story_id)
     return [n["id"] for n in g["nodes"] if n.get("is_ending")]
 
 
@@ -94,15 +99,31 @@ async def ending_shares(pool: asyncpg.Pool, story_id: str) -> dict:
 
 
 async def progress(pool: asyncpg.Pool, story_id: str, player_id: str | None) -> dict:
-    """这个玩家在这个故事里到达过的结局（任何一局都算，包括回退局；只保留当前版本里还在的结局）。"""
-    ids = await _current_endings(pool, story_id)
+    """这个玩家在这个故事里的记录（任何一局都算，包括回退局；只保留当前版本里还在的节点和边）：
+    endings 到达过的结局；visited_nodes / visited_edges 走过的场景和选择（"我玩过的"故事地图高亮用）；
+    sessions 最近 50 局的记录。"""
+    g = await _current_graph(pool, story_id)
+    node_ids = {n["id"] for n in g["nodes"]}
+    ending_ids = {n["id"] for n in g["nodes"] if n.get("is_ending")}
+    edge_of = {(e["from"], e["to"]): e["id"] for e in g["edges"]}
     if player_id is None:
-        return {"endings": []}
+        return {"endings": [], "visited_nodes": [], "visited_edges": [], "sessions": []}
     rows = await pool.fetch("""
-      select distinct ending_node from play_sessions
-      where story_id = $1::uuid and player_id = $2::uuid and status = 'completed' and ending_node = any($3::uuid[])""",
-        story_id, player_id, ids)
-    return {"endings": [str(r["ending_node"]) for r in rows]}
+      select id, started_at, status, ending_node, path, nodes_visited, duration_ms, parent_session_id is not null as rewind
+      from play_sessions where story_id = $1::uuid and player_id = $2::uuid
+      order by started_at desc limit 50""", story_id, player_id)
+    endings, nodes, edges = set(), set(), set()
+    for r in rows:
+        path = [str(x) for x in r["path"]]
+        nodes.update(x for x in path if x in node_ids)
+        edges.update(edge_of[(a, b)] for a, b in zip(path, path[1:]) if (a, b) in edge_of)
+        if r["status"] == "completed" and r["ending_node"] and str(r["ending_node"]) in ending_ids:
+            endings.add(str(r["ending_node"]))
+    return {"endings": sorted(endings), "visited_nodes": sorted(nodes), "visited_edges": sorted(edges),
+            "sessions": [{"id": str(r["id"]), "started_at": r["started_at"].isoformat(), "status": r["status"],
+                          "ending_node": str(r["ending_node"]) if r["ending_node"] else None,
+                          "nodes": r["nodes_visited"], "duration_ms": r["duration_ms"], "rewind": r["rewind"]}
+                         for r in rows]}
 
 
 async def _version_sets(pool, version_id: str):

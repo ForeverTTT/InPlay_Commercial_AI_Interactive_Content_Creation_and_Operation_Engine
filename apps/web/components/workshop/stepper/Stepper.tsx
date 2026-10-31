@@ -8,18 +8,19 @@ export function Stepper({ current, max, onPick, badge }: { current: Step; max: S
   const ci = stepIndex(current);
   const mi = stepIndex(max);
   return (
-    <ol aria-label="创作步骤" className="m-0 flex list-none items-center gap-[30px] p-0">
+    // 窄屏（< 1280）只有当前步骤显示名称，其他步骤只显示罗马数字（悬停看名称），避免文字竖着折行
+    <ol aria-label="创作步骤" className="m-0 flex list-none items-center gap-5 p-0 xl:gap-[30px]">
       {STEPS.map((s, i) => {
         const reachable = i <= mi || (s.key === "publish" && mi >= 2);
         const on = i === ci;
         return (
           <li key={s.key}>
-            <button disabled={!reachable} onClick={() => onPick(s.key)} aria-current={on ? "step" : undefined}
-              className={clsx("relative flex items-baseline gap-2 py-1.5 text-[13px] transition-colors duration-fast",
+            <button disabled={!reachable} onClick={() => onPick(s.key)} aria-current={on ? "step" : undefined} title={s.label} aria-label={s.label}
+              className={clsx("relative flex items-baseline gap-2 whitespace-nowrap py-1.5 text-[13px] transition-colors duration-fast",
                 on ? "text-t1" : reachable ? "text-t3 hover:text-t1" : "text-t4")}
               style={{ letterSpacing: "0.16em", fontWeight: 400 }}>
               <span className={clsx("font-display text-sm", reachable ? "text-goldtext" : "text-t4")} style={{ fontWeight: 700, letterSpacing: 0 }}>{roman(i + 1)}</span>
-              {s.label}
+              <span className={clsx(!on && "hidden xl:inline")}>{s.label}</span>
               {on && <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gold" style={{ boxShadow: "0 0 8px var(--gold)" }} />}
               {s.key === "visual" && !!badge && (
                 <span className="num absolute -right-5 -top-1.5 min-w-[16px] px-1 text-center text-[10px] leading-[14px] text-goldtext" style={{ boxShadow: "0 0 0 1px var(--gold)" }}>{badge}</span>

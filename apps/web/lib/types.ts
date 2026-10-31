@@ -182,3 +182,12 @@ export interface Overview {
 }
 
 export type Range = "today" | "7d" | "30d" | "all";
+
+/** "我玩过的"：一个玩家在一个故事里的记录（只含当前版本里还在的节点和边） */
+export interface PlayProgress {
+  endings: string[];
+  visited_nodes: string[];
+  visited_edges: string[];
+  sessions: { id: string; started_at: string; status: "playing" | "completed" | "abandoned" | "dropped";
+    ending_node: string | null; nodes: number; duration_ms: number | null; rewind: boolean }[];
+}

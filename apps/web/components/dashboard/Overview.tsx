@@ -235,7 +235,7 @@ export function MyPlays() {
             genre: "", tagline: "", tone: "", start_title: null, cast: [], cast_count: 0, still_url: null };
           return (
             <div key={p.story.id}>
-              <StoryCard card={card} href={`/play/${p.story.id}?src=direct`} stats={false} />
+              <StoryCard card={card} href={`/dashboard/plays/${p.story.id}`} stats={false} cta="RECORD" label={`查看《${p.story.title}》的游玩记录`} />
               <p className="mt-3.5 text-sm text-t2">已解锁 <span className="font-display text-base text-goldtext" style={{ fontWeight: 700 }}>{p.endings_reached}</span> / {p.endings_total ?? "—"} 个结局</p>
               <p className="font-mono text-[11px] text-t3">{timeAgo(p.last_played_at)}</p>
             </div>

@@ -39,7 +39,8 @@ function LoginForm() {
 
   return (
     <AuthShell title="登录" subtitle="登录后可以创作故事、查看自己作品的数据"
-      footer={<>还没有账号？<Link href={`/register?next=${encodeURIComponent(next)}`} className="text-goldtext hover:text-goldhi">注册</Link></>}>
+      switchTo={{ lead: "第一次来 InPlay？", note: "注册后就能创作、发布自己的互动故事", action: "创建账号", en: "SIGN UP",
+        href: `/register?next=${encodeURIComponent(next)}` }}>
       <form onSubmit={submit} className="space-y-7">
         <Field label="用户名或邮箱">
           <Input value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" autoFocus maxLength={120} />

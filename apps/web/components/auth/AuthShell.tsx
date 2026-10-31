@@ -1,23 +1,46 @@
 "use client";
 // 账号页面的统一外框 + 受保护页面的登录守卫
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Skeleton } from "@/components/ui/Decor";
 import { useIdentity } from "@/lib/identity/IdentityProvider";
 import { ThemeToggle, Wordmark } from "@/components/ui/Brand";
 
-export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
+/** 卡片下方的切换入口（登录 ↔ 注册 ↔ 找回密码）：一条玻璃横条，左边一句话，右边一个按钮 */
+export interface AuthSwitch { lead: string; note: string; action: string; en: string; href: string }
+
+export function AuthShell({ title, subtitle, children, switchTo }: { title: string; subtitle?: string; children: ReactNode; switchTo?: AuthSwitch }) {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center px-6 contour fade-in">
       <div className="pointer-events-none absolute inset-0 vignette" />
-      <div className="absolute left-16 right-16 top-0 flex h-20 items-center justify-between"><Wordmark /><ThemeToggle /></div>
+      <div className="absolute left-16 right-16 top-0 flex h-20 items-center justify-between">
+        <Wordmark />
+        <div className="flex items-center gap-4">
+          <Link href="/" className="btn-glass h-10 gap-2 px-4 text-[13px] text-t2"><ArrowLeft size={15} strokeWidth={1.5} />返回首页</Link>
+          <ThemeToggle />
+        </div>
+      </div>
       <div className="glass relative w-full max-w-[440px] px-10 py-10 rise">
         <span className="kicker">INPLAY · ACCOUNT</span>
         <h1 className="mt-3 font-serif text-xl text-t1" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>{title}</h1>
         {subtitle && <p className="mt-2 text-sm text-t2">{subtitle}</p>}
         <div className="mt-8">{children}</div>
       </div>
-      {footer && <div className="relative mt-6 text-sm text-t2">{footer}</div>}
+      {switchTo && (
+        <div className="glass-flat relative mt-5 flex w-full max-w-[440px] items-center justify-between gap-6 px-10 py-5 rise" style={{ animationDelay: "120ms" }}>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="font-serif text-[15px] text-t1" style={{ fontWeight: 700, letterSpacing: "0.04em" }}>{switchTo.lead}</span>
+            <span className="text-xs text-t3">{switchTo.note}</span>
+          </div>
+          <Link href={switchTo.href} className="btn-line group h-10 shrink-0 gap-2.5 px-4 text-[13px]">
+            {switchTo.action}
+            <span className="font-display text-[10px] opacity-60" style={{ fontWeight: 700, letterSpacing: "0.24em" }}>{switchTo.en}</span>
+            <ArrowRight size={14} strokeWidth={1.5} className="transition-transform duration-fast group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+      )}
     </main>
   );
 }

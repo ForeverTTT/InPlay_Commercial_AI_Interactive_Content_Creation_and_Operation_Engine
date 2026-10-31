@@ -33,6 +33,17 @@ export function CornerMarks({ show = true, size = 10, color = "var(--gold)", ins
   );
 }
 
+/** 加载圆环：暗金弧线绕圈（系统开启"减少动态效果"时变成慢速呼吸） */
+export function LoadingRing({ size = 40, className }: { size?: number; className?: string }) {
+  return (
+    <svg role="progressbar" aria-label="加载中" width={size} height={size} viewBox="0 0 48 48" className={clsx("loading-ring", className)}>
+      <circle cx="24" cy="24" r="20" fill="none" style={{ stroke: "var(--line-2)" }} strokeWidth="2" />
+      <circle cx="24" cy="24" r="20" fill="none" style={{ stroke: "var(--gold)", filter: "drop-shadow(0 0 4px var(--gold))" }}
+        strokeWidth="2" strokeLinecap="round" strokeDasharray="34 92" />
+    </svg>
+  );
+}
+
 export function Skeleton({ className }: { className?: string }) {
   return <div className={clsx("shimmer rounded-sm", className)} />;
 }

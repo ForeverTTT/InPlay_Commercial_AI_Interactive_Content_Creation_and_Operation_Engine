@@ -30,11 +30,11 @@ export function Home({ hot }: { hot: CommunityCard[] }) {
   // 三联剧照：不同作品的封面 + 第一部作品里的另一张场景图；标签是类型（旧作品没有类型就用片名）
   const stills = useMemo(() => {
     const label = (c: CommunityCard) => c.genre || c.title;
-    const list: { src: string | null; label: string }[] = [];
-    if (hot[0]) list.push({ src: hot[0].cover_url, label: label(hot[0]) });
-    if (hot[0]?.still_url) list.push({ src: hot[0].still_url, label: label(hot[0]) });
-    for (const c of hot.slice(1)) if (list.length < 3) list.push({ src: c.cover_url, label: label(c) });
-    while (list.length < 3) list.push({ src: null, label: "" });
+    const list: Still[] = [];
+    if (hot[0]) list.push({ src: hot[0].cover_url, label: label(hot[0]), id: hot[0].id, title: hot[0].title });
+    if (hot[0]?.still_url) list.push({ src: hot[0].still_url, label: label(hot[0]), id: hot[0].id, title: hot[0].title });
+    for (const c of hot.slice(1)) if (list.length < 3) list.push({ src: c.cover_url, label: label(c), id: c.id, title: c.title });
+    while (list.length < 3) list.push({ src: null, label: "", id: null, title: "" });
     return list.slice(0, 3);
   }, [hot]);
 
@@ -52,23 +52,51 @@ export function Home({ hot }: { hot: CommunityCard[] }) {
   );
 }
 
-function BrandHero({ stills, featured }: { stills: { src: string | null; label: string }[]; featured: CommunityCard[] }) {
+type Still = { src: string | null; label: string; id: string | null; title: string };
+
+function BrandHero({ stills, featured }: { stills: Still[]; featured: CommunityCard[] }) {
+  const router = useRouter();
+  const [hover, setHover] = useState<number | null>(null);
   return (
     <section aria-label="InPlay 介绍" className="relative h-[820px] overflow-hidden">
-      <div aria-hidden className="absolute bottom-0 left-[40%] right-0 top-0 grid grid-cols-3 gap-1.5">
-        {stills.map((s, i) => (
-          <div key={i} className="relative overflow-hidden" style={{ marginTop: i * 64 }}>
-            <Photo src={s.src} className="absolute inset-0" position="50% 35%" />
-            {s.label && (
-              <span className="absolute bottom-[132px] left-4 font-mono text-[10px]" style={{ letterSpacing: "0.16em", color: "#d9d0bf" }}>
-                REEL {String(i + 1).padStart(2, "0")} · {s.label}
-              </span>
-            )}
-          </div>
-        ))}
+      {/* 三联剧照：鼠标移到哪一幕，那一幕就展开、提亮，其他两幕让开；点击进入游玩 */}
+      <div className="absolute bottom-0 left-[40%] right-0 top-0 flex gap-1.5" onMouseLeave={() => setHover(null)}>
+        {stills.map((s, i) => {
+          const on = hover === i;
+          const Tag = s.id ? "button" : "div";
+          return (
+            <Tag key={i} type={s.id ? "button" : undefined} aria-label={s.id ? `游玩《${s.title}》` : undefined}
+              onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)}
+              onClick={s.id ? () => router.push(`/play/${s.id}?src=community`) : undefined}
+              className={clsx("group relative min-w-0 overflow-hidden text-left outline-none", s.id && "cursor-pointer")}
+              style={{ marginTop: i * 64, flexGrow: on ? 2.3 : hover === null ? 1 : 0.75, flexBasis: 0,
+                transition: "flex-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1)" }}>
+              <Photo src={s.src} className="absolute inset-0" position="50% 35%"
+                imgClassName="transition-[transform,filter] duration-[900ms] ease-out"
+                style={{ transform: on ? "scale(1.04)" : "scale(1)", filter: on ? "brightness(1.12)" : hover !== null ? "brightness(0.7)" : undefined,
+                  transition: "transform 900ms ease-out, filter 700ms ease-out" }} />
+              {s.label && (
+                <span className="absolute bottom-[132px] left-4 right-4 z-20 flex flex-col gap-2">
+                  <span className="font-mono text-[10px]" style={{ letterSpacing: "0.16em", color: "#d9d0bf" }}>
+                    REEL {String(i + 1).padStart(2, "0")} · {s.label}
+                  </span>
+                  {s.id && (
+                    <span className="flex items-center gap-3 transition-[opacity,transform] duration-500"
+                      style={{ opacity: on ? 1 : 0, transform: on ? "translateY(0)" : "translateY(8px)" }}>
+                      <span className="truncate font-serif text-[22px] text-[#f3ecdf]" style={{ fontWeight: 900, letterSpacing: "0.06em", textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}>{s.title}</span>
+                      <span className="shrink-0 font-display text-[11px] text-[#e3c27f]" style={{ fontWeight: 700, letterSpacing: "0.3em" }}>PLAY ›</span>
+                    </span>
+                  )}
+                </span>
+              )}
+              <span aria-hidden className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-500"
+                style={{ opacity: on ? 1 : 0, boxShadow: "inset 0 0 0 1px rgba(201,163,91,0.55)" }} />
+            </Tag>
+          );
+        })}
       </div>
-      <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(to right, rgb(var(--scrim-rgb)) 0%, rgb(var(--scrim-rgb)) 40%, rgba(var(--scrim-rgb),0.55) 52%, rgba(var(--scrim-rgb),0.1) 72%, rgba(var(--scrim-rgb),0.25) 100%)" }} />
-      <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(var(--scrim-rgb),0.85) 0%, rgba(var(--scrim-rgb),0) 16%, rgba(var(--scrim-rgb),0) 58%, rgb(var(--scrim-rgb)) 100%)" }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to right, rgb(var(--scrim-rgb)) 0%, rgb(var(--scrim-rgb)) 40%, rgba(var(--scrim-rgb),0.55) 52%, rgba(var(--scrim-rgb),0.1) 72%, rgba(var(--scrim-rgb),0.25) 100%)" }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(var(--scrim-rgb),0.85) 0%, rgba(var(--scrim-rgb),0) 16%, rgba(var(--scrim-rgb),0) 58%, rgb(var(--scrim-rgb)) 100%)" }} />
 
       <div className="absolute left-16 top-[168px] flex max-w-[640px] flex-col gap-[22px]">
         <div className="flex items-center gap-4">

@@ -1,6 +1,7 @@
 "use client";
 // 顶栏（界面设计 5.2）：左 InPlay 字标；中 发现 / 创作 / 看板（当前项暗金下划线）；右 深浅切换 + 登录注册或头像。
 // 首页上透明叠在画面上（overlay），滚动后变成实底；看板等页面是实底加底部细线。
+// 首页上的当前项跟着滚动位置走：滚到创作台是"创作"，其他位置是"发现"；点击时平滑滚动过去，不跳转。
 import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,9 +13,9 @@ import { MySidebar } from "./MySidebar";
 
 export { Wordmark };
 
-function NavLink({ href, active, children }: { href: string; active: boolean; children: string }) {
+function NavLink({ href, active, children, onClick }: { href: string; active: boolean; children: string; onClick?: (e: React.MouseEvent) => void }) {
   return (
-    <Link href={href} aria-current={active ? "page" : undefined}
+    <Link href={href} aria-current={active ? "page" : undefined} onClick={onClick}
       className={clsx("relative py-2 text-sm transition-colors duration-fast", active ? "text-t1" : "text-t3 hover:text-t1")}
       style={{ letterSpacing: "0.24em", fontWeight: 400 }}>
       {children}
@@ -38,14 +39,39 @@ export function TopBar({ overlay = false }: { overlay?: boolean; solid?: boolean
   }, [overlay]);
   const floating = overlay && !scrolled;
   const onDash = path?.startsWith("/dashboard") ?? false;
+  const onHome = path === "/";
+  // 首页滚动位置：创作台占住屏幕中线时高亮"创作"
+  const [section, setSection] = useState<"discover" | "create">("discover");
+  useEffect(() => {
+    if (!onHome) return;
+    const on = () => {
+      const el = document.getElementById("create");
+      if (!el) return;
+      const r = el.getBoundingClientRect(), mid = window.innerHeight / 2;
+      setSection(r.top <= mid && r.bottom > mid ? "create" : "discover");
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
+  }, [onHome]);
+  /** 首页上点导航：平滑滚动到对应位置（其他页面照常跳到首页） */
+  const glide = (id: "top" | "create") => (e: React.MouseEvent) => {
+    if (!onHome) return;
+    e.preventDefault();
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (id === "top") window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+    else document.getElementById("create")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+    history.replaceState(null, "", id === "top" ? "/" : "/#create");
+  };
   return (
     <>
       <header className={clsx("left-0 right-0 top-0 z-30 flex items-center justify-between gap-6 px-16 transition-colors duration-mid",
         overlay ? "fixed" : "sticky", floating ? "h-20 border-b border-transparent bg-transparent" : "h-[76px] border-b border-line bg-bg0")}>
         <Wordmark size={22} />
         <nav aria-label="主导航" className="absolute left-1/2 flex -translate-x-1/2 items-center gap-11">
-          <NavLink href="/" active={path === "/"}>发现</NavLink>
-          <NavLink href="/#create" active={false}>创作</NavLink>
+          <NavLink href="/" active={onHome && section === "discover"} onClick={glide("top")}>发现</NavLink>
+          <NavLink href="/#create" active={onHome && section === "create"} onClick={glide("create")}>创作</NavLink>
           <NavLink href={user ? "/dashboard" : "/login?next=%2Fdashboard"} active={onDash}>看板</NavLink>
         </nav>
         <div className="flex items-center gap-5">

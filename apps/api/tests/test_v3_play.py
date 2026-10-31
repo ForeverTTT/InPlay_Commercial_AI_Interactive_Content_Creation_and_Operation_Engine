@@ -78,10 +78,13 @@ def test_rewind_progress_shares_and_overview(app):
                                               "branch_node_id": ids["n2"]}).status_code >= 400
 
     # 已解锁结局：回退局也算；没有身份的请求返回空列表，也不下发访客 cookie
-    assert set(v.get(f"/api/play/{sid}/progress").json()["endings"]) == {ids["n1"], ids["n2"]}
+    prog = v.get(f"/api/play/{sid}/progress").json()
+    assert set(prog["endings"]) == {ids["n1"], ids["n2"]}
+    assert set(prog["visited_nodes"]) == {ids["n0"], ids["n1"], ids["n2"]} and set(prog["visited_edges"]) == {ids["e1"], ids["e2"]}
+    assert len(prog["sessions"]) == 2 and sum(x["rewind"] for x in prog["sessions"]) == 1
     anon = new_client(app)
     r = anon.get(f"/api/play/{sid}/progress")
-    assert r.json() == {"endings": []} and "set-cookie" not in r.headers
+    assert r.json()["endings"] == [] and r.json()["sessions"] == [] and "set-cookie" not in r.headers
 
     # 结局占比：只算正式局，回退局不计
     shares = anon.get(f"/api/play/{sid}/endings").json()

@@ -1,7 +1,7 @@
 "use client";
 // 游玩的各个画面（界面设计第 7 节）：标题画面、场景（对白 + 选项）、结局画面、菜单、试玩小地图
 import clsx from "clsx";
-import { Map as MapIcon, Menu as MenuIcon } from "lucide-react";
+import { LogOut, Map as MapIcon, Pause } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FitTitle } from "@/components/ui/Brand";
 import { ArtPlaceholder } from "@/components/ui/Decor";
@@ -33,7 +33,9 @@ export function Backdrop({ url, seed, palette, dim = 0, slow = false }: { url: s
   );
 }
 
-export function TitleScreen({ g, cover, minutes, preview, onStart }: { g: PlayableGraph; cover: string | null; minutes: number | null; preview: boolean; onStart: () => void }) {
+export function TitleScreen({ g, cover, minutes, preview, onStart, resume, onExit }:
+  { g: PlayableGraph; cover: string | null; minutes: number | null; preview: boolean; onStart: () => void;
+    resume?: { title: string; scenes: number; onResume: () => void } | null; onExit?: () => void }) {
   const endings = g.nodes.filter((n) => n.is_ending).length;
   return (
     <div className="absolute inset-0 fade-in">
@@ -46,12 +48,29 @@ export function TitleScreen({ g, cover, minutes, preview, onStart }: { g: Playab
         <h1 className="m-0 font-serif text-3xl text-t1 rise" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>{g.story.title}</h1>
         {g.story.logline && <p className="mt-5 max-w-[640px] text-lg text-t2 rise" style={{ animationDelay: "80ms" }}>{g.story.logline}</p>}
         <p className="num mt-4 text-sm text-t3 rise" style={{ animationDelay: "160ms" }}>约 {minutes ?? 5} 分钟 · {endings} 个结局</p>
-        <button onClick={onStart} autoFocus
-          className="btn-gold mt-10 h-[54px] px-12 text-lg rise"
-          style={{ animationDelay: "240ms" }}>
-          开始
-        </button>
+        {resume ? (
+          <div className="mt-10 flex flex-col items-center gap-4 rise" style={{ animationDelay: "240ms" }}>
+            <div className="flex gap-3.5">
+              <button onClick={resume.onResume} autoFocus className="btn-gold h-[54px] px-10 text-lg">继续游玩</button>
+              <button onClick={onStart} className="btn-glass h-[54px] px-8 text-[15px]">从头开始</button>
+            </div>
+            <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.12em" }}>
+              上次停在「{resume.title}」· 已经过 {resume.scenes} 个场景
+            </span>
+          </div>
+        ) : (
+          <button onClick={onStart} autoFocus
+            className="btn-gold mt-10 h-[54px] px-12 text-lg rise"
+            style={{ animationDelay: "240ms" }}>
+            开始
+          </button>
+        )}
       </div>
+      {onExit && (
+        <button type="button" onClick={onExit} className="btn-glass absolute right-6 top-6 z-20 h-9 gap-2 px-3.5 text-[13px]">
+          <LogOut size={14} strokeWidth={1.5} />退出试玩
+        </button>
+      )}
       <p className="absolute inset-x-0 bottom-6 text-center text-xs text-t3">{preview ? AI_NOTE : `${AI_NOTE} · ${TRACK_NOTE}`}</p>
     </div>
   );
@@ -258,34 +277,54 @@ export function Backlog({ entries, onClose }: { entries: { title: string; segs: 
   );
 }
 
-export function PlayMenu({ open, preview, onResume, onRestart, onLobby, onEdit }:
-  { open: boolean; preview: boolean; onResume: () => void; onRestart: () => void; onLobby: () => void; onEdit: () => void }) {
+/** 暂停菜单（Esc 或左上角暂停键）：正式游玩可以"保存并退出"，下次打开接着玩；试玩可以直接回到编辑 */
+export function PlayMenu({ open, preview, ending = false, onResume, onRestart, onSaveExit, onLobby, onEdit }:
+  { open: boolean; preview: boolean; ending?: boolean; onResume: () => void; onRestart: () => void; onSaveExit: () => void;
+    onLobby: () => void; onEdit: () => void }) {
   if (!open) return null;
   const item = "font-serif text-xl text-t2 transition-colors duration-fast hover:text-goldtext";
   return (
     <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-7 bg-[rgba(var(--scrim-rgb),0.72)] backdrop-blur-[6px] fade-in" style={{ animationDuration: "240ms" }}
-      role="dialog" aria-label="菜单">
-      <span className="tag mb-2">菜单</span>
+      role="dialog" aria-label="已暂停" onClick={(e) => e.stopPropagation()}>
+      <span className="kicker">PAUSED</span>
+      <span className="-mt-4 mb-2 font-serif text-2xl text-t1" style={{ fontWeight: 900, letterSpacing: "0.1em" }}>已暂停</span>
       <button className={item} onClick={onResume} autoFocus>继续</button>
+      {preview
+        ? <button className={item} onClick={onEdit}>退出试玩，回到编辑</button>
+        : !ending && <button className={item} onClick={onSaveExit}>保存进度并退出</button>}
       <button className={item} onClick={onRestart}>重新开始</button>
-      {preview && <button className={item} onClick={onEdit}>回到编辑</button>}
-      <button className={item} onClick={onLobby}>返回大厅</button>
+      {!preview && <button className={clsx(item, "!text-base text-t3")} onClick={onLobby}>不保存，返回大厅</button>}
+      {!preview && !ending && <span className="mt-2 font-mono text-[11px] text-t3" style={{ letterSpacing: "0.12em" }}>进度保存在这台设备上，下次打开这个故事可以接着玩</span>}
     </div>
   );
 }
 
-export function TopIcons({ preview, menu = true, onMenu, onMap }: { preview: boolean; menu?: boolean; onMenu: () => void; onMap: () => void }) {
+export function TopIcons({ preview, menu = true, hints = true, auto = false, onMenu, onMap, onExit }:
+  { preview: boolean; menu?: boolean; hints?: boolean; auto?: boolean; onMenu: () => void; onMap: () => void; onExit?: () => void }) {
   return (
     <>
-      {menu && <button aria-label="菜单（Esc）" title="菜单（Esc）" onClick={onMenu} className="absolute left-6 top-6 z-20 text-t2 transition-colors hover:text-t1">
-        <MenuIcon size={22} strokeWidth={1.5} />
-      </button>}
-      {preview && (
-        <div className="absolute right-6 top-6 z-20 flex items-center gap-4">
-          <span className="px-2 font-mono text-[10px] text-goldtext" style={{ letterSpacing: "0.16em", boxShadow: "0 0 0 1px var(--gold)" }}>PREVIEW · 试玩</span>
-          <button aria-label="地图（M）" title="地图（M）" onClick={onMap} className="text-t2 transition-colors hover:text-t1"><MapIcon size={20} strokeWidth={1.5} /></button>
-        </div>
+      {menu && (
+        <button type="button" aria-label="暂停（Esc）" title="暂停（Esc）" onClick={onMenu}
+          className="btn-glass absolute left-6 top-5 z-20 h-9 gap-2 px-3.5 text-[13px] text-t2">
+          <Pause size={14} strokeWidth={1.75} />暂停
+        </button>
       )}
+      <div className="absolute right-6 top-5 z-20 flex h-9 items-center gap-4">
+        {hints && auto && <span className="px-1.5 font-mono text-[10px] text-goldtext" style={{ letterSpacing: "0.14em", boxShadow: "0 0 0 1px var(--gold)" }}>AUTO</span>}
+        {hints && <span className="pointer-events-none font-mono text-[10px] text-t3" style={{ letterSpacing: "0.14em" }}>L 回看 · A 自动</span>}
+        {preview && (
+          <>
+            {hints && <span aria-hidden className="h-4 w-px bg-line2" />}
+            <span className="px-2 py-0.5 font-mono text-[10px] text-goldtext" style={{ letterSpacing: "0.16em", boxShadow: "0 0 0 1px var(--gold)" }}>PREVIEW · 试玩</span>
+            <button type="button" aria-label="地图（M）" title="地图（M）" onClick={onMap} className="text-t2 transition-colors hover:text-t1"><MapIcon size={18} strokeWidth={1.5} /></button>
+            {onExit && (
+              <button type="button" onClick={onExit} className="btn-glass h-9 gap-2 px-3.5 text-[13px]">
+                <LogOut size={14} strokeWidth={1.5} />退出试玩
+              </button>
+            )}
+          </>
+        )}
+      </div>
     </>
   );
 }

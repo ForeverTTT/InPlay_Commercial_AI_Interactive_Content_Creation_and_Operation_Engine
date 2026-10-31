@@ -1,5 +1,5 @@
 // 埋点 SDK（工程架构设计 11.8）。试玩模式不创建 Tracker。
-// - 恢复 sessionStorage 里同一版本、30 分钟内的会话（刷新页面继续同一局），否则新建
+// - 进度存在 localStorage：同一版本、30 天内、还没结束的局都能继续（暂停退出、刷新、关掉浏览器后回来），否则新建
 // - 队列满 20 条或每 5 秒 flush；页面变为 hidden 时用 sendBeacon 发出剩余事件
 // - heartbeat 每 15 秒一次，只在页面可见时发
 // - 结局页"回到上一个分岔点"：rewind() 开一局回退局（带原来那一局和分岔节点），路线从分岔点接着记
@@ -9,7 +9,7 @@ import { newEventId } from "../identity/identity";
 type Ev = { event_id: string; type: string; node_id?: string; edge_id?: string; seq: number; dwell_ms?: number; client_ts: string };
 interface Saved { sid: string; seq: number; path: string[]; at: number; ended?: boolean }
 
-const RESUME_MS = 30 * 60 * 1000;
+const RESUME_MS = 30 * 24 * 60 * 60 * 1000;
 
 export class Tracker {
   sessionId: string | null = null;
@@ -25,10 +25,10 @@ export class Tracker {
 
   constructor(private opts: { storyId: string; versionId: string; source: string }) {}
 
-  /** 同一版本、30 分钟内、还没结束的会话：返回走过的路径（刷新页面后继续同一局） */
+  /** 同一版本、30 天内、还没结束的会话：返回走过的路径（暂停退出或刷新后继续同一局） */
   static resumable(versionId: string): string[] | null {
     try {
-      const raw = sessionStorage.getItem(`inplay.session.${versionId}`);
+      const raw = localStorage.getItem(`inplay.session.${versionId}`);
       const s: Saved | null = raw ? JSON.parse(raw) : null;
       return s && !s.ended && Date.now() - s.at < RESUME_MS && s.path?.length ? s.path : null;
     } catch {
@@ -43,14 +43,14 @@ export class Tracker {
   private save(extra: Partial<Saved> = {}) {
     if (!this.sessionId) return;
     try {
-      sessionStorage.setItem(this.key(), JSON.stringify({ sid: this.sessionId, seq: this.seq, path: this.path, at: Date.now(), ...extra }));
-    } catch { /* sessionStorage 不可用就不恢复 */ }
+      localStorage.setItem(this.key(), JSON.stringify({ sid: this.sessionId, seq: this.seq, path: this.path, at: Date.now(), ...extra }));
+    } catch { /* localStorage 不可用就不恢复 */ }
   }
 
   async start(rewind?: { parent_session_id: string; branch_node_id: string }): Promise<void> {
     this.resumedPath = [];
     if (!rewind) try {
-      const raw = sessionStorage.getItem(this.key());
+      const raw = localStorage.getItem(this.key());
       const s: Saved | null = raw ? JSON.parse(raw) : null;
       if (s && !s.ended && Date.now() - s.at < RESUME_MS) {
         this.sessionId = s.sid;
@@ -134,7 +134,7 @@ export class Tracker {
     this.enteredAt = performance.now();
     await this.flush();
     try {
-      sessionStorage.removeItem(this.key());
+      localStorage.removeItem(this.key());
     } catch { /* 忽略 */ }
     this.stopTimers();
     this.sessionId = null;
@@ -147,7 +147,7 @@ export class Tracker {
     await this.flush();
     const old = this.sessionId;
     try {
-      sessionStorage.removeItem(this.key());
+      localStorage.removeItem(this.key());
     } catch { /* 忽略 */ }
     if (old) await play.end(old).catch(() => undefined);
     this.sessionId = null;
@@ -162,6 +162,17 @@ export class Tracker {
     if (this.hbTimer) clearInterval(this.hbTimer);
     document.removeEventListener("visibilitychange", this.onHide);
     window.removeEventListener("pagehide", this.onPageHide);
+  }
+
+  /** 暂停并退出：把排队的事件发出去，进度留在本机，下次打开可以继续 */
+  async pause(): Promise<void> {
+    this.save();
+    await this.flush();
+  }
+
+  /** 放弃本机保存的进度（从头开始） */
+  static forget(versionId: string) {
+    try { localStorage.removeItem(`inplay.session.${versionId}`); } catch { /* 忽略 */ }
   }
 
   dispose() {

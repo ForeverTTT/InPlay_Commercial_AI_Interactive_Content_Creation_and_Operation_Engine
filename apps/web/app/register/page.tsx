@@ -1,6 +1,5 @@
 "use client";
 // 注册：用户名 + 邮箱验证码 + 密码
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AuthShell, EMAIL_RE, USERNAME_RE, passwordProblem, safeNext, useCountdown } from "@/components/auth/AuthShell";
@@ -71,7 +70,8 @@ function RegisterForm() {
 
   return (
     <AuthShell title="注册" subtitle="用邮箱验证码注册，之后用用户名或邮箱登录"
-      footer={<>已经有账号？<Link href={`/login?next=${encodeURIComponent(next)}`} className="text-goldtext hover:text-goldhi">登录</Link></>}>
+      switchTo={{ lead: "已经有账号了？", note: "直接登录，回到你的故事和看板", action: "去登录", en: "SIGN IN",
+        href: `/login?next=${encodeURIComponent(next)}` }}>
       <form onSubmit={submit} className="space-y-6">
         <Field label="用户名" hint="3–20 个字：中文、字母、数字、下划线">
           <Input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus maxLength={20} />

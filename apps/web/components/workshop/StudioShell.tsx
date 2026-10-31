@@ -54,7 +54,7 @@ function TitleEdit() {
       onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setEditing(false); }}
       className="underline-input h-8 w-[320px] font-serif text-lg" aria-label="故事标题" />;
   return (
-    <button onClick={() => s.brief && setEditing(true)} title="点击修改标题" className="block max-w-[360px] truncate font-serif text-base leading-tight text-t1 transition-colors hover:text-goldtext"
+    <button onClick={() => s.brief && setEditing(true)} title="点击修改标题" className="block max-w-full truncate xl:max-w-[360px] font-serif text-base leading-tight text-t1 transition-colors hover:text-goldtext"
       style={{ fontWeight: 700, letterSpacing: "0.06em" }}>
       {title}
     </button>
@@ -219,7 +219,8 @@ export function StudioShell({ id }: { id: string }) {
   return (
     <div className="fixed inset-0 flex flex-col bg-bg0 fade-in">
       {/* —— 顶栏 —— */}
-      <header className="relative z-30 flex h-16 shrink-0 items-center justify-between gap-6 border-b border-line bg-bg0 px-6">
+      {/* 三栏网格：中间步骤条始终居中，两边窄屏时收缩（标题截断、简介和场记隐藏），不会挤压步骤条 */}
+      <header className="relative z-30 grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 border-b border-line bg-bg0 px-6">
         <div className="flex min-w-0 items-center gap-4">
           <Link href="/" aria-label="返回首页" className="flex shrink-0 items-center gap-2 text-t1 transition-opacity hover:opacity-80">
             <LogoMark size={20} />
@@ -229,11 +230,11 @@ export function StudioShell({ id }: { id: string }) {
           <div className="min-w-0">
             <TitleEdit />
             <motion.p initial={fromLobby ? { y: 120, opacity: 0, fontSize: "20px" } : false} animate={{ y: 0, opacity: 1, fontSize: "11px" }}
-              transition={{ duration: 0.48, ease: [0.2, 0.8, 0.2, 1] }} className="max-w-[360px] truncate font-serif text-[11px] leading-tight text-t3" title={detail?.story.idea}>
+              transition={{ duration: 0.48, ease: [0.2, 0.8, 0.2, 1] }} className="hidden max-w-[360px] truncate font-serif text-[11px] leading-tight text-t3 xl:block" title={detail?.story.idea}>
               {detail?.story.idea}
             </motion.p>
           </div>
-          <span className="shrink-0 font-mono text-[10px] text-t3" style={{ letterSpacing: "0.16em" }}>
+          <span className="hidden shrink-0 font-mono text-[10px] text-t3 min-[1400px]:inline" style={{ letterSpacing: "0.16em" }}>
             {published ? `V${detail!.current_version!.version_no}` : "DRAFT"} · {generating ? "WRITING" : "SAVED"}
           </span>
         </div>
@@ -241,7 +242,7 @@ export function StudioShell({ id }: { id: string }) {
           <Stepper current={step} max={maxStep(stage)} onPick={go} badge={step !== "visual" ? needRedraw : 0} />
           <div className="absolute top-[46px] h-4"><ProgressLine /></div>
         </div>
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center justify-end gap-2.5">
           {unpublished && <UnpublishedBadge />}
           <ViewToggle view={view} dataEnabled={published} onChange={(v) => params.set({ view: v === "data" ? "data" : null, focus: null })} />
           <ThemeToggle size={38} />

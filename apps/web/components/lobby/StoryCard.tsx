@@ -31,14 +31,16 @@ export function zoomTo(el: HTMLElement | null, cover: string | null, href: strin
   setTimeout(() => img.remove(), 15000); // 兜底：游玩页面挂载时会主动移除
 }
 
-export function StoryCard({ card, extra, href, stats = true, reel, highlight = false }:
-  { card: CommunityCard; extra?: React.ReactNode; href?: string; stats?: boolean; reel?: number; highlight?: boolean }) {
+export function StoryCard({ card, extra, href, stats = true, reel, highlight = false, cta = "PLAY", label }:
+  { card: CommunityCard; extra?: React.ReactNode; href?: string; stats?: boolean; reel?: number; highlight?: boolean;
+    /** 悬停时右下角的提示词，和按钮的读屏名称（"我玩过的"里是查看记录） */
+    cta?: string; label?: string }) {
   const router = useRouter();
   const cover = useRef<HTMLDivElement>(null);
   const target = href ?? `/play/${card.id}?src=community`;
   return (
     <button onClick={() => zoomTo(cover.current, card.cover_url, target, router.push)}
-      className="group relative block w-full text-left" aria-label={`游玩 ${card.title}`}>
+      className="group relative block w-full text-left" aria-label={label ?? `游玩 ${card.title}`}>
       <div ref={cover} className="relative aspect-[2/3] overflow-hidden bg-bg2"
         style={{ boxShadow: `0 0 0 1px ${highlight ? "var(--gold)" : "var(--line-2)"}, 0 30px 60px var(--shadow)` }}>
         {card.cover_url
@@ -65,7 +67,7 @@ export function StoryCard({ card, extra, href, stats = true, reel, highlight = f
               {stats && card.plays ? ` · ${compact(card.plays)} 游玩` : ""}
             </span>
             <span className={clsx("shrink-0 whitespace-nowrap transition-opacity duration-fast", highlight ? "opacity-100" : "opacity-0 group-hover:opacity-100")}
-              style={{ color: "#e3c27f", letterSpacing: "0.16em" }}>PLAY ›</span>
+              style={{ color: "#e3c27f", letterSpacing: "0.16em" }}>{cta} ›</span>
           </span>
         </div>
       </div>

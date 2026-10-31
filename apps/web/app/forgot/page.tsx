@@ -1,6 +1,5 @@
 "use client";
 // 找回密码：邮箱验证码 + 新密码（改完后所有设备上的登录都会失效）
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthShell, EMAIL_RE, passwordProblem, useCountdown } from "@/components/auth/AuthShell";
@@ -57,7 +56,7 @@ export default function ForgotPage() {
 
   return (
     <AuthShell title="重设密码" subtitle="改完后，所有设备上的登录都会失效"
-      footer={<Link href="/login" className="text-goldtext hover:text-goldhi">返回登录</Link>}>
+      switchTo={{ lead: "想起密码了？", note: "回到登录页，用原来的密码登录", action: "返回登录", en: "SIGN IN", href: "/login" }}>
       {done ? <p className="text-sm text-moss">密码已重设，正在跳转到登录……</p> : (
         <form onSubmit={submit} className="space-y-6">
           <Field label="注册时用的邮箱">

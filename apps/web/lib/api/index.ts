@@ -1,7 +1,7 @@
 // 每个模块导出强类型函数（工程架构设计 11.2）
 import type {
   CharacterProfile, CommunityCard, DraftSnapshot, EdgeRow, GraphEdge, GraphNode, JobOut, MapData, MyPlay, MyStory,
-  NodeRow, Overview, Playable, PublishCheck, Range, StoryDetail, Summary, ValidationReport, VersionOut, Visibility,
+  NodeRow, Overview, Playable, PlayProgress, PublishCheck, Range, StoryDetail, Summary, ValidationReport, VersionOut, Visibility,
 } from "../types";
 import { api, beacon } from "./client";
 
@@ -103,8 +103,8 @@ export const play = {
     api<{ session_id: string }>("/play/sessions", { method: "POST", json: { story_id, version_id, source, ...rewind } }),
   /** 各结局占已完成正式局的比例（公开的汇总数字） */
   endingShares: (sid: string) => api<{ completed: number; endings: Record<string, number | null> }>(`/play/${sid}/endings`),
-  /** 当前玩家在这个故事里已解锁的结局 */
-  progress: (sid: string) => api<{ endings: string[] }>(`/play/${sid}/progress`),
+  /** 当前玩家在这个故事里的记录：已解锁的结局、走过的场景和选择、最近的局 */
+  progress: (sid: string) => api<PlayProgress>(`/play/${sid}/progress`),
   events: (sid: string, events: unknown[], keepalive = false) =>
     api<{ accepted: number; duplicates: number }>(`/play/sessions/${sid}/events`, {
       method: "POST", json: { events }, keepalive }),
