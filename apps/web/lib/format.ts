@@ -28,18 +28,20 @@ export function timeAgo(iso: string): string {
   return `${Math.floor(d / 86400)} 天前`;
 }
 
-/** 数据渐变（冷 → 暖）：占比从低到高（界面设计 4.1） */
-const STOPS = [
-  [0x3e, 0x5c, 0x6e],
-  [0x6f, 0xa8, 0xa8],
-  [0xc8, 0xa4, 0x64],
-  [0xc2, 0x55, 0x3f],
-];
+/** 数据渐变（冷 → 暖）：占比从低到高（界面设计 4.1）。用主题变量混色，深浅模式自动换一套 */
+const STOPS = ["var(--data-0)", "var(--data-1)", "var(--data-2)", "var(--data-3)"];
 export function dataColor(t: number | null | undefined): string {
-  if (t === null || t === undefined || Number.isNaN(t)) return "var(--line)";
+  if (t === null || t === undefined || Number.isNaN(t)) return "var(--line-2)";
   const x = Math.max(0, Math.min(1, t)) * (STOPS.length - 1);
   const i = Math.min(STOPS.length - 2, Math.floor(x));
-  const f = x - i;
-  const c = STOPS[i].map((v, k) => Math.round(v + (STOPS[i + 1][k] - v) * f));
-  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+  const f = Math.round((x - i) * 100);
+  return `color-mix(in srgb, ${STOPS[i + 1]} ${f}%, ${STOPS[i]})`;
+}
+
+/** 罗马数字（Cinzel 用）：1 → I */
+export function roman(n: number): string {
+  const m: [number, string][] = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let out = "";
+  for (const [v, s] of m) while (n >= v) { out += s; n -= v; }
+  return out;
 }

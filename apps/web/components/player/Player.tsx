@@ -6,13 +6,37 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState, Skeleton } from "@/components/ui/Decor";
+import { TopToast } from "@/components/ui/Misc";
 import { ApiError, community, play as playApi, stories } from "@/lib/api";
+import { ACT_NAMES, roman } from "@/lib/format";
 import * as E from "@/lib/player/engine";
 import { Tracker } from "@/lib/tracking/tracker";
 import { COVER_KEY } from "../lobby/StoryCard";
-import { Backdrop, ChoiceList, Dialogue, EndingScreen, PlayMenu, PreviewMiniMap, TitleScreen, TopIcons } from "./Screens";
+import { ActCard, Backdrop, Backlog, ChoiceList, Dialogue, EndingScreen, PlayMenu, PreviewMiniMap, TitleScreen, TopIcons, type EndingInfo } from "./Screens";
+
+const actLabel = (act?: string | null) => (act && ACT_NAMES[act] ? { en: `ACT ${roman(Number(act.replace("act", "")))}`, zh: ACT_NAMES[act] } : null);
+
+/** 已解锁的结局：记在本机，打开故事时再和服务端记录的（这个账号或访客在任何一局到达过的）合并 */
+const unlockedKey = (sid: string) => `inplay.endings.${sid}`;
+function readUnlocked(sid: string): string[] {
+  try { return JSON.parse(localStorage.getItem(unlockedKey(sid)) ?? "[]"); } catch { return []; }
+}
+function addUnlocked(sid: string, id: string) {
+  try { localStorage.setItem(unlockedKey(sid), JSON.stringify([...new Set([...readUnlocked(sid), id])])); } catch { /* 忽略 */ }
+}
+
+/** 结局占比至少要有这么多已完成的局才显示"你和 N% 的玩家" */
+const MIN_SHARE_SAMPLE = 5;
+
+/** 从 from 出发能不能走到 target */
+function reaches(g: E.PlayableGraph, from: string, target: string, seen = new Set<string>()): boolean {
+  if (from === target) return true;
+  if (seen.has(from)) return false;
+  seen.add(from);
+  return E.choices(g, from).some((e) => reaches(g, e.to, target, seen));
+}
 
 type Loaded = { g: E.PlayableGraph; versionId: string | null; isAuthor: boolean; minutes: number | null; cover: string | null };
 
@@ -32,6 +56,13 @@ export function Player({ storyId }: { storyId: string }) {
   const [black, setBlack] = useState(true);
   const [menu, setMenu] = useState(false);
   const [map, setMap] = useState(false);
+  const [backlog, setBacklog] = useState(false);
+  const [auto, setAuto] = useState(false);
+  const [act, setAct] = useState<{ en: string; zh: string } | null>(null);
+  const [untracked, setUntracked] = useState(false);
+  const [shares, setShares] = useState<{ completed: number; endings: Record<string, number | null> } | null>(null);
+  const [toast, setToast] = useState<{ text: string; tone: "info" | "warn"; at: number } | null>(null);
+  const startedAt = useRef(Date.now());
   const tracker = useRef<Tracker | null>(null);
 
   // —— 加载 ——
@@ -54,6 +85,10 @@ export function Player({ storyId }: { storyId: string }) {
         }
         if (cancelled) return;
         setData(loaded);
+        // 换设备或清了浏览器数据：从服务端补回已解锁的结局
+        if (!preview) void playApi.progress(storyId).then((r) => r.endings.forEach((id) => addUnlocked(storyId, id))).catch(() => undefined);
+        // 结局占比先取一次：到结局时直接显示，不等网络（到结局时再刷新一次）
+        if (!preview) void playApi.endingShares(storyId).then(setShares).catch(() => undefined);
         const g = loaded.g;
         // 刷新页面：继续同一局
         const resumed = !preview && loaded.versionId ? Tracker.resumable(loaded.versionId) : null;
@@ -100,8 +135,37 @@ export function Player({ storyId }: { storyId: string }) {
     tracker.current?.enterNode(st.nodeId);
   }, [st?.nodeId, st?.phase === "title"]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (st?.phase === "ending") tracker.current?.reachEnding(st.nodeId);
-  }, [st?.phase, st?.nodeId]);
+    if (st?.phase !== "ending") return;
+    tracker.current?.reachEnding(st.nodeId);
+    addUnlocked(storyId, st.nodeId);
+    if (!preview) void playApi.endingShares(storyId).then(setShares).catch(() => undefined);
+  }, [st?.phase, st?.nodeId, storyId, preview]);
+
+  // —— 结局画面的数据：第几个结局、你的路线、最后一个分岔点、结局图鉴（未解锁的给一句提示） ——
+  const endingInfo = useMemo<EndingInfo | null>(() => {
+    if (!g || !st || st.phase !== "ending") return null;
+    const endings = g.nodes.filter((n) => n.is_ending);
+    const route = st.path.map((id) => ({ id, title: E.node(g, id)?.title ?? "" }));
+    const branchId = [...st.path].slice(0, -1).reverse().find((id) => E.choices(g, id).length >= 2) ?? null;
+    const unlocked = new Set([...readUnlocked(storyId), st.nodeId]);
+    const hintFor = (target: string) => {
+      for (const id of [...st.path].slice(0, -1).reverse()) {
+        const taken = st.path[st.path.indexOf(id) + 1];
+        if (E.choices(g, id).some((e) => e.to !== taken && reaches(g, e.to, target))) return `也许在「${E.node(g, id)?.title}」换一个选择`;
+      }
+      return null;
+    };
+    return {
+      index: Math.max(1, endings.findIndex((n) => n.id === st.nodeId) + 1),
+      total: endings.length,
+      route,
+      branch: branchId ? { id: branchId, title: E.node(g, branchId)?.title ?? "" } : null,
+      gallery: endings.map((n) => ({ id: n.id, title: n.title, type: n.ending_type ?? "neutral", image: n.image_url,
+        unlocked: unlocked.has(n.id), hint: unlocked.has(n.id) ? null : hintFor(n.id) })),
+      elapsedMs: Date.now() - startedAt.current,
+      share: shares && shares.completed >= MIN_SHARE_SAMPLE ? shares.endings[st.nodeId] ?? null : null,
+    };
+  }, [g, st, storyId, shares]);
 
   // —— 预加载下一步可能去的节点的图片 ——
   useEffect(() => {
@@ -125,6 +189,7 @@ export function Player({ storyId }: { storyId: string }) {
     try {
       if (tracker.current && !tracker.current.sessionId) await tracker.current.start();
     } catch { /* 埋点失败不影响游玩 */ }
+    startedAt.current = Date.now();
     fade(() => { setSt((s) => E.begin(s ?? E.start(g))); setTyping(true); starting.current = false; }, 480);
   }, [g, fade]);
 
@@ -141,27 +206,80 @@ export function Player({ storyId }: { storyId: string }) {
     if (!g || !st || st.phase !== "choices" || chosen) return;
     setChosen(edgeId);
     tracker.current?.choose(st.nodeId, edgeId);
+    const to = g.edges.find((e) => e.id === edgeId)?.to;
+    const from = E.node(g, st.nodeId), next = to ? E.node(g, to) : undefined;
+    // 换幕：黑场中间一行幕名，停 1.2 秒
+    const label = next && !next.is_ending && next.act_ref !== from?.act_ref ? actLabel(next.act_ref) : null;
+    if (label && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTimeout(() => {
+        setBlack(true);
+        setTimeout(() => { setSt((s) => (s ? E.choose(g, s, edgeId) : s)); setChosen(null); setTyping(true); setAct(label); }, 300);
+        setTimeout(() => { setAct(null); setBlack(false); }, 1500);
+      }, 420);
+      return;
+    }
     setTimeout(() => fade(() => { setSt((s) => (s ? E.choose(g, s, edgeId) : s)); setChosen(null); setTyping(true); }), 420);
   }, [g, st, chosen, fade]);
 
   const restart = useCallback(async () => {
     if (!g) return;
     setMenu(false);
-    try { await tracker.current?.restart(); } catch { /* 忽略 */ }
+    try {
+      if (tracker.current) await tracker.current.restart();
+      else if (!preview && data?.versionId) {
+        // 重选过的一局不计入统计；从头再玩时重新开一局，正常计数
+        tracker.current = new Tracker({ storyId, versionId: data.versionId, source });
+        await tracker.current.start();
+      }
+    } catch { /* 忽略 */ }
+    setUntracked(false);
+    startedAt.current = Date.now();
     fade(() => { setSt(E.begin(E.start(g))); setTyping(true); }, 480);
-  }, [g, fade]);
+  }, [g, fade, preview, data?.versionId, storyId, source]);
+
+  /** 回到上一个分岔点：直接回到那一幕的选项。正式游玩时开一局回退局（只算玩家自己的进度，不进作者看板）；开不了就这一局不记录 */
+  const rewind = useCallback(() => {
+    if (!g || !st || !endingInfo?.branch) return;
+    const id = endingInfo.branch.id;
+    const idx = st.path.lastIndexOf(id);
+    const t = tracker.current;
+    if (t) {
+      void t.rewind(id, st.path.slice(0, idx + 1)).catch(() => {
+        t.dispose();
+        if (tracker.current === t) tracker.current = null;
+        setUntracked(true);
+      });
+    }
+    const segs = E.segments(E.node(g, id));
+    fade(() => { setSt({ nodeId: id, segIndex: Math.max(0, segs.length - 1), phase: "choices", path: st.path.slice(0, idx + 1) }); setTyping(false); }, 480);
+  }, [g, st, endingInfo, fade]);
+
+  const shareEnding = useCallback(async () => {
+    const link = `${window.location.origin}/play/${storyId}?src=link`;
+    try { await navigator.clipboard.writeText(link); setToast({ text: "已复制分享链接", tone: "info", at: Date.now() }); }
+    catch { window.prompt("复制分享链接", link); }
+  }, [storyId]);
 
   const toLobby = () => fade(() => router.push("/"), 300);
   const toEdit = () => fade(() => router.push(`/studio/${storyId}?focus=node:${st?.nodeId ?? ""}`), 240);
   const toData = () => router.push(`/dashboard/${storyId}`);
 
+  // —— 自动播放（A）：一句读完停 1.6 秒自动下一句，遇到选项停下 ——
+  useEffect(() => {
+    if (!auto || !st || st.phase !== "lines" || typing || menu || map || backlog) return;
+    const t = setTimeout(() => advance(), 1600);
+    return () => clearTimeout(t);
+  }, [auto, st, typing, menu, map, backlog, advance]);
+
   // —— 键盘 ——
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); if (map) setMap(false); else setMenu((m) => !m); return; }
+      if (e.key === "Escape") { e.preventDefault(); if (backlog) setBacklog(false); else if (map) setMap(false); else setMenu((m) => !m); return; }
       if (menu) return;
       if ((e.key === "m" || e.key === "M") && preview) { setMap((v) => !v); return; }
-      if (map) return;
+      if ((e.key === "l" || e.key === "L") && st && st.phase !== "title") { setBacklog((v) => !v); return; }
+      if ((e.key === "a" || e.key === "A") && st && st.phase !== "title" && st.phase !== "ending") { setAuto((v) => !v); return; }
+      if (map || backlog) return;
       if (e.key === " " || e.code === "Space" || e.key === "Enter") { e.preventDefault(); advance(); return; }
       if (st?.phase === "choices" && /^[1-4]$/.test(e.key)) {
         const c = choices[Number(e.key) - 1];
@@ -170,19 +288,33 @@ export function Player({ storyId }: { storyId: string }) {
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [advance, choose, choices, st?.phase, menu, map, preview]);
+  }, [advance, choose, choices, st, menu, map, backlog, preview]);
+
+  // 回看：本局读过的场景（当前场景只到正在读的这一句）
+  const backlogEntries = useMemo(() => {
+    if (!g || !st || !backlog) return [];
+    const name = (id?: string | null) => (id ? g.characters.find((c) => c.id === id)?.name : undefined);
+    return st.path.map((id, i) => {
+      const segs = E.segments(E.node(g, id));
+      const upto = i === st.path.length - 1 && st.phase === "lines" ? st.segIndex + 1 : segs.length;
+      return { title: E.node(g, id)?.title ?? "", segs: segs.slice(0, upto).map((sg) => ({ ...sg, speakerName: name(sg.speaker) })) };
+    });
+  }, [g, st, backlog]);
 
   if (error)
     return (
-      <EmptyState className="h-screen" title={error === "gone" ? "这个故事已经下架" : error === "notfound" ? "找不到这个故事" : "连接中断，请检查网络后再试"}>
-        <Link href="/" className="text-sm text-gold hover:text-goldhi">返回大厅</Link>
-      </EmptyState>
+      <div data-theme="dark" className="h-screen bg-bg0">
+        <EmptyState className="h-screen" title={error === "gone" ? "这个故事已经下架" : error === "notfound" ? "找不到这个故事" : "连接中断，请检查网络后再试"}>
+          <Link href="/" className="text-sm text-goldtext hover:text-goldhi">返回大厅</Link>
+        </EmptyState>
+      </div>
     );
   if (!g || !st)
-    return <div className="fixed inset-0 bg-bg0"><Skeleton className="absolute inset-0" /></div>;
+    return <div data-theme="dark" className="fixed inset-0 bg-bg0"><Skeleton className="absolute inset-0" /></div>;
 
   return (
-    <div className="fixed inset-0 select-none overflow-hidden bg-bg0" onClick={(e) => {
+    // 游玩画面始终深色（界面设计 4.8）
+    <div data-theme="dark" className="fixed inset-0 select-none overflow-hidden bg-bg0 text-t1" onClick={(e) => {
       if ((e.target as HTMLElement).closest("button")) return;
       advance();
     }}>
@@ -191,12 +323,16 @@ export function Player({ storyId }: { storyId: string }) {
       {(st.phase === "lines" || st.phase === "choices") && cur && (
         <>
           <Backdrop url={cur.image_url} seed={cur.id} palette={g.story.palette} />
-          <div className="absolute inset-x-0 bottom-0 h-[45%]" style={{ background: "linear-gradient(to bottom, rgba(11,13,16,0) 0%, rgba(11,13,16,0.75) 40%, rgba(11,13,16,0.94) 100%)" }} />
+          <div className="absolute inset-x-0 bottom-0 h-[45%]" style={{ background: "linear-gradient(to bottom, rgba(var(--scrim-rgb),0) 0%, rgba(var(--scrim-rgb),0.75) 40%, rgba(var(--scrim-rgb),0.94) 100%)" }} />
           <TopIcons preview={preview} onMenu={() => setMenu(true)} onMap={() => setMap(true)} />
+          <div className="pointer-events-none absolute right-6 top-[18px] z-20 flex items-center gap-3 font-mono text-[10px] text-t3" style={{ letterSpacing: "0.14em", right: preview ? 120 : 24 }}>
+            {auto && <span className="px-1.5 text-goldtext" style={{ boxShadow: "0 0 0 1px var(--gold)" }}>AUTO</span>}
+            <span>L 回看 · A 自动</span>
+          </div>
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-12 px-[7vw] pb-[8vh]">
             <div className="min-h-[120px] flex-1">
               {seg && <Dialogue seg={seg} chars={g.characters} typing={typing && st.phase === "lines"} onTyped={() => setTyping(false)} />}
-              {st.phase === "lines" && !typing && <p className="mt-4 text-xs text-t3 fade-in">点击或按空格继续</p>}
+              {st.phase === "lines" && !typing && !auto && <p className="mt-4 font-mono text-[11px] text-t3 fade-in" style={{ letterSpacing: "0.12em" }}>点击或按空格继续</p>}
             </div>
             <div className="w-[420px] shrink-0">
               {st.phase === "choices" && <ChoiceList choices={choices} chosen={chosen} onChoose={choose} />}
@@ -206,13 +342,17 @@ export function Player({ storyId }: { storyId: string }) {
       )}
 
       {st.phase === "ending" && cur && (
-        <EndingScreen node={cur} palette={g.story.palette} isAuthor={data!.isAuthor} preview={preview}
-          onReplay={restart} onLobby={toLobby} onData={toData} onEdit={toEdit} />
+        endingInfo && <EndingScreen node={cur} palette={g.story.palette} isAuthor={data!.isAuthor} preview={preview} info={endingInfo} untracked={untracked}
+          onRewind={rewind} onReplay={restart} onShare={shareEnding} onLobby={toLobby} onData={toData} onEdit={toEdit} />
       )}
 
-      {st.phase === "ending" && <TopIcons preview={preview} onMenu={() => setMenu(true)} onMap={() => setMap(true)} />}
+      {/* 结局页左上角是 FIN 场记，不放菜单图标（Esc 仍能打开菜单）；试玩时保留右上角的地图 */}
+      {st.phase === "ending" && preview && <TopIcons preview menu={false} onMenu={() => setMenu(true)} onMap={() => setMap(true)} />}
 
       <PlayMenu open={menu} preview={preview} onResume={() => setMenu(false)} onRestart={restart} onLobby={toLobby} onEdit={toEdit} />
+      {backlog && <Backlog entries={backlogEntries} onClose={() => setBacklog(false)} />}
+      <ActCard label={act} />
+      <TopToast toast={toast} />
       {map && preview && (
         <PreviewMiniMap g={g} current={st.nodeId} path={st.path} onClose={() => setMap(false)}
           onJump={(id) => { setMap(false); fade(() => { setSt(E.jumpTo(g, st, id)); setTyping(true); }); }} />

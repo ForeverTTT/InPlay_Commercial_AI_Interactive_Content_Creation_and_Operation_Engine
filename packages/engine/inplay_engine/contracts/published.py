@@ -11,6 +11,8 @@ from .scene import DialogueLine
 class PublishedStory(BaseModel):
     title: str
     logline: str = ""
+    genre: str = ""
+    tagline: str = ""  # 英文副标题
     tone: str = ""
     art_style: str = ""
     palette: list[str] = Field(default_factory=list)

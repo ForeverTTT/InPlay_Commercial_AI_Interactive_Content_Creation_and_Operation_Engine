@@ -71,7 +71,7 @@ function RegisterForm() {
 
   return (
     <AuthShell title="注册" subtitle="用邮箱验证码注册，之后用用户名或邮箱登录"
-      footer={<>已经有账号？<Link href={`/login?next=${encodeURIComponent(next)}`} className="text-gold hover:text-goldhi">登录</Link></>}>
+      footer={<>已经有账号？<Link href={`/login?next=${encodeURIComponent(next)}`} className="text-goldtext hover:text-goldhi">登录</Link></>}>
       <form onSubmit={submit} className="space-y-6">
         <Field label="用户名" hint="3–20 个字：中文、字母、数字、下划线">
           <Input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus maxLength={20} />
@@ -96,7 +96,7 @@ function RegisterForm() {
         </Field>
         {err && <p className="text-sm text-ember">{err}</p>}
         <div className="flex justify-end">
-          <Button type="submit" variant="primary" busy={busy}>注册并登录</Button>
+          <Button type="submit" variant="solid" busy={busy}>注册并登录</Button>
         </div>
       </form>
     </AuthShell>

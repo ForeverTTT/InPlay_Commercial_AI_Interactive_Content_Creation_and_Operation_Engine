@@ -2,6 +2,7 @@
 
 口径：
 - 只统计 is_author = false 的局（play_sessions 里本来就只有正式游玩）。
+- 不统计"回到上一个分岔点"开出的回退局（parent_session_id 不为空）：那是同一次游玩的重选，算进来会重复计数。
 - 完成率、平均时长只算已结束的局（completed、abandoned、dropped）；游玩次数、选择次数包括进行中的局。
 - 流失只算 dropped，记在最后到达的节点；abandoned 不计入节点流失。
 - "一天"按北京时间（Asia/Shanghai）划分。
@@ -22,6 +23,7 @@ RANGE_START = """(case $2::text
   else '-infinity'::timestamptz end)"""
 
 SESSIONS = f"""s as (select * from play_sessions where story_version_id = any($1::uuid[]) and not is_author
+                     and parent_session_id is null
                      and started_at >= {RANGE_START})"""
 
 RANGES = ("today", "7d", "30d", "all")
@@ -70,6 +72,7 @@ async def summary(pool, story, version, rng) -> dict:
     row = await pool.fetchrow(f"""
       with {SESSIONS},
       prev as (select * from play_sessions where story_version_id = any($1::uuid[]) and not is_author
+               and parent_session_id is null
                and $2::text <> 'all' and started_at < {RANGE_START}
                and started_at >= {RANGE_START} - (now() - {RANGE_START}))
       select
@@ -82,18 +85,24 @@ async def summary(pool, story, version, rng) -> dict:
         (select avg((status = 'dropped')::int) from s where status <> 'playing') as drop_rate,
         (select count(*) from prev) as prev_plays,
         (select avg((status = 'completed')::int) from prev where status <> 'playing') as prev_completion_rate,
-        coalesce((select json_agg(json_build_object('node_id', ending_node, 'count', n) order by n desc)
-                  from (select ending_node, count(*) n from s where status = 'completed' group by ending_node) x), '[]') as endings,
+        coalesce((select json_agg(json_build_object('node_id', ending_node, 'count', n, 'avg_duration_ms', d, 'avg_nodes', k)
+                                  order by n desc)
+                  from (select ending_node, count(*) n, avg(duration_ms) d, avg(nodes_visited) k
+                        from s where status = 'completed' group by ending_node) x), '[]') as endings,
         coalesce((select json_object_agg(source, n) from (select source, count(*) n from s group by source) y), '{{}}') as sources
       """, vids, rng)
     titles = {n["id"]: (n["title"], n.get("ending_type")) for n in (g or {}).get("nodes", [])}
     endings_all = [n for n in (g or {}).get("nodes", []) if n.get("is_ending")]
-    counts = {str(e["node_id"]): e["count"] for e in row["endings"]}
-    endings = [{"node_id": n["id"], "title": n["title"], "ending_type": n.get("ending_type"), "count": counts.get(n["id"], 0)}
-               for n in endings_all]
-    for nid, c in counts.items():  # 历史版本里的结局
+    by_end = {str(e["node_id"]): e for e in row["endings"]}
+
+    def _end(nid: str, title: str, ending_type) -> dict:
+        e = by_end.get(nid) or {}
+        return {"node_id": nid, "title": title, "ending_type": ending_type, "count": e.get("count", 0),
+                "avg_duration_ms": _f(e.get("avg_duration_ms")), "avg_nodes": _f(e.get("avg_nodes"))}
+    endings = [_end(n["id"], n["title"], n.get("ending_type")) for n in endings_all]
+    for nid in by_end:  # 历史版本里的结局
         if nid not in titles:
-            endings.append({"node_id": nid, "title": "（旧版本的结局）", "ending_type": None, "count": c})
+            endings.append(_end(nid, "（旧版本的结局）", None))
     sources = {"community": 0, "link": 0, "direct": 0, **(row["sources"] or {})}
     return {"plays": row["plays"], "playing": row["playing"], "players": row["players"],
             "completion_rate": _f(row["completion_rate"]), "avg_duration_ms": _f(row["avg_duration_ms"]),
@@ -148,7 +157,7 @@ async def _edge_trend7(pool, vids) -> dict[str, list[int]]:
     rows = await pool.fetch("""
       select e.edge_id, (e.server_ts at time zone 'Asia/Shanghai')::date as d, count(*) as n
       from play_events e join play_sessions s on s.id = e.session_id
-      where e.story_version_id = any($1::uuid[]) and e.type = 'choice' and not s.is_author
+      where e.story_version_id = any($1::uuid[]) and e.type = 'choice' and not s.is_author and s.parent_session_id is null
         and e.server_ts >= now() - interval '7 days'
       group by 1, 2""", vids)
     days = _days("7d", None)
@@ -281,28 +290,36 @@ async def map_view(pool, story, version, rng) -> dict:
 
 
 async def overview(pool, player_id: str) -> dict:
-    """全部作品：所有已发布作品（所有版本合计）。"""
+    """全部作品：所有已发布作品（所有版本合计）。trend30d 是近 30 天每天的局数（北京时间，最后一项是今天）。"""
     rows = await pool.fetch("""
-      with st as (select s.id, s.title, s.idea, v.cover_url, s.updated_at from stories s
-                  join story_versions v on v.id = s.current_version_id
+      with st as (select s.id, s.title, s.idea, s.visibility, s.updated_at, v.cover_url, v.version_no, v.node_count,
+                         v.ending_count
+                  from stories s join story_versions v on v.id = s.current_version_id
                   where s.owner_id = $1 and s.deleted_at is null),
-      ps as (select p.* from play_sessions p join st on st.id = p.story_id where not p.is_author)
-      select st.id, coalesce(st.title, left(st.idea, 12)) as title, st.cover_url,
+      ps as (select p.* from play_sessions p join st on st.id = p.story_id where not p.is_author and p.parent_session_id is null)
+      select st.id, coalesce(st.title, left(st.idea, 12)) as title, st.cover_url, st.visibility, st.version_no,
+        st.node_count, st.ending_count,
         (select count(*) from ps where ps.story_id = st.id) as plays,
         (select count(distinct player_id) from ps where ps.story_id = st.id) as players,
         (select avg((status = 'completed')::int) from ps where ps.story_id = st.id and status <> 'playing') as completion_rate,
+        (select avg((status = 'dropped')::int) from ps where ps.story_id = st.id and status <> 'playing') as drop_rate,
+        (select max(started_at) from ps where ps.story_id = st.id) as last_played_at,
         (select array_agg(coalesce(c.n, 0) order by g.d) from generate_series(
-            (now() at time zone 'Asia/Shanghai')::date - 6, (now() at time zone 'Asia/Shanghai')::date, interval '1 day') g(d)
+            (now() at time zone 'Asia/Shanghai')::date - 29, (now() at time zone 'Asia/Shanghai')::date, interval '1 day') g(d)
           left join (select (started_at at time zone 'Asia/Shanghai')::date as d, count(*) as n from ps
-                     where ps.story_id = st.id group by 1) c on c.d = g.d::date) as trend7d
+                     where ps.story_id = st.id group by 1) c on c.d = g.d::date) as trend30d
       from st order by st.updated_at desc""", player_id)
     totals = await pool.fetchrow("""
       select count(*) as plays, count(distinct p.player_id) as players,
              avg((p.status = 'completed')::int) filter (where p.status <> 'playing') as completion_rate
       from play_sessions p join stories s on s.id = p.story_id
-      where s.owner_id = $1 and s.deleted_at is null and not p.is_author""", player_id)
+      where s.owner_id = $1 and s.deleted_at is null and not p.is_author
+        and p.parent_session_id is null""", player_id)
     return {"totals": {"plays": totals["plays"], "players": totals["players"],
                        "completion_rate": _f(totals["completion_rate"])},
-            "works": [{"story_id": str(r["id"]), "title": r["title"], "cover_url": r["cover_url"], "plays": r["plays"],
-                       "players": r["players"], "completion_rate": _f(r["completion_rate"]),
-                       "trend7d": list(r["trend7d"] or [])} for r in rows]}
+            "works": [{"story_id": str(r["id"]), "title": r["title"], "cover_url": r["cover_url"],
+                       "visibility": r["visibility"], "version_no": r["version_no"], "nodes": r["node_count"],
+                       "endings": r["ending_count"], "plays": r["plays"], "players": r["players"],
+                       "completion_rate": _f(r["completion_rate"]), "drop_rate": _f(r["drop_rate"]),
+                       "last_played_at": r["last_played_at"].isoformat() if r["last_played_at"] else None,
+                       "trend30d": list(r["trend30d"] or [])} for r in rows]}

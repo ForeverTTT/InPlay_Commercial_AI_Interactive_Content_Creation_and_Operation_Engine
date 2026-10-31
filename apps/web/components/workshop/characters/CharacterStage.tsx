@@ -35,11 +35,11 @@ export function CharacterCard({ c, index, locked, selected, failed, busy, onClic
           ? <img src={c.avatar_url} alt={c.name} className="h-full w-full object-cover fade-in" />
           : <ArtPlaceholder palette={palette} seed={c.name} className="h-full w-full" shimmer={!failed} />}
         {locked && (
-          <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center border border-gold bg-[rgba(11,13,16,0.7)] text-gold fade-in">
+          <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center glass-flat text-goldtext fade-in">
             <Lock size={12} strokeWidth={1.5} />
           </span>
         )}
-        {failed && <span className="absolute inset-x-0 bottom-0 bg-[rgba(11,13,16,0.8)] px-3 py-1.5 text-xs text-ember">头像没能画成，点开再试一次</span>}
+        {failed && <span className="absolute inset-x-0 bottom-0 bg-[rgba(var(--scrim-rgb),0.85)] px-3 py-1.5 text-xs text-bad">头像没能画成，点开再试一次</span>}
       </div>
       <CornerMarks show={selected} inset={-5} size={12} />
       <span className="absolute inset-0 opacity-0 transition-opacity duration-fast group-hover:opacity-100"><CornerMarks inset={-5} size={12} /></span>
@@ -76,7 +76,7 @@ export function CharacterStage({ onConfirm }: { onConfirm: () => void }) {
           ))}
           {!locked && !generating && list.length < LIMITS.CHARACTERS_MAX && s.brief && (
             <button onClick={() => s.select({ kind: "new-character", id: "new" })}
-              className="group flex aspect-[3/4] w-[176px] flex-col items-center justify-center gap-3 border border-dashed border-line text-t3 transition-colors duration-fast hover:border-gold hover:text-gold rise">
+              className="group flex aspect-[3/4] w-[176px] flex-col items-center justify-center gap-3 border border-dashed border-line text-t3 transition-colors duration-fast hover:border-gold hover:text-goldtext rise">
               <Plus size={22} strokeWidth={1.5} />
               <span className="font-serif text-base">新角色</span>
             </button>
@@ -87,7 +87,7 @@ export function CharacterStage({ onConfirm }: { onConfirm: () => void }) {
           {!locked && (
             <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} className="flex flex-col items-center gap-3">
               <button disabled={!canConfirm} onClick={onConfirm}
-                className="h-12 border border-gold px-10 font-serif text-base text-gold transition-colors duration-fast hover:bg-[rgba(200,164,100,0.06)] hover:text-goldhi disabled:border-line disabled:text-t3 disabled:hover:bg-transparent">
+                className="btn-gold h-[52px] px-10 text-base">
                 确认角色
               </button>
               <p className={clsx("h-5 text-xs text-t3 transition-opacity", hover && !canConfirm ? "opacity-100" : "opacity-0")}>

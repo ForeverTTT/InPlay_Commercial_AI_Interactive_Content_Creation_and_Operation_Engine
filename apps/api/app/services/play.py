@@ -4,6 +4,9 @@
 - 埋点：校验 player_id 和会话一致 → 丢掉 node_id / edge_id 不在这个版本快照里的事件 → insert on conflict do nothing
   → 按 seq 顺序更新会话（last_event_at、last_node、path、nodes_visited；ending_reach → completed）。
 - heartbeat 不入库，只更新 last_event_at；已经判为流失的会话又收到事件 → 改回 playing。
+- 回退局（结局页"回到上一个分岔点"）：带 parent_session_id + branch_node_id 开新的一局，路线从原来那局截到分岔点。
+  回退局只算玩家自己的进度，作者看板和社区热度都不统计。
+- 结局占比（结局页"你和 N% 的玩家"）和已解锁结局都是只读查询。
 """
 from __future__ import annotations
 
@@ -35,18 +38,71 @@ async def playable(pool: asyncpg.Pool, story_id: str, player_id: str) -> dict:
 
 
 async def start(pool: asyncpg.Pool, data, player_id: str) -> str:
+    parent = None
+    if data.parent_session_id:
+        parent = await _session(pool, data.parent_session_id, player_id)
+        if str(parent["story_id"]) != data.story_id:
+            raise AppError("validation_error", "回退的那一局不属于这个故事")
+        path = [str(x) for x in parent["path"]]
+        if not data.branch_node_id or data.branch_node_id not in path:
+            raise AppError("validation_error", "分岔点不在原来那一局的路线上")
+        prefix = path[: path.index(data.branch_node_id) + 1]
+    else:
+        prefix = []
     try:
         row = await pool.fetchrow("""
           with v as (select v.id, v.story_id, s.owner_id from story_versions v join stories s on s.id = v.story_id
                      where v.id = $2::uuid and v.story_id = $1::uuid and s.deleted_at is null)
-          insert into play_sessions (story_id, story_version_id, player_id, source, is_author)
-          select v.story_id, v.id, $3, $4, v.owner_id = $3 from v returning id""",
-            data.story_id, data.version_id, player_id, data.source)
+          insert into play_sessions (story_id, story_version_id, player_id, source, is_author,
+                                     parent_session_id, branch_node, path, nodes_visited, last_node)
+          select v.story_id, v.id, $3, $4, v.owner_id = $3, $5::uuid, $6::uuid, $7::uuid[], cardinality($7::uuid[]),
+                 $6::uuid
+          from v returning id""",
+            data.story_id, data.version_id, player_id, data.source,
+            str(parent["id"]) if parent else None, data.branch_node_id if parent else None, prefix)
     except (asyncpg.DataError, ValueError):
         row = None
     if row is None:
         raise not_found("这个故事已经下架，或者不存在")
     return str(row["id"])
+
+
+async def _current_endings(pool: asyncpg.Pool, story_id: str) -> list[str]:
+    try:
+        g = await pool.fetchval("""
+          select v.graph_json from stories s join story_versions v on v.id = s.current_version_id
+          where s.id = $1::uuid and s.deleted_at is null and s.visibility <> 'delisted'""", story_id)
+    except (asyncpg.DataError, ValueError):
+        g = None
+    if g is None:
+        raise not_found("这个故事已经下架，或者不存在")
+    return [n["id"] for n in g["nodes"] if n.get("is_ending")]
+
+
+async def ending_shares(pool: asyncpg.Pool, story_id: str) -> dict:
+    """结局页"你和 N% 的玩家走到了这里"：所有正式局（不含作者和回退局）里，各结局占已完成局的比例。只返回汇总数字。"""
+    ids = await _current_endings(pool, story_id)
+    rows = await pool.fetch("""
+      select ending_node, count(*) as n from play_sessions
+      where story_id = $1::uuid and status = 'completed' and not is_author and parent_session_id is null
+        and ending_node = any($2::uuid[])
+      group by ending_node""", story_id, ids)
+    completed = sum(r["n"] for r in rows)
+    counts = {str(r["ending_node"]): r["n"] for r in rows}
+    return {"completed": completed,
+            "endings": {nid: (counts.get(nid, 0) / completed if completed else None) for nid in ids}}
+
+
+async def progress(pool: asyncpg.Pool, story_id: str, player_id: str | None) -> dict:
+    """这个玩家在这个故事里到达过的结局（任何一局都算，包括回退局；只保留当前版本里还在的结局）。"""
+    ids = await _current_endings(pool, story_id)
+    if player_id is None:
+        return {"endings": []}
+    rows = await pool.fetch("""
+      select distinct ending_node from play_sessions
+      where story_id = $1::uuid and player_id = $2::uuid and status = 'completed' and ending_node = any($3::uuid[])""",
+        story_id, player_id, ids)
+    return {"endings": [str(r["ending_node"]) for r in rows]}
 
 
 async def _version_sets(pool, version_id: str):
@@ -156,4 +212,4 @@ async def my_plays(pool: asyncpg.Pool, player_id: str) -> list[dict]:
              "last_played_at": r["last_played_at"].isoformat(), "total_ms": int(r["total_ms"] or 0)} for r in rows]
 
 
-__all__ = ["end", "ingest", "my_plays", "playable", "start", "time"]
+__all__ = ["end", "ending_shares", "ingest", "my_plays", "playable", "progress", "start", "time"]

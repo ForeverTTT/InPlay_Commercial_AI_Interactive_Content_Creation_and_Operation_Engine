@@ -8,7 +8,7 @@ import { StoryDashboard } from "@/components/dashboard/StoryDashboard";
 export default function StoryDashboardPage({ params }: { params: { storyId: string } }) {
   return (
     <RequireAuth>
-      <DashboardShell active={{ kind: "story", id: params.storyId }}>
+      <DashboardShell>
         <Suspense><StoryDashboard storyId={params.storyId} /></Suspense>
       </DashboardShell>
     </RequireAuth>

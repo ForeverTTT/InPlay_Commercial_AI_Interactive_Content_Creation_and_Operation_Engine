@@ -45,7 +45,7 @@ export const FlowEdge = memo(function FlowEdge(p: EdgeProps<Edge<FlowEdgeData, "
       {(lit || p.selected) && d.label && (
         <EdgeLabelRenderer>
           <div className={clsx("nodrag nopan pointer-events-none absolute max-w-[180px] truncate border bg-bg1 px-2 py-0.5 text-xs fade-in",
-            p.selected ? "border-gold text-gold" : "border-line text-t2")}
+            p.selected ? "border-gold text-goldtext" : "border-line text-t2")}
             style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)` }}>
             {d.label}
           </div>

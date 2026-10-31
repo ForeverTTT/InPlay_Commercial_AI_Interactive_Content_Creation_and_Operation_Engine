@@ -11,7 +11,7 @@ export function Drawer({ open, onClose, title, children, footer, width = 420, mo
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()} modal={modal}>
       <Dialog.Portal>
-        {modal && <Dialog.Overlay className="fixed inset-0 z-40 bg-[rgba(5,6,7,0.55)] backdrop-blur-[4px] fade-in" />}
+        {modal && <Dialog.Overlay className="fixed inset-0 z-40 bg-[rgba(var(--scrim-rgb),0.55)] backdrop-blur-[6px] fade-in" />}
         <Dialog.Content
           onInteractOutside={(e) => !modal && e.preventDefault()}
           onOpenAutoFocus={(e) => !modal && e.preventDefault()}
@@ -41,7 +41,7 @@ export function Modal({ open, onClose, title, children, width = 420, footer }:
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         {/* 居中用外层 grid，不用 translate（浮现动画会覆盖 transform） */}
-        <Dialog.Overlay className="fixed inset-0 z-50 grid place-items-center bg-[rgba(5,6,7,0.6)] backdrop-blur-[4px] fade-in">
+        <Dialog.Overlay className="fixed inset-0 z-50 grid place-items-center bg-[rgba(var(--scrim-rgb),0.6)] backdrop-blur-[6px] fade-in">
         <Dialog.Content
           className="max-h-[88vh] overflow-y-auto border border-line bg-bg1 outline-none rise"
           style={{ width }}

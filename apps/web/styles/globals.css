@@ -7,16 +7,17 @@ html,
 body {
   background: var(--bg-0);
   color: var(--text-1);
-  font-family: Inter, "Noto Sans SC", system-ui, sans-serif;
+  font-family: "Noto Sans SC", system-ui, sans-serif;
+  font-weight: 300;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 ::selection {
-  background: rgba(200, 164, 100, 0.35);
+  background: color-mix(in srgb, var(--gold) 35%, transparent);
 }
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-color: var(--line-2) transparent;
 }
 *:focus-visible {
   outline: 1px solid var(--gold);
@@ -28,14 +29,37 @@ button {
 button:disabled {
   cursor: not-allowed;
 }
+/* 深浅切换：240ms 交叉淡入，不闪白（界面设计 4.8） */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 240ms var(--ease), color 240ms var(--ease), border-color 240ms var(--ease), fill 240ms var(--ease),
+    stroke 240ms var(--ease) !important;
+}
 
 @layer components {
-  /* 小标签：无衬线、12 号、字距 0.12em（界面设计 4.2） */
+  /* 小标签：12 号、字距加宽 */
   .tag {
-    @apply font-sans text-xs tracking-label text-t2;
+    @apply font-sans text-xs text-t3;
+    letter-spacing: 0.16em;
+    font-weight: 400;
+  }
+  /* 区块上方的英文小标题：Cinzel、暗金、字距 0.42em（界面设计 4.2） */
+  .kicker {
+    @apply font-display text-goldtext;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+  }
+  /* 场记信息：等宽字体（SC.01 · 2.39:1 · 时码） */
+  .slate {
+    @apply font-mono text-t3;
+    font-size: 11px;
+    letter-spacing: 0.14em;
   }
   .num {
-    font-family: Inter, sans-serif;
+    font-family: "IBM Plex Mono", "Noto Sans SC", monospace;
     font-variant-numeric: tabular-nums;
   }
   .panel {
@@ -48,13 +72,113 @@ button:disabled {
     background: var(--fade-bottom);
   }
   .underline-input {
-    @apply w-full bg-transparent border-0 border-b border-line text-t1 outline-none transition-colors duration-mid ease-cine;
+    @apply w-full bg-transparent border-0 border-b border-line2 text-t1 outline-none transition-colors duration-mid ease-cine;
   }
   .underline-input:focus {
     border-color: var(--gold);
   }
   .underline-input::placeholder {
     color: var(--text-3);
+  }
+
+  /* 玻璃只有一种规格（界面设计 4.3）：深色烟熏玻璃，浅色磨砂描图纸 */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-hi), 0 18px 44px var(--shadow);
+    border-radius: 2px;
+  }
+  .glass-flat {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-hi);
+    border-radius: 2px;
+  }
+  /* 主按钮：深色金箔、浅色墨黑；每屏最多一个 */
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-4 font-serif transition-[filter,transform] duration-fast ease-cine;
+    background: linear-gradient(180deg, var(--btn-top), var(--btn-bot));
+    color: var(--btn-ink);
+    box-shadow: inset 0 1px 0 var(--btn-hi), 0 14px 34px var(--shadow);
+    border-radius: 2px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+  .btn-gold:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+  .btn-gold:disabled {
+    opacity: 0.45;
+  }
+  /* 玻璃按钮：次要操作 */
+  .btn-glass {
+    @apply glass-flat inline-flex items-center justify-center gap-2 text-t1 transition-colors duration-fast ease-cine;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+  }
+  .btn-glass:hover:not(:disabled) {
+    border-color: var(--line-2);
+    color: var(--gold-text);
+  }
+  .btn-glass:disabled {
+    opacity: 0.45;
+  }
+  /* 描边按钮：不重要的操作 */
+  .btn-line {
+    @apply inline-flex items-center justify-center gap-2 border border-line2 text-t2 transition-colors duration-fast ease-cine;
+    border-radius: 2px;
+  }
+  .btn-line:hover:not(:disabled) {
+    color: var(--text-1);
+    border-color: var(--text-3);
+  }
+  /* 按键提示（ENTER / CTRL ENTER） */
+  .kbd {
+    @apply inline-flex h-[22px] items-center px-[7px] font-mono;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    opacity: 0.55;
+  }
+  /* 变形镜头光晕线：只用于品牌首屏、本周精选和结局画面 */
+  .flare {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--flare) 45%, transparent);
+    box-shadow: 0 0 14px var(--flare);
+  }
+  /* 剧照统一调色：滤镜 + 青 / 琥珀 soft-light 调色层 */
+  .photo {
+    filter: var(--photo);
+  }
+  .grade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--grade-a), var(--grade-b));
+    mix-blend-mode: soft-light;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-flat,
+  .btn-glass {
+    background: var(--bg-1);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-flat,
+  .btn-glass {
+    background: var(--bg-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -68,7 +192,7 @@ button:disabled {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 20%, rgba(232, 228, 218, 0.06) 50%, transparent 80%);
+  background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--text-1) 6%, transparent) 50%, transparent 80%);
   transform: translateX(-100%);
   animation: shimmer 2.4s var(--ease) infinite;
 }
@@ -118,13 +242,14 @@ button:disabled {
   }
 }
 
-/* 地图画布：淡淡的等高线纹理（不透明度 4%） */
+/* 地图画布：点阵底纹 */
 .contour {
   background-color: var(--bg-0);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'><g fill='none' stroke='%23E8E4DA' stroke-opacity='0.04' stroke-width='1'><path d='M-50 120 C 80 60, 160 180, 300 120 S 520 40, 650 130'/><path d='M-50 170 C 90 110, 170 230, 310 170 S 530 90, 650 180'/><path d='M-50 260 C 60 210, 180 330, 300 270 S 540 200, 650 280'/><path d='M-50 330 C 100 280, 200 390, 320 340 S 520 280, 650 350'/><path d='M-50 430 C 70 380, 190 500, 300 440 S 520 380, 650 450'/><path d='M-50 500 C 90 450, 210 560, 320 510 S 540 450, 650 520'/><circle cx='430' cy='300' r='60'/><circle cx='430' cy='300' r='100'/><circle cx='130' cy='460' r='45'/></g></svg>");
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 .vignette {
-  background: radial-gradient(ellipse at center, transparent 55%, rgba(5, 6, 7, 0.65) 100%);
+  background: radial-gradient(ellipse at center, transparent 55%, var(--vignette) 100%);
 }
 
 /* React Flow 覆盖：只保留我们自己的样式 */
@@ -145,11 +270,15 @@ button:disabled {
   opacity: 1;
 }
 .react-flow__minimap {
-  background: var(--bg-1) !important;
-  border: 1px solid var(--line);
+  background: var(--glass) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 18px 44px var(--shadow);
+  border-radius: 2px;
 }
 .react-flow__selection {
-  background: rgba(200, 164, 100, 0.06);
+  background: color-mix(in srgb, var(--gold) 6%, transparent);
   border: 1px solid var(--gold);
 }
 .react-flow__edge-path {
@@ -185,15 +314,15 @@ button:disabled {
   pointer-events: none;
 }
 
-/* 地图节点发光：外圈 box-shadow（地图里唯一允许的阴影，界面设计 4.3） */
+/* 地图节点发光：主题色细框 + 同色柔光（界面设计 4.6） */
 .node-glow {
-  transition: box-shadow 240ms var(--ease), border-color 240ms var(--ease), opacity 240ms var(--ease);
+  transition: box-shadow 240ms var(--ease), opacity 240ms var(--ease);
 }
 .node-glow.teal {
   box-shadow: var(--glow-teal);
 }
 .node-glow.teal:hover {
-  box-shadow: 0 0 24px rgba(111, 168, 168, 0.48), 0 0 2px rgba(111, 168, 168, 0.7);
+  box-shadow: 0 0 0 1px var(--teal), 0 0 30px -4px var(--teal);
 }
 .node-glow.gold {
   box-shadow: var(--glow-gold);
@@ -237,11 +366,11 @@ button:disabled {
 
 /* 小地图里的节点颜色（SVG 属性不能用 var()，用 class 覆盖） */
 .react-flow__minimap-node {
-  fill: var(--line);
+  fill: var(--line-2);
 }
 .react-flow__minimap-node.mm-teal {
   fill: var(--teal);
-  fill-opacity: 0.55;
+  fill-opacity: 0.7;
 }
 .react-flow__minimap-node.mm-gold {
   fill: var(--gold);
@@ -249,8 +378,14 @@ button:disabled {
 .react-flow__minimap-node.mm-ember {
   fill: var(--ember);
 }
+.react-flow__minimap-node.mm-good {
+  fill: var(--moss);
+}
+.react-flow__minimap-node.mm-band {
+  fill: transparent;
+}
 .react-flow__minimap-mask {
-  fill: rgba(5, 6, 7, 0.6);
+  fill: rgba(var(--scrim-rgb), 0.55);
 }
 .react-flow__node {
   cursor: pointer;
@@ -260,4 +395,9 @@ button:disabled {
 }
 .react-flow__edge.selectable {
   cursor: pointer;
+}
+/* 幕的背景竖条：在节点下面，不能点 */
+.react-flow__node-band {
+  pointer-events: none !important;
+  cursor: default !important;
 }

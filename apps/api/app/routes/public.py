@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncpg
 from fastapi import APIRouter, Query, Request, Response
 
-from ..core.deps import OptionalUserDep, UserDep, VisitorDep, owned_story
+from ..core.deps import OptionalUserDep, OptionalVisitorDep, UserDep, VisitorDep, owned_story
 from ..core.errors import AppError
 from ..core.identity import Player
 from ..schemas import EndIn, EventsIn, SessionIn
@@ -37,6 +37,19 @@ async def community_story(sid: str, request: Request):
 @router.get("/play/{sid}")
 async def playable(sid: str, request: Request, player: Player = VisitorDep):
     return await play_svc.playable(P(request), sid, player.id)
+
+
+@router.get("/play/{sid}/endings")
+async def ending_shares(sid: str, request: Request, response: Response):
+    """结局占比：公开的汇总数字，不需要身份。"""
+    response.headers["Cache-Control"] = "max-age=60"
+    return await play_svc.ending_shares(P(request), sid)
+
+
+@router.get("/play/{sid}/progress")
+async def progress(sid: str, request: Request, player: Player | None = OptionalVisitorDep):
+    """这个玩家在这个故事里已解锁的结局（换设备登录后也能看到）。"""
+    return await play_svc.progress(P(request), sid, player.id if player else None)
 
 
 @router.post("/play/sessions", status_code=201)

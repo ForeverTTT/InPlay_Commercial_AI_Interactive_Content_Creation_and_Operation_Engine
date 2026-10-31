@@ -118,6 +118,9 @@ class SessionIn(BaseModel):
     story_id: str
     version_id: str
     source: PlaySource = "direct"
+    # 结局页"回到上一个分岔点"：从哪一局、哪个分岔节点重选
+    parent_session_id: str | None = None
+    branch_node_id: str | None = None
 
 
 class PlayEventIn(BaseModel):

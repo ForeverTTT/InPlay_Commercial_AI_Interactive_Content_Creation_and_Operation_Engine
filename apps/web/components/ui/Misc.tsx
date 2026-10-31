@@ -32,22 +32,25 @@ export function Tabs<T extends string>({ items, value, onChange, className }:
   );
 }
 
-/** 下拉菜单：样式和输入框一致（只有底线） */
-export function Dropdown<T extends string>({ value, onChange, options, className, ariaLabel }:
-  { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; className?: string; ariaLabel: string }) {
+/** 下拉菜单：默认和输入框一致（只有底线）；glass 是看板横幅上的玻璃按钮样式 */
+export function Dropdown<T extends string>({ value, onChange, options, className, ariaLabel, variant = "line", prefix }:
+  { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; className?: string; ariaLabel: string; variant?: "line" | "glass"; prefix?: string }) {
   return (
     <Select.Root value={value} onValueChange={(v) => onChange(v as T)}>
       <Select.Trigger aria-label={ariaLabel}
-        className={clsx("inline-flex h-8 min-w-[96px] items-center justify-between gap-2 border-b border-line bg-transparent text-sm text-t1 outline-none transition-colors hover:border-t3 focus:border-gold", className)}>
+        className={clsx(variant === "glass"
+          ? "btn-glass h-11 min-w-[96px] justify-between gap-2.5 px-4 text-[13px] !tracking-normal outline-none"
+          : "inline-flex h-8 min-w-[96px] items-center justify-between gap-2 border-b border-line2 bg-transparent text-sm text-t1 outline-none transition-colors hover:border-t3 focus:border-gold", className)}>
+        {prefix && <span>{prefix}</span>}
         <Select.Value />
         <ChevronDown size={14} strokeWidth={1.5} className="text-t3" />
       </Select.Trigger>
       <Select.Portal>
-        <Select.Content position="popper" sideOffset={6} className="z-[60] min-w-[140px] border border-line bg-bg1 py-1 fade-in">
+        <Select.Content position="popper" sideOffset={6} className="glass z-[60] min-w-[160px] py-1 fade-in">
           <Select.Viewport>
             {options.map((o) => (
               <Select.Item key={o.value} value={o.value}
-                className="relative cursor-pointer select-none px-4 py-2 text-sm text-t2 outline-none data-[highlighted]:bg-bg2 data-[highlighted]:text-t1 data-[state=checked]:text-gold">
+                className="relative cursor-pointer select-none px-4 py-2 text-sm text-t2 outline-none data-[highlighted]:bg-bg2 data-[highlighted]:text-t1 data-[state=checked]:text-goldtext">
                 <Select.ItemText>{o.label}</Select.ItemText>
               </Select.Item>
             ))}

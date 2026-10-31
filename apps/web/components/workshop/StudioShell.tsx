@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ReactFlowProvider } from "@xyflow/react";
 import clsx from "clsx";
 import { LayoutGroup, motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LogoMark, ThemeToggle } from "@/components/ui/Brand";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, Skeleton } from "@/components/ui/Decor";
 import { Dropdown, TopToast } from "@/components/ui/Misc";
@@ -54,7 +54,8 @@ function TitleEdit() {
       onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setEditing(false); }}
       className="underline-input h-8 w-[320px] font-serif text-lg" aria-label="故事标题" />;
   return (
-    <button onClick={() => s.brief && setEditing(true)} title="点击修改标题" className="max-w-[360px] truncate font-serif text-lg text-t1 transition-colors hover:text-gold">
+    <button onClick={() => s.brief && setEditing(true)} title="点击修改标题" className="block max-w-[360px] truncate font-serif text-base leading-tight text-t1 transition-colors hover:text-goldtext"
+      style={{ fontWeight: 700, letterSpacing: "0.06em" }}>
       {title}
     </button>
   );
@@ -70,7 +71,7 @@ function ProgressLine() {
     render_node: "画面正在显影", avatar: "画像正在显影", complete_character: "角色正在补全" }[main.system];
   return (
     <p className="text-xs text-t2 fade-in" key={label}>
-      {label}{p.total ? <span className="num ml-2 text-gold">{p.done ?? 0} / {p.total}</span> : null}
+      {label}{p.total ? <span className="num ml-2 text-goldtext">{p.done ?? 0} / {p.total}</span> : null}
     </p>
   );
 }
@@ -200,14 +201,14 @@ export function StudioShell({ id }: { id: string }) {
   if (!s.loaded || s.storyId !== id)
     return (
       <div className="flex h-screen flex-col">
-        <div className="flex h-[88px] items-center gap-6 border-b border-line px-6"><Skeleton className="h-6 w-48" /><Skeleton className="h-4 w-80" /></div>
+        <div className="flex h-16 items-center gap-6 border-b border-line px-6"><Skeleton className="h-6 w-48" /><Skeleton className="h-4 w-80" /></div>
         <div className="flex-1 contour shimmer" />
       </div>
     );
   if (s.notFound)
     return (
       <EmptyState title="找不到这个故事" className="h-screen">
-        <Link href="/" className="text-sm text-gold hover:text-goldhi">返回大厅</Link>
+        <Link href="/" className="text-sm text-goldtext hover:text-goldhi">返回大厅</Link>
       </EmptyState>
     );
 
@@ -218,37 +219,45 @@ export function StudioShell({ id }: { id: string }) {
   return (
     <div className="fixed inset-0 flex flex-col bg-bg0 fade-in">
       {/* —— 顶栏 —— */}
-      <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-6 border-b border-line bg-bg0 px-6">
+      <header className="relative z-30 flex h-16 shrink-0 items-center justify-between gap-6 border-b border-line bg-bg0 px-6">
         <div className="flex min-w-0 items-center gap-4">
-          <Link href="/" aria-label="返回大厅" className="flex h-9 w-9 shrink-0 items-center justify-center text-t2 transition-colors hover:text-gold">
-            <ArrowLeft size={18} strokeWidth={1.5} />
+          <Link href="/" aria-label="返回首页" className="flex shrink-0 items-center gap-2 text-t1 transition-opacity hover:opacity-80">
+            <LogoMark size={20} />
+            <span className="font-logo text-[19px]" style={{ fontWeight: 700, letterSpacing: "0.06em" }}>InPlay</span>
           </Link>
+          <span aria-hidden className="h-[18px] w-px shrink-0 bg-line2" />
           <div className="min-w-0">
             <TitleEdit />
-            <motion.p initial={fromLobby ? { y: 120, opacity: 0, fontSize: "20px" } : false} animate={{ y: 0, opacity: 1, fontSize: "12px" }}
-              transition={{ duration: 0.48, ease: [0.2, 0.8, 0.2, 1] }} className="mt-0.5 max-w-[420px] truncate font-serif text-xs text-t3" title={detail?.story.idea}>
+            <motion.p initial={fromLobby ? { y: 120, opacity: 0, fontSize: "20px" } : false} animate={{ y: 0, opacity: 1, fontSize: "11px" }}
+              transition={{ duration: 0.48, ease: [0.2, 0.8, 0.2, 1] }} className="max-w-[360px] truncate font-serif text-[11px] leading-tight text-t3" title={detail?.story.idea}>
               {detail?.story.idea}
             </motion.p>
           </div>
+          <span className="shrink-0 font-mono text-[10px] text-t3" style={{ letterSpacing: "0.16em" }}>
+            {published ? `V${detail!.current_version!.version_no}` : "DRAFT"} · {generating ? "WRITING" : "SAVED"}
+          </span>
         </div>
-        <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-col items-center">
           <Stepper current={step} max={maxStep(stage)} onPick={go} badge={step !== "visual" ? needRedraw : 0} />
-          <div className="h-4"><ProgressLine /></div>
+          <div className="absolute top-[46px] h-4"><ProgressLine /></div>
         </div>
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="flex shrink-0 items-center gap-2.5">
           {unpublished && <UnpublishedBadge />}
           <ViewToggle view={view} dataEnabled={published} onChange={(v) => params.set({ view: v === "data" ? "data" : null, focus: null })} />
+          <ThemeToggle size={38} />
+          <span title={!canPreview ? "故事线成形后就可以试玩" : undefined}>
+            <Button size="sm" variant="ghost" disabled={!canPreview} onClick={() => preview()}>试玩</Button>
+          </span>
           {view === "edit" && step === "storyline" && !storylineDone && (
             <span title={generating ? "故事线成形后就可以确认" : !confirmReport.ok ? "没有结构错误、每个节点的内容都写好后才能确认" : undefined}>
-              <Button size="sm" variant="primary" busy={busy} disabled={generating || !confirmReport.ok || !nodes.length} onClick={doConfirmStoryline}>确认故事线</Button>
+              <Button size="sm" variant="solid" busy={busy} disabled={generating || !confirmReport.ok || !nodes.length} onClick={doConfirmStoryline}>
+                <span className="text-sm">确认故事线</span>
+              </Button>
             </span>
           )}
           {view === "edit" && step === "visual" && needRedraw > 0 && !visualJob && (
             <Button size="sm" variant="primary" onClick={doRedraw}>重绘 {needRedraw} 个节点</Button>
           )}
-          <span title={!canPreview ? "故事线成形后就可以试玩" : undefined}>
-            <Button size="sm" variant="text" disabled={!canPreview} onClick={() => preview()}>试玩</Button>
-          </span>
           <span title={!storylineDone ? "确认故事线、画面生成后就可以发布" : undefined}>
             <Button size="sm" variant={step === "publish" ? "solid" : "primary"} disabled={!storylineDone || generating}
               onClick={() => { if (step !== "publish") go("publish"); setPublishOpen(true); }}>发布</Button>
@@ -281,7 +290,7 @@ export function StudioShell({ id }: { id: string }) {
                   options={(versions.data ?? []).map((v) => ({ value: v.id, label: `v${v.version_no}${v.is_current ? "（当前）" : ""}` }))} />
                 <span className="tag">时间</span>
                 <Dropdown ariaLabel="时间范围" value={range} onChange={setRange} options={RANGES} />
-                <Link href={`/dashboard/${id}${version ? `?version=${version}` : ""}`} className="text-xs text-gold hover:text-goldhi">在数据看板中查看</Link>
+                <Link href={`/dashboard/${id}${version ? `?version=${version}` : ""}`} className="text-xs text-goldtext hover:text-goldhi">在数据看板中查看</Link>
               </div>
               {mapQ.data && mapQ.data.plays === 0 && (
                 <div className="pointer-events-none absolute inset-x-0 top-20 z-10 text-center text-sm text-t2">还没有人走进这个故事</div>

@@ -57,7 +57,7 @@ export default function ForgotPage() {
 
   return (
     <AuthShell title="重设密码" subtitle="改完后，所有设备上的登录都会失效"
-      footer={<Link href="/login" className="text-gold hover:text-goldhi">返回登录</Link>}>
+      footer={<Link href="/login" className="text-goldtext hover:text-goldhi">返回登录</Link>}>
       {done ? <p className="text-sm text-moss">密码已重设，正在跳转到登录……</p> : (
         <form onSubmit={submit} className="space-y-6">
           <Field label="注册时用的邮箱">
@@ -76,7 +76,7 @@ export default function ForgotPage() {
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" maxLength={64} />
           </Field>
           {err && <p className="text-sm text-ember">{err}</p>}
-          <div className="flex justify-end"><Button type="submit" variant="primary" busy={busy}>重设密码</Button></div>
+          <div className="flex justify-end"><Button type="submit" variant="solid" busy={busy}>重设密码</Button></div>
         </form>
       )}
     </AuthShell>

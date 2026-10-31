@@ -51,6 +51,17 @@ export interface CommunityCard {
   nodes: number;
   author: string;
   published_at: string;
+  /** 类型（如"留学"）和英文副标题；旧作品可能是空字符串 */
+  genre: string;
+  tagline: string;
+  tone: string;
+  /** 第一幕的标题 */
+  start_title: string | null;
+  /** 前 4 位角色；cast_count 是总人数 */
+  cast: { id: string; name: string; role: string; bio: string | null; avatar_url: string | null }[];
+  cast_count: number;
+  /** 封面以外的另一张场景剧照 */
+  still_url: string | null;
 }
 
 export interface MyStory {
@@ -112,7 +123,7 @@ export interface Summary {
   drop_rate: number | null;
   prev_plays: number | null;
   prev_completion_rate: number | null;
-  endings: { node_id: string; title: string; ending_type: string | null; count: number }[];
+  endings: { node_id: string; title: string; ending_type: string | null; count: number; avg_duration_ms: number | null; avg_nodes: number | null }[];
   sources: { community: number; link: number; direct: number };
 }
 
@@ -161,7 +172,13 @@ export interface MapData {
 
 export interface Overview {
   totals: { plays: number; players: number; completion_rate: number | null };
-  works: { story_id: string; title: string; cover_url: string | null; plays: number; players: number; completion_rate: number | null; trend7d: number[] }[];
+  works: {
+    story_id: string; title: string; cover_url: string | null; visibility: Visibility; version_no: number;
+    nodes: number; endings: number; plays: number; players: number; completion_rate: number | null;
+    drop_rate: number | null; last_played_at: string | null;
+    /** 近 30 天每天的局数，最后一项是今天 */
+    trend30d: number[];
+  }[];
 }
 
 export type Range = "today" | "7d" | "30d" | "all";

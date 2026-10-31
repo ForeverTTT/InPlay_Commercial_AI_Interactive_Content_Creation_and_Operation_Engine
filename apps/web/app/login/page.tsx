@@ -39,7 +39,7 @@ function LoginForm() {
 
   return (
     <AuthShell title="登录" subtitle="登录后可以创作故事、查看自己作品的数据"
-      footer={<>还没有账号？<Link href={`/register?next=${encodeURIComponent(next)}`} className="text-gold hover:text-goldhi">注册</Link></>}>
+      footer={<>还没有账号？<Link href={`/register?next=${encodeURIComponent(next)}`} className="text-goldtext hover:text-goldhi">注册</Link></>}>
       <form onSubmit={submit} className="space-y-7">
         <Field label="用户名或邮箱">
           <Input value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" autoFocus maxLength={120} />
@@ -49,8 +49,8 @@ function LoginForm() {
         </Field>
         {err && <p className="text-sm text-ember">{err}</p>}
         <div className="flex items-center justify-between">
-          <Link href="/forgot" className="text-sm text-t2 hover:text-gold">忘记密码</Link>
-          <Button type="submit" variant="primary" busy={busy}>登录</Button>
+          <Link href="/forgot" className="text-sm text-t2 hover:text-goldtext">忘记密码</Link>
+          <Button type="submit" variant="solid" busy={busy}>登录</Button>
         </div>
       </form>
     </AuthShell>

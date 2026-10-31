@@ -73,7 +73,7 @@ export function VisibilityMenu() {
               <Menu.Item key={v} disabled={!published} className={clsx(item, v === "delisted" && "data-[highlighted]:text-ember")}
                 onSelect={() => (v === "delisted" ? setConfirm("delist") : void setVis(v))}>
                 {label}
-                {published && detail.visibility === v && <Check size={14} strokeWidth={1.5} className="text-gold" />}
+                {published && detail.visibility === v && <Check size={14} strokeWidth={1.5} className="text-goldtext" />}
               </Menu.Item>
             ))}
             <Menu.Separator className="my-1 h-px bg-line" />

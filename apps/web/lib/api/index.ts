@@ -98,8 +98,13 @@ export const community = {
 
 export const play = {
   get: (sid: string) => api<Playable>(`/play/${sid}`),
-  start: (story_id: string, version_id: string, source: string) =>
-    api<{ session_id: string }>("/play/sessions", { method: "POST", json: { story_id, version_id, source } }),
+  /** rewind：结局页"回到上一个分岔点"，从原来那一局的分岔节点开一局回退局 */
+  start: (story_id: string, version_id: string, source: string, rewind?: { parent_session_id: string; branch_node_id: string }) =>
+    api<{ session_id: string }>("/play/sessions", { method: "POST", json: { story_id, version_id, source, ...rewind } }),
+  /** 各结局占已完成正式局的比例（公开的汇总数字） */
+  endingShares: (sid: string) => api<{ completed: number; endings: Record<string, number | null> }>(`/play/${sid}/endings`),
+  /** 当前玩家在这个故事里已解锁的结局 */
+  progress: (sid: string) => api<{ endings: string[] }>(`/play/${sid}/progress`),
   events: (sid: string, events: unknown[], keepalive = false) =>
     api<{ accepted: number; duplicates: number }>(`/play/sessions/${sid}/events`, {
       method: "POST", json: { events }, keepalive }),

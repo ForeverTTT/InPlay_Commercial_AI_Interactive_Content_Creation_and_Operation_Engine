@@ -19,7 +19,7 @@
 
 课程项目 · IBA6316 / MDS5370 · Group 6
 
-[项目介绍](#项目介绍) · [功能与玩法](#功能与玩法) · [界面预览](#界面预览) · [整体架构](#整体架构) · [Agent 架构](#agent-架构) · [技术栈](#技术栈) · [快速开始](#快速开始) · [文档](#文档)
+[项目介绍](#项目介绍) · [快速开始](#快速开始) · [项目结构](#项目结构) · [功能与玩法](#功能与玩法) · [界面预览](#界面预览) · [整体架构](#整体架构) · [Agent 架构](#agent-架构) · [技术栈](#技术栈) · [文档](#文档)
 
 </div>
 
@@ -37,6 +37,266 @@ AI 让图文内容变得廉价又雷同；互动内容更吸引人，但做一�
 | 文旅 / 品牌 | 地标传说、品牌故事 | 玩家更认可哪个地点、哪种卖点 |
 
 **几个关键数字**（真实模型实测，见 [评估](#生成效果)）：一个故事约 16 个场景、4–5 个结局；文字部分约 3.6 分钟、约 1 元；加上全部画面约 5–6 分钟、约 4 元。
+
+---
+
+## 快速开始
+
+按顺序做完下面 8 步就能在本机跑起来，第一次大约需要 30–60 分钟，大部分时间在下载。每一步最后都有一条**验证命令**，结果和说明一致再进行下一步。
+
+- 以 **Windows 10 / 11** 为主，**macOS** 的不同之处单独标出。
+- 电脑至少 8 GB 内存、10 GB 空闲磁盘。
+- 第一次建议用**假模型**启动：不花钱，也不需要 OpenRouter Key，所有生成瞬间完成，能完整走一遍创作、游玩和看板。
+
+> 下文的"终端"：Windows 用 **PowerShell**（开始菜单搜索 PowerShell），macOS 用 **终端（Terminal）**。**每装完一个软件，都要关掉终端再重新打开**，新装的命令才会生效。
+
+### 第 1 步：安装 Git
+
+- **Windows**：打开 <https://git-scm.com/download/win>，下载 64-bit 安装包，一路点 Next，保持默认选项。
+- **macOS**：在终端运行 `xcode-select --install`，在弹窗里点"安装"。
+
+验证（显示 `git version 2.x` 即可）：
+
+```bash
+git --version
+```
+
+### 第 2 步：安装 Node.js 22 和 pnpm
+
+1. 打开 <https://nodejs.org>，下载 **22.x LTS** 的安装包（Windows 是 `.msi`，macOS 是 `.pkg`），一路默认安装。安装界面里"自动安装必要工具（Chocolatey）"那一项**不用勾选**。
+2. 重新打开终端，验证（显示 `v22.` 开头即可）：
+
+   ```bash
+   node -v
+   ```
+
+3. 安装 pnpm。项目锁定了 pnpm 版本，请装这一版：
+
+   ```bash
+   npm install -g pnpm@12.16.1
+   ```
+
+4. 验证（显示 `12.16.1`）：
+
+   ```bash
+   pnpm -v
+   ```
+
+   Windows 如果报错"**因为在此系统上禁止运行脚本**"，在 PowerShell 里运行下面这条，提示时输入 `Y` 回车，然后重新打开 PowerShell 再验证：
+
+   ```powershell
+   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   ```
+
+### 第 3 步：安装 uv 和 Python 3.12
+
+后端用 [uv](https://docs.astral.sh/uv/) 管理 Python。**不需要自己去 python.org 装 Python**，uv 会下载项目要用的 3.12。
+
+1. 安装 uv：
+   - **Windows**（PowerShell）：
+
+     ```powershell
+     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+     ```
+
+   - **macOS**：
+
+     ```bash
+     curl -LsSf https://astral.sh/uv/install.sh | sh
+     ```
+
+2. 重新打开终端，安装 Python 3.12：
+
+   ```bash
+   uv python install 3.12
+   ```
+
+3. 验证（第一行显示 `uv 0.` 开头的版本号，第二行打印出一个 Python 3.12 的路径）：
+
+   ```bash
+   uv --version
+   ```
+
+   ```bash
+   uv python find 3.12
+   ```
+
+### 第 4 步：安装 Docker Desktop
+
+本地开发用 Docker 跑 Redis（任务队列），跑测试时还会用它起一个临时数据库。
+
+**Windows**
+1. 在开始菜单右键 PowerShell →"**以管理员身份运行**"，执行下面这条，完成后**重启电脑**（已经装过 WSL 的会提示已安装，直接下一步）：
+
+   ```powershell
+   wsl --install
+   ```
+
+2. 打开 <https://www.docker.com/products/docker-desktop/>，下载 Windows 版并安装。安装时勾选 **Use WSL 2 instead of Hyper-V**，装完按提示注销或重启。
+3. 打开 Docker Desktop，接受协议。登录页可以点 **Skip** 跳过，不需要注册。等左下角显示 **Engine running**（绿色）。
+
+**macOS**：在同一页面按芯片下载（Apple 芯片选 Apple Silicon，老款选 Intel），把 Docker 拖进"应用程序"，打开后等到 **Engine running**。
+
+验证（不报错、输出一长串信息即可），然后提前下载 Redis 镜像：
+
+```bash
+docker info
+```
+
+```bash
+docker pull redis:7-alpine
+```
+
+> **以后每次开发前，都要先打开 Docker Desktop**，等它显示 Engine running 后再启动项目。
+
+### 第 5 步：下载代码
+
+在终端进入你想放项目的文件夹（例如桌面），然后克隆代码并进入项目目录：
+
+```bash
+git clone https://github.com/ForeverTTT/InPlay_Commercial_AI_Interactive_Content_Creation_and_Operation_Engine.git inplay
+```
+
+```bash
+cd inplay
+```
+
+- 如果提示没有权限：仓库是私有的，先请仓库所有者在 GitHub 上把你的账号加为协作者。
+- **后面所有命令都在这个项目根目录（`inplay`）里运行。**
+
+### 第 6 步：配置 `.env`
+
+1. 复制配置模板。
+   - **Windows**：
+
+     ```powershell
+     Copy-Item .env.example .env
+     ```
+
+   - **macOS**：
+
+     ```bash
+     cp .env.example .env
+     ```
+
+2. 用任意文本编辑器（VS Code、记事本都可以）打开项目根目录下的 `.env`，只需要改下面三处，其他保持默认。
+
+   **① 数据库（二选一）**
+   - **小组成员**：向项目负责人要 `DATABASE_URL` 和 `DATABASE_URL_DIRECT` 这两行，原样替换掉 `.env` 里的这两行。全组共用一个 Supabase 数据库。
+   - **自己建一个**：
+     1. 在 <https://supabase.com> 注册，点 **New project**。
+        - 区域选 **Northeast Asia (Tokyo)**。
+        - 设置一个**只含字母和数字**的数据库密码并记下来（有特殊字符就要做 URL 转义）。
+     2. 项目创建好后，点项目页顶部的 **Connect**：
+        - 复制 **Transaction pooler**（端口 `6543`）的连接串，填到 `DATABASE_URL=` 后面；
+        - 复制 **Session pooler**（端口 `5432`）的连接串，填到 `DATABASE_URL_DIRECT=` 后面；
+        - 两个连接串里的 `[YOUR-PASSWORD]` 都换成你的数据库密码。
+     3. **不要用 Direct connection**（`db.xxx.supabase.co`），很多网络连不上。
+
+   **② Redis 密码**：自己编一串**字母和数字**（例如 `inplay2026abc`），两处填同一个：
+
+   ```env
+   REDIS_PASSWORD=inplay2026abc
+   REDIS_URL=redis://:inplay2026abc@localhost:6379/0
+   ```
+
+   **③ OpenRouter Key（现在可以先不填）**：只有用真实模型生成时才需要。
+   - 在 <https://openrouter.ai> 注册。
+   - 在 **Keys** 页面点 Create Key，把 `sk-or-v1-` 开头的 Key 填到 `OPENROUTER_API_KEY=` 后面。
+   - 在 **Credits** 页面充值。一个完整故事约 0.6 美元。
+
+3. 保存 `.env`，然后检查（显示 `✓ .env 已填全` 即可；有问题会逐条说明哪一项没填对）：
+
+   ```bash
+   pnpm check-env --fake
+   ```
+
+> `.env` 里是数据库密码和 Key，**不要发到群里或提交到 Git**。它已经在 `.gitignore` 里了。
+
+### 第 7 步：一键安装
+
+```bash
+pnpm bootstrap
+```
+
+这条命令会依次完成：
+- 安装 Python 依赖；
+- 安装前端依赖；
+- 创建数据库表；
+- 导入示范故事（已经存在的会跳过，重复运行没关系）。
+
+需要 3–10 分钟，最后显示 **`✓ 准备完成`** 就是成功了。
+
+### 第 8 步：启动并打开网页
+
+第一次先用假模型启动：
+
+```bash
+pnpm dev --fake
+```
+
+1. 它会依次拉起 Redis、后端 API、两个后台 worker 和前端。
+2. 等终端里出现 **`[web] ✓ Ready in ...`** 和 **`[api] ... Application startup complete.`** 两行。
+3. 用浏览器打开 <http://localhost:3000>。第一次打开页面要编译 10–20 秒，稍等即可。
+4. 点右上角"注册"：用户名、任意格式正确的邮箱、密码（8 位以上，包含字母和数字）。验证码会**自动填入**，不用真的收邮件。
+5. 在首页"开场"写一句想法，就能走一遍 角色 → 故事线 → 画面 → 发布，再去游玩和看数据。
+6. 停止：在终端按 **Ctrl + C**，全部进程会一起停掉。
+
+要用真实模型生成时，先填好 `OPENROUTER_API_KEY`，再去掉 `--fake` 启动：
+
+```bash
+pnpm dev
+```
+
+**以后再启动**：先打开 Docker Desktop → 终端进入项目目录 → 运行 `pnpm dev`（或 `pnpm dev --fake`）。如果用 `git pull` 拉了新代码，先重新运行一次 `pnpm bootstrap`（会补装依赖、执行新的数据库迁移）。
+
+<details>
+<summary><b>常用命令</b></summary>
+
+| 命令 | 作用 |
+|---|---|
+| `pnpm check-env --online` | 检查 `.env`，并测试数据库、Redis、OpenRouter 能不能连上（Redis 要在 `pnpm dev` 运行时才能连上） |
+| `pnpm test` | 全部测试：引擎、前端、API 集成（本机临时 Postgres） |
+| `pnpm test:api` | 只跑 API 集成测试：账号、权限隔离、数据库约束 |
+| `uv run python scripts/smoke_api.py` | 后端端到端冒烟测试（配合 `pnpm dev --fake`） |
+| `pnpm db:migrate` / `pnpm db:seed` | 执行迁移 / 导入示范故事 |
+| `uv run python eval/run_generation.py --config full` | 生成质量评估（20 个想法；`--fake` 不花钱） |
+| `pnpm schema` | 改了 Python 契约后重新导出 JSON Schema 和 TS 类型 |
+
+</details>
+
+<details>
+<summary><b>常见问题</b></summary>
+
+- **提示"无法识别 node / pnpm / uv / docker"**：软件装完没有重新打开终端，或安装时没加进 PATH。关掉所有终端窗口重新打开；还不行就重启电脑。
+- **PowerShell 提示"禁止运行脚本"**：见第 2 步，执行 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`。
+- **`pnpm dev` 提示 Docker 没运行**：先打开 Docker Desktop，等到 Engine running。
+- **Docker Desktop 启动报 WSL 相关错误**：用管理员 PowerShell 运行 `wsl --update`，然后重启电脑。
+- **`docker pull` 很慢或失败**：Docker Desktop → Settings → Docker Engine，在 JSON 里加上 `"registry-mirrors": ["https://docker.m.daocloud.io"]`，点 Apply & restart 后重试。
+- **`pnpm install` 很慢**：可以先切换国内源 `pnpm config set registry https://registry.npmmirror.com`。
+- **`pnpm test:api` 卡在拉镜像**：在 `.env` 里设 `TESTDB_IMAGE=docker.m.daocloud.io/library/postgres:17-alpine`。
+- **端口被占用（3000 / 8000 / 6379）**：关掉占用端口的程序（例如另一个还在运行的 `pnpm dev`）后再启动。
+- **连不上数据库**：确认用的是 pooler 连接串（主机名含 `pooler.supabase.com`），并且密码替换正确。Supabase 免费项目一段时间没人访问会暂停，登录 Supabase 后台点 Restore 恢复。
+- **`EMAXCONNSESSION max clients reached`**：Supabase 连接名额被占满。API 会自动退回 transaction pooler；尽量用 Ctrl + C 正常停止。
+- **生成全部失败，日志是 `403 Key limit exceeded`**：OpenRouter Key 额度用完了；`pnpm check-env --online` 会显示剩余额度。
+- **页面提示"请用电脑浏览器打开"**：窗口宽度小于 1024，把窗口拉宽。
+
+</details>
+
+---
+
+## 项目结构
+
+```
+apps/web               Next.js 前端
+apps/api               FastAPI 接口 + arq worker
+packages/engine        生成引擎 inplay_engine（LangGraph 多 agent）
+packages/story-schema  契约导出的 JSON Schema、TS 类型、图规则共享用例
+db/                    SQL 迁移 · 示范故事
+eval/                  评估：测试想法、baseline、消融配置、报告
+doc/                   设计文档 · doc/design/v3 前端设计稿
+infra/  scripts/       docker-compose · dev / bootstrap / seed 等脚本
+```
 
 ---
 
@@ -98,62 +358,62 @@ AI 让图文内容变得廉价又雷同；互动内容更吸引人，但做一�
 
 <p align="center"><img src="doc/diagrams/system-architecture.png" alt="InPlay system architecture" width="88%"></p>
 
-**System Architecture.** InPlay runs as four local processes started by one command (`pnpm dev`), plus two hosted services.
+InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到两个云服务。
 
-- **Web (Next.js 14)** renders the Lobby, Studio, Player and Dashboard. It proxies `/api/*` to the backend, receives live progress over SSE, and reports play events. It holds no secrets and never talks to the database directly.
-- **API (FastAPI)** owns authentication (httpOnly session cookie), every read and write, server-side graph-rule validation, version snapshots, event ingestion and analytics. It never calls a model except for publish-time moderation.
-- **Workers (arq, two queues)** run the LangGraph engine. `bulk` handles whole-stage jobs (`intent_characters`, `storyline`, `visual`); `fast` handles single-item jobs (one avatar, one scene, one redraw) so small edits never wait behind a long generation.
-- **Redis** carries job queues, the event streams behind SSE, and locks. It stores nothing that must survive.
-- **Supabase Postgres** is the single source of truth, including images stored as WebP bytes. Every write goes to Postgres first and to Redis second, so losing Redis only interrupts in-flight progress updates.
-- **OpenRouter** provides every model behind one key: DeepSeek v4 for text, Qwen Image 2.1 for images.
+- **前端（Next.js 14）**：大厅、故事工坊、游玩、数据看板四个界面。`/api/*` 转发给后端；通过 SSE 实时接收生成进度；上报游玩埋点。前端不持有任何密钥，也不直接连数据库。
+- **API（FastAPI）**：负责登录（httpOnly 会话 cookie）、所有读写、服务端图规则校验、发布版本快照、埋点入库和数据统计。除了发布时的内容审核，API 不调用任何模型。
+- **Worker（arq，两个队列）**：运行 LangGraph 生成引擎。`bulk` 队列跑整段任务（`intent_characters`、`storyline`、`visual`）；`fast` 队列跑单项任务（一个头像、一个场景、一次重绘），小修改不用排在长任务后面。
+- **Redis**：任务队列、SSE 背后的事件流和锁。不存任何必须保留的数据。
+- **Supabase Postgres**：唯一的数据来源，图片也以 WebP 字节存在库里。所有写入先写 Postgres、再写 Redis，所以 Redis 丢了只会中断正在推送的进度。
+- **OpenRouter**：一个 Key 提供全部模型。文字用 DeepSeek v4，生图用 Qwen Image 2.1。
 
-The engine (`inplay_engine`) depends only on port interfaces (`StoryStore`, `AssetStore`, `EventSink`). The API and workers inject Postgres implementations; tests and the evaluation harness inject in-memory ones. One set of Pydantic contracts is shared by the engine, the API and the frontend (exported to TypeScript).
+生成引擎（`inplay_engine`）只依赖端口接口（`StoryStore`、`AssetStore`、`EventSink`）。API 和 worker 注入 Postgres 实现，测试和评估脚本注入内存实现。引擎、API 和前端共用同一套 Pydantic 契约（导出成 TypeScript 类型）。
 
 ---
 
 ## Agent 架构
 
-<sub>Legend: <b>gold</b> = LLM node · <b>teal</b> = deterministic code / rules · <b>green</b> = image model · <b>red hexagon</b> = human checkpoint · <b>dashed grey</b> = planned (P1)</sub>
+<sub>图例：<b>金色</b> = LLM 节点 · <b>青色</b> = 确定性代码 / 规则 · <b>绿色</b> = 生图模型 · <b>红色六边形</b> = 人工确认点 · <b>灰色虚线</b> = 规划中（P1）</sub>
 
-### Pipeline overview
+### 流水线总览
 
 <p align="center"><img src="doc/diagrams/agent-pipeline.png" alt="Agent pipeline overview" width="70%"></p>
 
-Four LangGraph sub-systems run as three background jobs. **The author confirms between stages**, so a person is always in the loop and can leave and come back days later. Each run reads the latest artifacts from Postgres when it starts and writes back when it ends. Nothing sits suspended in memory.
+四个 LangGraph 子系统分成三个后台任务运行。**每个阶段之间由作者确认**，人始终在环里，中途离开几天再回来也可以。每次运行开始时从 Postgres 读取最新产物，结束时写回，内存里不挂起任何东西。
 
-- **Systems talk through artifacts, not messages.** Each one produces a versioned Pydantic artifact (StoryBrief → cast → story map → images) stored in Postgres; downstream systems only read it.
-- **Inside a system, agents share a typed graph state.** Write → review → revise loops are conditional edges with hard round limits.
-- **Small edits use the fast queue.** Filling one field, writing one scene or redrawing one image never re-runs a whole system.
+- **子系统之间靠产物衔接，不靠消息。** 每个子系统产出一份带版本的 Pydantic 产物（StoryBrief → 角色 → 故事地图 → 画面），存进 Postgres，下游只读取。
+- **子系统内部，各 agent 共享一份有类型的图状态。** "写 → 审 → 改"的循环是带硬性轮数上限的条件边。
+- **小修改走 fast 队列。** 补一个字段、写一个场景、重绘一张图，都不会重跑整个子系统。
 
-### ① Intent System
+### ① 意图系统（Intent System）
 
 <p align="center"><img src="doc/diagrams/intent-system.png" alt="Intent System" width="62%"></p>
 
-Turns a one-line idea into a **StoryBrief**. `intent_parser` extracts genre, purpose, tone, must-include and must-avoid items, with a confidence score for each. `safety_gate` combines keyword rules with a moderation model and rejects disallowed topics with a reason. `brief_composer` (strong model) writes the full brief: title candidates, logline, cast hints, target shape and art style, filling gaps with sensible defaults. Planned (P1): a `clarifier` that asks at most two questions, each with a default answer, when key fields are uncertain, and a `brief_reviewer` that checks nothing was lost.
+把一句想法变成 **StoryBrief（故事设定）**。`intent_parser` 抽取题材、用途、基调、必须包含和必须避免的内容，并给每项打置信度。`safety_gate` 结合关键词规则和审核模型，拒绝违规题材并说明原因。`brief_composer`（强模型）写出完整设定：标题候选、一句话简介、角色提示、目标规模和画风，缺的部分用合理的默认值补上。规划中（P1）：关键字段不确定时，由 `clarifier` 最多问两个问题（每个都带默认答案）；再由 `brief_reviewer` 检查有没有遗漏。
 
-### ② Character System
+### ② 角色系统（Character System）
 
 <p align="center"><img src="doc/diagrams/character-system.png" alt="Character System" width="56%"></p>
 
-Builds a cast of **3–5 characters** with portraits. `cast_planner` decides the role slots and which slot covers which must-include. `character_writer` runs once per slot **in parallel** (LangGraph `Send`). `cast_assembler` merges the cast, builds the relationship graph and streams each card to the Studio. `avatar_generator` paints every portrait in parallel with a fixed seed. After the run, the author's edits go through plain API calls. Small fast-queue jobs fill empty fields (never overwriting what the author wrote) or redraw one portrait. Confirming the cast fires a database trigger that **locks the characters** and enqueues the storyline job.
+生成 **3–5 个角色**和头像。`cast_planner` 决定角色席位，以及哪个席位负责落实哪项必须包含的内容。`character_writer` 每个席位跑一次，**并行执行**（LangGraph `Send`）。`cast_assembler` 合并角色、建立关系图，并把每张角色卡实时推到工坊。`avatar_generator` 用固定种子并行画出所有头像。运行结束后，作者的修改走普通 API；fast 队列的小任务负责补空字段（绝不覆盖作者写的内容）或重画一张头像。确认角色后，数据库触发器**锁定角色**，并把故事线任务放进队列。
 
-### ③ Story System
+### ③ 故事系统（Story System）
 
 <p align="center"><img src="doc/diagrams/story-system.png" alt="Story System" width="88%"></p>
 
-Two sub-graphs run in one job.
+一个任务里跑两个子图。
 
-**Storyline Architecture** builds the skeleton. `plot_planner` (strong model) lays out the conflict, acts, branch / merge plan, endings and a depth cap per act. `graph_builder` then emits the map **one act at a time**, so the author watches it unfold. A purely deterministic `graph_validator` (the same rules as the frontend) enforces a DAG, one start, 2–4 choices per scene, at least two endings, and full reachability. Errors get one round of LLM `graph_repairer` (a minimal patch, never a rewrite), then deterministic mechanical repair as a last resort.
+**故事线架构**搭骨架。`plot_planner`（强模型）规划冲突、分幕、分支与汇合、结局，以及每一幕的深度上限。`graph_builder` **按幕逐段**生成地图，作者能看着它一幕幕展开。纯确定性的 `graph_validator`（和前端同一套规则）检查：无环、唯一起点、每个场景 2–4 个选项、至少两个结局、所有节点可达。有错误时先让 LLM `graph_repairer` 修一轮（只打最小补丁，不重写），仍不通过再用确定性的机械修复兜底。
 
-**Scene Production** writes the content. `dag_writer` starts a scene **as soon as all of its predecessors are written**, so many `scene_writer` calls run in parallel while each scene still sees what actually happened before it: narration, dialogue spoken only by locked characters, choice texts and a visual brief.
+**场景制作**写内容。`dag_writer` 在**一个场景的所有前序场景都写完后**立即开写，所以很多 `scene_writer` 能并行，同时每个场景都能看到之前真正发生了什么。每个场景产出旁白、对白（只能由已锁定的角色说）、选项文字和画面说明。
 
-### ④ Visual System
+### ④ 画面系统（Visual System）
 
 <p align="center"><img src="doc/diagrams/visual-system.png" alt="Visual System" width="40%"></p>
 
-Paints one image per scene. `select_dirty_nodes` picks only scenes whose image is stale: new scenes, or scenes whose description, cast or visual brief changed. Edits to titles, dialogue or choice text don't trigger a redraw. `prompt_builder` turns the visual brief into an image prompt and looks up the on-screen characters. `image_generator` calls Qwen Image with the story's art style, **up to four character portraits as references** and a fixed seed, which keeps faces consistent across scenes. Planned (P1): a vision-model `image_checker` that redraws once if a face drifts from its portrait.
+为每个场景画一张图。`select_dirty_nodes` 只挑画面过期的场景：新场景，或者描述、出场角色、画面说明改过的场景；只改标题、对白或选项文字不会触发重绘。`prompt_builder` 把画面说明变成生图提示词，并找出画面里出现的角色。`image_generator` 调用 Qwen Image，带上故事画风、**最多四张角色头像作参考图**和固定种子，让同一个角色在不同场景里长相一致。规划中（P1）：用视觉模型做 `image_checker`，人物和头像差太多时重画一次。
 
-**Cost control:** model routing uses three tiers (strong / mid / cheap), every loop has a hard round limit, and each call is logged to a cost ledger. A full story costs about ¥4, within the ¥5 target.
+**成本控制**：模型分强 / 中 / 便宜三档路由，每个循环都有硬性轮数上限，每次调用都记进成本账本。一个完整故事约 4 元，在 5 元目标以内。
 
 ---
 
@@ -162,7 +422,7 @@ Paints one image per scene. `select_dirty_nodes` picks only scenes whose image i
 | 层 | 选型 |
 |---|---|
 | 前端 | Next.js 14（App Router）· React 18 · TypeScript · Tailwind CSS · Radix UI · Framer Motion |
-| 故事地图 / 图表 | React Flow 12 + dagre 自动布局 · ECharts 5 |
+| 故事地图 / 图表 | React Flow 12 + dagre 自动布局 · 手写 SVG 图表（故事流向、趋势线） |
 | 前端数据 | TanStack Query 5 · Zustand · fetch-event-source（SSE） |
 | 后端 | Python 3.12 · FastAPI · Pydantic 2 · asyncpg（直接写 SQL）· Pillow |
 | 任务与推送 | arq（bulk / fast 两个队列）· Redis（任务队列 + Streams 事件流） |
@@ -172,82 +432,6 @@ Paints one image per scene. `select_dirty_nodes` picks only scenes whose image i
 | 工程 | pnpm workspace + uv workspace · Vitest · pytest · ruff · Docker（Redis、测试库） |
 
 ---
-
-## 快速开始
-
-**1. 准备软件**
-
-| 软件 | 版本 |
-|---|---|
-| Node.js / pnpm | 20+ / 9+（`npm i -g pnpm`） |
-| Python / uv | 3.12 / 最新（`pip install uv`） |
-| Docker Desktop | 运行中（用来跑 Redis） |
-
-**2. 配置 `.env`**：复制 `.env.example` 为 `.env`，填一个 Supabase 项目（只用数据库）、一个 OpenRouter Key、一个 Redis 密码，详见 [配置指南](doc/InPlay_配置指南.md)。然后检查：
-
-```bash
-pnpm check-env --online
-```
-
-**3. 安装并初始化**（会安装依赖、执行数据库迁移、导入示范故事）
-
-```bash
-pnpm bootstrap
-```
-
-**4. 启动**：一条命令拉起 Redis、API、两个 worker 和前端。看到 `api ready` 后打开 <http://localhost:3000>，按 Ctrl+C 全部停止。
-
-```bash
-pnpm dev
-```
-
-不想花模型费用、只看界面和流程时，用假模型启动（所有生成瞬间完成）：
-
-```bash
-pnpm dev --fake
-```
-
-> 第一次打开页面时 Next.js 要编译 10–20 秒。注册时如果没有配置邮件服务，验证码会自动填入，也会打印在后端日志里。
-
-<details>
-<summary><b>常用命令</b></summary>
-
-| 命令 | 作用 |
-|---|---|
-| `pnpm test` | 全部测试：引擎、前端、API 集成（本机临时 Postgres） |
-| `pnpm test:api` | 只跑 API 集成测试：账号、权限隔离、数据库约束 |
-| `uv run python scripts/smoke_api.py` | 后端端到端冒烟测试（配合 `pnpm dev --fake`） |
-| `pnpm db:migrate` / `pnpm db:seed` | 执行迁移 / 导入示范故事 |
-| `uv run python eval/run_generation.py --config full` | 生成质量评估（20 个想法；`--fake` 不花钱） |
-| `pnpm schema` | 改了 Python 契约后重新导出 JSON Schema 和 TS 类型 |
-
-</details>
-
-<details>
-<summary><b>常见问题</b></summary>
-
-- **`pnpm dev` 提示 Docker 没运行**：先启动 Docker Desktop。
-- **生成全部失败，日志是 `403 Key limit exceeded`**：OpenRouter Key 额度用完了；`pnpm check-env --online` 会显示剩余额度。
-- **`EMAXCONNSESSION max clients reached`**：Supabase 连接名额被占满。API 会自动退回 transaction pooler；尽量用 Ctrl+C 正常停止。
-- **页面提示"请用电脑浏览器打开"**：窗口宽度小于 1024，把窗口拉宽。
-- **`pnpm test:api` 卡在拉镜像**：在 `.env` 里设 `TESTDB_IMAGE=docker.m.daocloud.io/library/postgres:17-alpine`。
-
-</details>
-
----
-
-## 项目结构
-
-```
-apps/web               Next.js 前端
-apps/api               FastAPI 接口 + arq worker
-packages/engine        生成引擎 inplay_engine（LangGraph 多 agent）
-packages/story-schema  契约导出的 JSON Schema、TS 类型、图规则共享用例
-db/                    SQL 迁移 · 示范故事
-eval/                  评估：测试想法、baseline、消融配置、报告
-doc/                   设计文档 · doc/design/v3 前端设计稿
-infra/  scripts/       docker-compose · dev / bootstrap / seed 等脚本
-```
 
 ## 生成效果
 

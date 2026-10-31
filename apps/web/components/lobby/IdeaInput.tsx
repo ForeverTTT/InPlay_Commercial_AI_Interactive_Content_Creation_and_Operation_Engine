@@ -1,5 +1,5 @@
 "use client";
-// 想法输入框（界面设计 5.2）：一条暗金底线；衬线 20 号；自动增高，最多 4 行；Enter 发送，Shift+Enter 换行
+// 创作台的输入面板（界面设计 5.2）：玻璃面板；宋体 24px 多行输入，左侧暗金 ›、下方暗金线；示例开场；Ctrl + Enter 开始创作
 import clsx from "clsx";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -8,13 +8,13 @@ import { friendly, stories } from "@/lib/api";
 import { useIdentity } from "@/lib/identity/IdentityProvider";
 import { LIMITS } from "@inplay/story-schema";
 
-const EXAMPLES = [
-  "一个刚到德国的留学生，第一周差点遇到租房诈骗……",
-  "在泉州老城迷路的游客，跟着一张旧明信片找到了一家百年茶铺",
-  "新入职的护士第一次独自值夜班，病房里响起了呼叫铃",
-  "毕业前一晚，四个室友决定把藏了四年的秘密说出来",
-  "一位外卖骑手在暴雨夜收到一张奇怪的订单",
+const EXAMPLES: { label: string; idea: string }[] = [
+  { label: "留学 · 租房陷阱", idea: "一个刚到德国的留学生，开学第一周差点遇到租房诈骗，必须在几天内找到真实的住处" },
+  { label: "文旅 · 老城茶铺", idea: "在泉州老城迷路的游客，跟着一张旧明信片找到了一家百年茶铺" },
+  { label: "培训 · 识别电信诈骗", idea: "一个新入职的银行柜员，第一次独自接待一位情绪激动、坚持要大额转账的老人" },
+  { label: "品牌 · 新品发布夜", idea: "新品发布会前一晚，品牌主理人发现最重要的样品出了问题" },
 ];
+const PLACEHOLDER = "一个新入职的银行柜员，第一次独自接待一位情绪激动、坚持要大额转账的老人……";
 
 export const IDEA_KEY = "inplay.transition.idea";
 const PENDING_KEY = "inplay.pending_idea";
@@ -23,7 +23,6 @@ export function IdeaInput() {
   const router = useRouter();
   const ref = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState("");
-  const [ex, setEx] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [lifting, setLifting] = useState(false);
@@ -42,16 +41,11 @@ export function IdeaInput() {
   }, []);
 
   useEffect(() => {
-    const t = setInterval(() => setEx((i) => (i + 1) % EXAMPLES.length), 4000);
-    return () => clearInterval(t);
-  }, []);
-
-  useEffect(() => {
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
-    const lh = 34;
-    el.style.height = `${Math.min(el.scrollHeight, lh * 4 + 12)}px`;
+    const lh = 40;
+    el.style.height = `${Math.max(lh * 3, Math.min(el.scrollHeight, lh * 4 + 8))}px`;
   }, [value]);
 
   const len = value.trim().length;
@@ -60,13 +54,13 @@ export function IdeaInput() {
   async function submit() {
     if (busy) return;
     if (!ok) {
-      setErr(len < LIMITS.IDEA_MIN ? `再多写几个字吧（至少 ${LIMITS.IDEA_MIN} 个字）` : `想法最多 ${LIMITS.IDEA_MAX} 个字`);
+      setErr(len < LIMITS.IDEA_MIN ? `再多写几个字吧（至少 ${LIMITS.IDEA_MIN} 个字）` : `开场最多 ${LIMITS.IDEA_MAX} 个字`);
       return;
     }
     if (!user) {
-      // 创作需要登录：先记下这句想法，登录后回到大厅继续
+      // 创作需要登录：先记下这句开场，登录后回到创作台继续
       try { sessionStorage.setItem(PENDING_KEY, value.trim()); } catch { /* 忽略 */ }
-      router.push(`/login?next=${encodeURIComponent("/#idea")}`);
+      router.push(`/login?next=${encodeURIComponent("/#create")}`);
       return;
     }
     setBusy(true);
@@ -83,43 +77,52 @@ export function IdeaInput() {
   }
 
   return (
-    <div id="idea" className="w-full max-w-[880px]">
-      <motion.div
-        animate={lifting ? { y: -180, opacity: 0 } : { y: 0, opacity: 1 }}
-        transition={{ duration: 0.42, ease: [0.2, 0.8, 0.2, 1] }}
-        className="flex items-end gap-6 border-b border-gold pb-2"
-      >
+    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="glass relative m-0 flex flex-col gap-6 px-10 pb-8 pt-10"
+      style={{ boxShadow: "inset 0 1px 0 var(--glass-hi), 0 30px 80px var(--shadow)" }}>
+      <div className="flex items-baseline justify-between">
+        <label htmlFor="idea" className="font-display text-[11px] text-t3" style={{ fontWeight: 600, letterSpacing: "0.42em" }}>OPENING LINE · 你的开场</label>
+        <span className="font-mono text-[10px] text-t4" style={{ letterSpacing: "0.14em" }}>{len} / {LIMITS.IDEA_MAX}</span>
+      </div>
+      <motion.div animate={lifting ? { y: -160, opacity: 0 } : { y: 0, opacity: 1 }} transition={{ duration: 0.42, ease: [0.2, 0.8, 0.2, 1] }}
+        className="flex items-start gap-4 border-b border-gold pb-5">
+        <span aria-hidden className="font-display text-[28px] leading-[1.2] text-goldtext">›</span>
         <textarea
+          id="idea"
           ref={ref}
           value={value}
-          rows={1}
+          rows={3}
           maxLength={LIMITS.IDEA_MAX + 20}
           disabled={busy}
-          aria-label="你的想法"
+          placeholder={PLACEHOLDER}
           onChange={(e) => { setValue(e.target.value); setErr(null); }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {
               e.preventDefault();
               void submit();
             }
           }}
-          placeholder=""
-          className="min-h-[34px] flex-1 resize-none bg-transparent font-serif text-lg leading-[34px] text-t1 outline-none"
+          className="min-w-0 flex-1 resize-none bg-transparent font-serif text-[24px] leading-[1.65] text-t1 outline-none placeholder:text-t3"
+          style={{ fontWeight: 600 }}
         />
-        <button onClick={submit} disabled={busy}
-          className={clsx("shrink-0 pb-1 font-serif text-lg transition-colors duration-fast", busy ? "text-t3" : "text-gold hover:text-goldhi")}>
-          {busy ? "正在落笔" : "开始"}
-        </button>
       </motion.div>
-      <div className="relative mt-3 h-6 text-sm">
-        {err ? (
-          <p className="text-ember">{err}</p>
-        ) : value ? (
-          <p className="text-t3"><span className="num">{len}</span> / {LIMITS.IDEA_MAX} · Enter 开始，Shift + Enter 换行</p>
-        ) : (
-          <p key={ex} className="fade-in text-t3">例：{EXAMPLES[ex]}</p>
-        )}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="mr-1 font-mono text-[11px] text-t3" style={{ letterSpacing: "0.16em" }}>TRY</span>
+        {EXAMPLES.map((x) => (
+          <button key={x.label} type="button" onClick={() => { setValue(x.idea); setErr(null); ref.current?.focus(); }}
+            className="btn-line h-[34px] px-3.5 text-[13px]" style={{ fontWeight: 400 }}>
+            {x.label}
+          </button>
+        ))}
       </div>
-    </div>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+        <span className={clsx("font-mono text-[11px]", err ? "text-bad" : "text-t3")} style={{ letterSpacing: "0.12em" }}>
+          {err ?? `${user ? "" : "需要登录 · "}约 5 分钟可以试玩`}
+        </span>
+        <button type="submit" disabled={busy} className="btn-gold h-[54px] pl-7 pr-[22px]">
+          <span className="text-[17px]">{busy ? "正在落笔" : "开始创作"}</span>
+          <span className="kbd">CTRL ENTER</span>
+        </button>
+      </div>
+    </form>
   );
 }

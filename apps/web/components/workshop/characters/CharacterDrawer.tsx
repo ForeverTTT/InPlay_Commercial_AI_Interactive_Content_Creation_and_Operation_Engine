@@ -115,7 +115,7 @@ export function CharacterDrawer() {
                 {c.narrative_function && <p className="tag">{FN[c.narrative_function] ?? c.narrative_function}</p>}
                 {busy && <p className="text-t2">{c.avatar_url ? "画像正在显影" : "角色正在登场"}</p>}
                 {err && !busy && <p className="text-ember">{err.message || "这一段没能写成，再试一次"}</p>}
-                {hint && !busy && <p className="text-gold">{hint}</p>}
+                {hint && !busy && <p className="text-goldtext">{hint}</p>}
                 {locked && <p className="text-t3">角色已确认，只能查看</p>}
                 {generating && !locked && <p className="text-t3">角色还在登场，稍后再修改</p>}
               </div>

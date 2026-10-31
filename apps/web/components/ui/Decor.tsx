@@ -3,14 +3,14 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
 
-/** 全局叠一层胶片颗粒（不透明度 3%）和暗角，让画面有质感、不像网页（界面设计 4.1） */
+/** 全页胶片颗粒和暗角（界面设计 4.4）：深色 overlay 0.10、浅色 multiply 0.08，盖在最上面但不挡点击 */
 export function GrainOverlay() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[80]">
       <div className="absolute inset-0 vignette" />
-      <svg className="absolute inset-0 h-full w-full opacity-[0.03]">
+      <svg className="absolute inset-0 h-full w-full" style={{ opacity: "var(--grain-op)", mixBlendMode: "var(--grain-mode)" as never }}>
         <filter id="grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
           <feColorMatrix type="saturate" values="0" />
         </filter>
         <rect width="100%" height="100%" filter="url(#grain)" />
@@ -77,12 +77,13 @@ export function Sparkline({ data, width = 96, height = 24, color = "var(--teal)"
   );
 }
 
-/** 用户头像：用昵称首字生成的暗金字母头像（方形细边框）；英文名取首字母大写 */
+/** 用户头像：用昵称首字生成的暗金字母头像（方形细边框）；英文名取首字母大写，用 Cinzel */
 export function GuestAvatar({ name, size = 32 }: { name: string; size?: number }) {
   const ch = ([...(name || "").replace(/^(旅人|InPlay)\s*/, "").trim()][0] || "旅").toUpperCase();
+  const latin = /^[A-Z]$/.test(ch);
   return (
-    <span className="inline-flex items-center justify-center border border-gold font-serif text-gold"
-      style={{ width: size, height: size, fontSize: size * 0.45, background: "rgba(200,164,100,0.06)" }}>
+    <span className={clsx("inline-flex items-center justify-center text-goldtext", latin ? "font-display" : "font-serif")}
+      style={{ width: size, height: size, fontSize: size * 0.45, fontWeight: 700, boxShadow: "0 0 0 1px var(--gold)" }}>
       {/^\d/.test(ch) ? "旅" : ch}
     </span>
   );

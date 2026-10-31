@@ -459,14 +459,20 @@ create table play_sessions (
   ending_node       uuid,
   path              uuid[] not null default '{}',                      -- 依次经过的节点
   nodes_visited     integer not null default 0,
-  duration_ms       integer
+  duration_ms       integer,
+  parent_session_id uuid references play_sessions(id) on delete set null,  -- 回退局：从哪一局回退过来（0008）
+  branch_node       uuid                                                   -- 回退局：回到的分岔节点（0008）
 );
 create index on play_sessions (story_version_id, started_at);
 create index on play_sessions (player_id, started_at desc);
 create index on play_sessions (status, last_event_at) where status = 'playing';
+create index play_sessions_player_story on play_sessions (player_id, story_id) where status = 'completed';
+create index play_sessions_story_ending on play_sessions (story_id, ending_node)
+  where status = 'completed' and not is_author and parent_session_id is null;
 ```
 - **只记录正式游玩**。试玩在浏览器里读取草稿播放，不写这张表，也不上报埋点。
-- **统计口径**：只统计 `is_author = false` 的局。
+- **统计口径**：只统计 `is_author = false` 的局，并且不统计回退局（`parent_session_id` 不为空）。
+- **回退局**：结局页"回到上一个分岔点"开的新一局，`path` 从原来那一局截到分岔点。只用于玩家自己的进度（已解锁结局、我玩过的），作者看板、社区热度、结局占比都不算。
 - **玩家**：`player_id`（游客 ID）。同一个人换浏览器会算成两个玩家。
 - **一局怎么结束**：到达结局 → `completed`；"再玩一次 / 重新开始"时前端调用 `end {player_id, reason: restart}` → `abandoned`；30 分钟没有新事件 → `dropped`（由 `mark_dropped` 判定）。
 

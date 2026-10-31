@@ -18,7 +18,7 @@ export function statusLabel(s: MyStory): { text: string; tone: string } {
   if (!s.published) return { text: "草稿", tone: "text-t2 border-line" };
   if (s.visibility === "delisted") return { text: "已下架", tone: "text-ember border-ember" };
   if (s.visibility === "unlisted") return { text: "不公开", tone: "text-t2 border-line" };
-  return { text: "已发布", tone: "text-gold border-gold" };
+  return { text: "已发布", tone: "text-goldtext border-gold" };
 }
 
 function Nickname() {
@@ -47,7 +47,7 @@ function Nickname() {
           onKeyDown={(e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") setEditing(false); }}
           className="underline-input h-8 font-serif text-lg" aria-label="昵称" />
       ) : (
-        <button onClick={() => setEditing(true)} title="点击修改昵称" className="truncate font-serif text-lg text-t1 transition-colors hover:text-gold">
+        <button onClick={() => setEditing(true)} title="点击修改昵称" className="truncate font-serif text-lg text-t1 transition-colors hover:text-goldtext">
           {nickname || "旅人"}
         </button>
       )}
@@ -72,7 +72,7 @@ export function MySidebar({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-[rgba(5,6,7,0.55)] backdrop-blur-[4px] fade-in" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-[rgba(var(--scrim-rgb),0.55)] backdrop-blur-[6px] fade-in" />
         <Dialog.Content className="fixed bottom-0 right-0 top-0 z-50 flex w-[360px] flex-col border-l border-line bg-bg1 outline-none"
           style={{ animation: "drawerin 240ms var(--ease) both" }}>
           <Dialog.Title className="sr-only">我的</Dialog.Title>
@@ -91,7 +91,7 @@ export function MySidebar({ open, onClose }: { open: boolean; onClose: () => voi
               {mine.isLoading && <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14" />)}</div>}
               {mine.data && mine.data.length === 0 && (
                 <EmptyState title="你还没有讲过故事" className="py-6">
-                  <button onClick={() => go("/#idea")} className="text-sm text-gold hover:text-goldhi">回到大厅，从一句话开始</button>
+                  <button onClick={() => go("/#idea")} className="text-sm text-goldtext hover:text-goldhi">回到大厅，从一句话开始</button>
                 </EmptyState>
               )}
               <ul className="space-y-1">
@@ -108,7 +108,7 @@ export function MySidebar({ open, onClose }: { open: boolean; onClose: () => voi
                             : <ArtPlaceholder seed={s.id} className="h-full w-full" shimmer={false} />}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-serif text-base text-t1 group-hover:text-gold">{s.title || "未命名的故事"}</span>
+                          <span className="block truncate font-serif text-base text-t1 group-hover:text-goldtext">{s.title || "未命名的故事"}</span>
                           <span className="mt-0.5 flex items-center gap-2 text-xs text-t3">
                             <span className={clsx("border px-1.5 leading-[18px]", st.tone)}>{st.text}</span>
                             {s.published && <span className="num">游玩 {compact(s.plays)}</span>}
@@ -131,7 +131,7 @@ export function MySidebar({ open, onClose }: { open: boolean; onClose: () => voi
                   <li key={p.story.id}>
                     <button onClick={() => go(`/play/${p.story.id}?src=direct`)}
                       className="group flex w-full items-center justify-between gap-3 rounded-sm px-2 py-2 text-left transition-colors hover:bg-bg2">
-                      <span className="truncate font-serif text-base text-t1 group-hover:text-gold">{p.story.title}</span>
+                      <span className="truncate font-serif text-base text-t1 group-hover:text-goldtext">{p.story.title}</span>
                       <span className="num shrink-0 text-xs text-t3">结局 {p.endings_reached}/{p.endings_total ?? "—"}</span>
                     </button>
                   </li>
@@ -140,7 +140,7 @@ export function MySidebar({ open, onClose }: { open: boolean; onClose: () => voi
             </section>
 
             <section className="mt-12">
-              <Link href="/dashboard" onClick={onClose} className="flex items-center gap-3 text-sm text-t2 transition-colors hover:text-gold">
+              <Link href="/dashboard" onClick={onClose} className="flex items-center gap-3 text-sm text-t2 transition-colors hover:text-goldtext">
                 <BarChart3 size={16} strokeWidth={1.5} /> 数据看板
               </Link>
             </section>

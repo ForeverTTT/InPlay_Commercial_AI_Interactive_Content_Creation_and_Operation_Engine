@@ -1,20 +1,10 @@
 "use client";
-// 数据看板：全部作品 / 我的游玩（?tab=works|plays）
-import { useSearchParams } from "next/navigation";
+// 数据看板：全部作品 / 我玩过的（?tab=works|plays）
 import { Suspense } from "react";
 import { RequireAuth } from "@/components/auth/AuthShell";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { MyPlays, WorksOverview } from "@/components/dashboard/Overview";
-
-function Inner() {
-  const tab = useSearchParams().get("tab") === "plays" ? "plays" : "works";
-  return (
-    <DashboardShell active={{ kind: tab }}>
-      {tab === "plays" ? <MyPlays /> : <WorksOverview />}
-    </DashboardShell>
-  );
-}
+import { DashboardHome } from "@/components/dashboard/Overview";
 
 export default function DashboardPage() {
-  return <Suspense><RequireAuth><Inner /></RequireAuth></Suspense>;
+  return <Suspense><RequireAuth><DashboardShell><DashboardHome /></DashboardShell></RequireAuth></Suspense>;
 }

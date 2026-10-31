@@ -125,9 +125,9 @@ async def delete(pool: asyncpg.Pool, story_id: str) -> None:
 async def list_mine(pool: asyncpg.Pool, player_id: str) -> list[dict]:
     rows = await pool.fetch("""
       select s.id, s.title, s.idea, s.stage, s.visibility, s.updated_at, s.revision, v.draft_revision, v.cover_url,
-        (select count(*) from play_sessions p where p.story_id = s.id and not p.is_author) as plays,
+        (select count(*) from play_sessions p where p.story_id = s.id and not p.is_author and p.parent_session_id is null) as plays,
         (select avg((p.status = 'completed')::int) from play_sessions p
-           where p.story_id = s.id and not p.is_author and p.status <> 'playing') as completion_rate,
+           where p.story_id = s.id and not p.is_author and p.parent_session_id is null and p.status <> 'playing') as completion_rate,
         (select a.id from assets a join nodes n on n.image_asset_id = a.id where n.story_id = s.id and n.is_start limit 1) as start_image,
         (select a.id from assets a join characters c on c.avatar_asset_id = a.id where c.story_id = s.id
            order by c.sort_order limit 1) as first_avatar

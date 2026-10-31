@@ -5,7 +5,7 @@ import asyncpg
 from fastapi import Depends, Request
 
 from .errors import not_found
-from .identity import Player, current_user, current_visitor, optional_user
+from .identity import Player, current_user, current_visitor, optional_user, optional_visitor
 
 
 def pool(request: Request) -> asyncpg.Pool:
@@ -70,3 +70,5 @@ UserDep = Depends(current_user)
 # 游玩：登录用户或访客
 VisitorDep = Depends(current_visitor)
 OptionalUserDep = Depends(optional_user)
+# 只读的游玩进度：已有身份才查，不下发访客 cookie
+OptionalVisitorDep = Depends(optional_visitor)

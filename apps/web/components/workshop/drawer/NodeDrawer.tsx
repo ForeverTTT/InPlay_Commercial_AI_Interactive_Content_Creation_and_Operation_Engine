@@ -32,7 +32,7 @@ function Choices({ node, readOnly }: { node: GraphNode; readOnly: boolean }) {
     <div className="space-y-4">
       {out.map((e, i) => (
         <div key={e.id} className="flex items-end gap-3">
-          <span className="num w-4 pb-2 text-sm text-gold">{i + 1}</span>
+          <span className="num w-4 pb-2 text-sm text-goldtext">{i + 1}</span>
           <div className="min-w-0 flex-1">
             <CommitInput value={e.label} maxLength={LIMITS.CHOICE_LABEL_MAX} disabled={readOnly} placeholder="选项文字"
               onCommit={(v) => v.trim() && s.updateEdge(e.id, { label: v.trim() })} />
@@ -108,7 +108,7 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
         <div className="space-y-8">
           <div className="flex items-center gap-3">
             <span className="tag">{tags[node.id]}</span>
-            {node.is_start && <span className="border border-gold px-1.5 text-[11px] text-gold">起点</span>}
+            {node.is_start && <span className="border border-gold px-1.5 text-[11px] text-goldtext">起点</span>}
             {node.is_ending && <span className="border border-line px-1.5 text-[11px] text-t2">结局 · {ENDING_LABEL[node.ending_type ?? "neutral"]}</span>}
             {generating && <span className="ml-auto text-xs text-t3">{LOCK_HINT}</span>}
           </div>
@@ -121,7 +121,7 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
                   ? <img src={node.image_url} alt={node.title} className="h-full w-full object-cover fade-in" />
                   : <ArtPlaceholder palette={s.brief?.art_style?.palette} seed={node.id} className="h-full w-full" shimmer={rendering || !node.image_url} />}
                 {(node.image_status === "dirty" || node.image_status === "none") && !rendering && (
-                  <span className="absolute left-3 top-3 border border-gold bg-[rgba(11,13,16,0.7)] px-2 text-xs text-gold">待重绘</span>
+                  <span className="absolute left-3 top-3 glass-flat px-2 font-mono text-[10px] text-goldtext">待重绘</span>
                 )}
                 {rendering && <span className="absolute bottom-3 left-3 text-xs text-t2">画面正在显影</span>}
               </div>
@@ -154,7 +154,7 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
                   <button key={c.id} disabled={readOnly}
                     onClick={() => upd({ character_ids: on ? (node.character_ids ?? []).filter((x) => x !== c.id) : [...(node.character_ids ?? []), c.id] })}
                     className={clsx("flex items-center gap-2 border px-2 py-1 text-sm transition-colors duration-fast disabled:opacity-60",
-                      on ? "border-gold text-gold" : "border-line text-t3 hover:text-t1")}>
+                      on ? "border-gold text-goldtext" : "border-line text-t3 hover:text-t1")}>
                     {c.avatar_url
                       // eslint-disable-next-line @next/next/no-img-element
                       ? <img src={c.avatar_url} alt="" className="h-5 w-4 object-cover" />

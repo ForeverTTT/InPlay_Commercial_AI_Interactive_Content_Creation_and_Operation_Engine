@@ -2,6 +2,7 @@
 // - 恢复 sessionStorage 里同一版本、30 分钟内的会话（刷新页面继续同一局），否则新建
 // - 队列满 20 条或每 5 秒 flush；页面变为 hidden 时用 sendBeacon 发出剩余事件
 // - heartbeat 每 15 秒一次，只在页面可见时发
+// - 结局页"回到上一个分岔点"：rewind() 开一局回退局（带原来那一局和分岔节点），路线从分岔点接着记
 import { play } from "../api";
 import { newEventId } from "../identity/identity";
 
@@ -46,9 +47,9 @@ export class Tracker {
     } catch { /* sessionStorage 不可用就不恢复 */ }
   }
 
-  async start(): Promise<void> {
+  async start(rewind?: { parent_session_id: string; branch_node_id: string }): Promise<void> {
     this.resumedPath = [];
-    try {
+    if (!rewind) try {
       const raw = sessionStorage.getItem(this.key());
       const s: Saved | null = raw ? JSON.parse(raw) : null;
       if (s && !s.ended && Date.now() - s.at < RESUME_MS) {
@@ -62,10 +63,10 @@ export class Tracker {
       }
     } catch { /* 忽略 */ }
     if (!this.sessionId) {
-      const r = await play.start(this.opts.storyId, this.opts.versionId, this.opts.source);
+      const r = await play.start(this.opts.storyId, this.opts.versionId, this.opts.source, rewind);
       this.sessionId = r.session_id;
       this.seq = 0;
-      this.path = [];
+      if (!rewind) this.path = [];
       this.push({ type: "session_start" });
     }
     this.save();
@@ -123,6 +124,22 @@ export class Tracker {
     if (!this.sessionId || !this.queue.length) return;
     const batch = this.queue.splice(0, 50);
     if (!play.beaconEvents(this.sessionId, batch)) this.queue.unshift(...batch);
+  }
+
+  /** 回到上一个分岔点：原来那一局已经到达结局，开一局回退局；服务端把路线截到分岔点，这里也从分岔点接着记 */
+  async rewind(branchNodeId: string, prefix: string[]): Promise<void> {
+    const parent = this.sessionId;
+    // 先把当前节点设成分岔点：回到那一幕时不再重复上报 node_enter
+    this.current = branchNodeId;
+    this.enteredAt = performance.now();
+    await this.flush();
+    try {
+      sessionStorage.removeItem(this.key());
+    } catch { /* 忽略 */ }
+    this.stopTimers();
+    this.sessionId = null;
+    this.path = [...prefix];
+    await this.start(parent ? { parent_session_id: parent, branch_node_id: branchNodeId } : undefined);
   }
 
   /** "再玩一次 / 重新开始"：结束这一局（记为放弃，不算流失），再开一局新的 */

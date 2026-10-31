@@ -9,13 +9,13 @@ flowchart TB
   IG --> DB[("assets · nodes.image_asset_id")]
   DB -- "event image_ready" --> E(["END · stage = rendered · ready to preview and publish"])
 
-  classDef llm fill:#1d1910,stroke:#c9a35b,stroke-width:1.5px,color:#ede5d5
-  classDef code fill:#0f1a1b,stroke:#5f9ea0,stroke-width:1.5px,color:#ede5d5
-  classDef tool fill:#151a12,stroke:#86a86f,stroke-width:1.5px,color:#ede5d5
-  classDef store fill:#14171b,stroke:#8d8577,stroke-width:1.2px,color:#ede5d5
-  classDef human fill:#24130f,stroke:#c4553d,stroke-width:1.5px,color:#ede5d5
-  classDef io fill:#07080a,stroke:#ede5d5,stroke-width:1.2px,color:#ede5d5
-  classDef p1 fill:#0d0f12,stroke:#5b564e,stroke-width:1.2px,stroke-dasharray:5 4,color:#8d8577
+  classDef llm fill:#fbf3e2,stroke:#a57c2c,stroke-width:1.5px,color:#1d1a14
+  classDef code fill:#e8f3f3,stroke:#3f7f81,stroke-width:1.5px,color:#1d1a14
+  classDef tool fill:#edf4e7,stroke:#5e8a47,stroke-width:1.5px,color:#1d1a14
+  classDef store fill:#f3f1ec,stroke:#8d8577,stroke-width:1.2px,color:#1d1a14
+  classDef human fill:#fbeae5,stroke:#b5432c,stroke-width:1.5px,color:#1d1a14
+  classDef io fill:#ffffff,stroke:#2a2620,stroke-width:1.2px,color:#1d1a14
+  classDef p1 fill:#fafaf8,stroke:#a8a196,stroke-width:1.2px,stroke-dasharray:5 4,color:#7d766a
   class PB llm
   class SD code
   class IG tool

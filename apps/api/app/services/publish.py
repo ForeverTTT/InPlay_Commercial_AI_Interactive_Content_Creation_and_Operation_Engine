@@ -110,6 +110,7 @@ async def publish(pool, story, req, public_origin: str, *, skip_moderation: bool
     minutes = max(3, round((dr[0] + dr[1]) / 2 * 0.9 + 1))
     snapshot = PublishedGraph(
         story=PublishedStory(title=req.title.strip(), logline=req.logline.strip(), tone=brief.tone if brief else "",
+                             genre=brief.genre if brief else "", tagline=brief.tagline_en if brief else "",
                              art_style=brief.art_style.description if brief else "",
                              palette=brief.art_style.palette if brief else []),
         characters=[PublishedCharacter(id=c.id, name=c.name, role=c.role, bio=c.bio, avatar_url=c.avatar_url)

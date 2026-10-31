@@ -1,25 +1,36 @@
-// 根布局：自托管字体（fontsource 按 unicode-range 分片，浏览器只下载用到的字）、全局颗粒和暗角、Provider
-import "@fontsource/noto-serif-sc/400.css";
+// 根布局：自托管字体（fontsource 按 unicode-range 分片，浏览器只下载用到的字）、深浅主题、全局颗粒和暗角、Provider
 import "@fontsource/noto-serif-sc/600.css";
+import "@fontsource/noto-serif-sc/700.css";
+import "@fontsource/noto-serif-sc/900.css";
+import "@fontsource/noto-sans-sc/300.css";
 import "@fontsource/noto-sans-sc/400.css";
 import "@fontsource/noto-sans-sc/500.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cinzel/500.css";
+import "@fontsource/cinzel/600.css";
+import "@fontsource/cinzel/700.css";
+import "@fontsource/cinzel-decorative/700.css";
+import "@fontsource/cinzel-decorative/900.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "@/styles/globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { GrainOverlay } from "@/components/ui/Decor";
+import { THEME_INIT } from "@/lib/theme";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "InPlay · 每个故事，都从一句话开始",
-  description: "从一句话开始，讲一个可以选择的故事。",
+  title: "InPlay · 每一幕，都由你决定",
+  description: "写下一句开场，AI 整理角色、搭出分支剧情、画出每一幕，几分钟变成一部可以玩的互动影像。",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" data-theme="dark" suppressHydrationWarning>
+      <head>
+        {/* 渲染前设好主题，避免闪一下另一套颜色（界面设计 4.8） */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="min-h-screen bg-bg0">
         <Providers>
           <div className="desktop-only">{children}</div>

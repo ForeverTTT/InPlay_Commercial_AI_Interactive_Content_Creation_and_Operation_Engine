@@ -1,71 +1,35 @@
 "use client";
-// 数据看板的通用部件：指标卡、联动小地图、可排序表格、空状态
+// 看板通用部件（界面设计第 8 节）：片尾字幕式数字、可排序表格（无外框、细线分隔）、行内小条、空状态
 import clsx from "clsx";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { EmptyState } from "@/components/ui/Decor";
-import { Button } from "@/components/ui/Button";
 import { dataColor } from "@/lib/format";
-import type { MapData } from "@/lib/types";
 
-/** 指标卡：大数字（Inter 40，等宽），下面小标签，右上角和上一个时间段相比的变化 */
-export function MetricCard({ value, label, delta, sub }: { value: string; label: string; delta?: number | null; sub?: string }) {
+/** 数字行的一格：Cinzel 小号大写标签 → Cinzel 大数字 → 一行比较或解释（等宽字体） */
+export function Ledger({ label, value, unit, sub, first, size = 64 }:
+  { label: string; value: ReactNode; unit?: string; sub?: ReactNode; first?: boolean; size?: number }) {
   return (
-    <div className="relative border border-line bg-bg1 px-6 py-5">
-      {delta !== undefined && delta !== null && Number.isFinite(delta) && (
-        <span className={clsx("num absolute right-4 top-4 flex items-center gap-0.5 text-xs", delta >= 0 ? "text-moss" : "text-ember")}>
-          {delta >= 0 ? <ArrowUp size={12} strokeWidth={1.5} /> : <ArrowDown size={12} strokeWidth={1.5} />}{Math.abs(Math.round(delta * 100))}%
-        </span>
-      )}
-      <p className="num text-2xl text-t1" style={{ fontFamily: "Inter, sans-serif" }}>{value}</p>
-      <p className="tag mt-2">{label}</p>
-      {sub && <p className="mt-1 text-xs text-t3">{sub}</p>}
+    <div className={clsx("flex min-w-0 flex-col gap-2.5 py-10 pb-[34px]", first ? "pr-8" : "border-l border-line px-8")}>
+      <span className="font-display text-[11px] text-t3" style={{ fontWeight: 600, letterSpacing: "0.4em" }}>{label}</span>
+      <span className="font-display leading-none text-t1" style={{ fontSize: size, fontWeight: 600 }}>
+        {value}{unit && <span style={{ fontSize: size / 2 }}>{unit}</span>}
+      </span>
+      {sub && <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.06em" }}>{sub}</span>}
     </div>
   );
 }
 
-/** 右上角小地图（320×200）：和表格联动高亮；点击跳到故事工坊的数据视图 */
-export function LinkedMiniMap({ storyId, data, highlight }: { storyId: string; data?: MapData; highlight: { kind: "node" | "edge"; id: string } | null }) {
-  const router = useRouter();
-  const g = data?.graph;
-  const box = useMemo(() => {
-    if (!g?.nodes.length) return null;
-    const xs = g.nodes.map((n: any) => n.pos?.x ?? 0), ys = g.nodes.map((n: any) => n.pos?.y ?? 0);
-    const minX = Math.min(...xs) - 40, minY = Math.min(...ys) - 40;
-    return { minX, minY, w: Math.max(...xs) + 240 - minX, h: Math.max(...ys) + 152 - minY };
-  }, [g]);
-  if (!g || !box) return <div className="h-[200px] w-[320px] border border-line bg-bg1" />;
-  const pos = Object.fromEntries(g.nodes.map((n: any) => [n.id, n.pos ?? { x: 0, y: 0 }]));
-  const hiEdge = highlight?.kind === "edge" ? g.edges.find((e: any) => e.id === highlight.id) : null;
-  const focus = highlight ? `&focus=${highlight.kind}:${highlight.id}` : "";
-  return (
-    <button onClick={() => router.push(`/studio/${storyId}?view=data${focus}`)} title="在地图上查看"
-      className="block h-[200px] w-[320px] border border-line bg-bg1 transition-colors hover:border-t3">
-      <svg viewBox={`${box.minX} ${box.minY} ${box.w} ${box.h}`} className="h-full w-full" preserveAspectRatio="xMidYMid meet">
-        {g.edges.map((e: any) => {
-          const a = pos[e.from], b = pos[e.to];
-          if (!a || !b) return null;
-          const st = data?.edges[e.id];
-          const on = highlight?.kind === "edge" ? highlight.id === e.id : highlight?.kind === "node" ? e.from === highlight.id || e.to === highlight.id : false;
-          const x1 = a.x + 200, y1 = a.y + 56, x2 = b.x, y2 = b.y + 56;
-          return <path key={e.id} d={`M${x1},${y1} C${x1 + 60},${y1} ${x2 - 60},${y2} ${x2},${y2}`} fill="none"
-            style={{ stroke: on ? "var(--gold)" : st?.players ? dataColor(st.share_in_node) : "var(--line)", strokeWidth: on ? 10 : 4, strokeOpacity: highlight && !on ? 0.35 : 0.9 }} />;
-        })}
-        {g.nodes.map((n: any) => {
-          const p = pos[n.id];
-          const on = highlight?.kind === "node" ? highlight.id === n.id : hiEdge ? hiEdge.from === n.id || hiEdge.to === n.id : false;
-          return <rect key={n.id} x={p.x} y={p.y} width={200} height={112} rx={4}
-            style={{ fill: "var(--bg-2)", stroke: on ? "var(--gold)" : "var(--teal)", strokeWidth: on ? 10 : 3, strokeOpacity: on ? 1 : 0.5 }} />;
-        })}
-      </svg>
-    </button>
-  );
+/** 和上一个时间段相比：▲ 上升（good）/ ▼ 下降（bad） */
+export function Delta({ v }: { v: number | null | undefined }) {
+  if (v === null || v === undefined || !Number.isFinite(v)) return null;
+  const up = v >= 0;
+  return <span className={up ? "text-good" : "text-bad"}>{up ? "▲" : "▼"} {Math.abs(Math.round(v * 100))}% </span>;
 }
 
 export interface Col<T> { key: string; label: string; align?: "right"; sort?: (r: T) => number | string | null; render: (r: T) => ReactNode; width?: string }
 
-/** 表格：行高 40，1px 细线分隔，数字右对齐、等宽；点击表头排序 */
+/** 表格：不套外框；行高 44，细线分隔；表头字距加宽；数字等宽右对齐；点击表头排序 */
 export function DataTable<T>({ rows, cols, rowKey, onHover, onClick, expanded, renderExpanded, initialSort }:
   { rows: T[]; cols: Col<T>[]; rowKey: (r: T) => string; onHover?: (r: T | null) => void; onClick?: (r: T) => void;
     expanded?: string | null; renderExpanded?: (r: T) => ReactNode; initialSort?: { key: string; dir: 1 | -1 } }) {
@@ -83,47 +47,46 @@ export function DataTable<T>({ rows, cols, rowKey, onHover, onClick, expanded, r
     });
   }, [rows, cols, sort]);
   return (
-    <div className="border border-line bg-bg1">
-      <table className="w-full table-fixed border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-line">
-            {cols.map((c) => (
-              <th key={c.key} style={{ width: c.width }}
-                className={clsx("h-10 px-4 font-normal", c.align === "right" ? "text-right" : "text-left")}>
-                <button disabled={!c.sort} onClick={() => setSort((s) => ({ key: c.key, dir: s?.key === c.key ? (s.dir === 1 ? -1 : 1) : -1 }))}
-                  className={clsx("tag inline-flex items-center gap-1 whitespace-nowrap", c.sort && "hover:text-t1", sort?.key === c.key && "text-gold")}>
-                  {c.label}
-                  {sort?.key === c.key && (sort.dir === 1 ? <ArrowUp size={11} strokeWidth={1.5} /> : <ArrowDown size={11} strokeWidth={1.5} />)}
-                </button>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody onMouseLeave={() => onHover?.(null)}>
-          {sorted.map((r) => {
-            const k = rowKey(r);
-            return [
-              <tr key={k} onMouseEnter={() => onHover?.(r)} onClick={() => onClick?.(r)}
-                className={clsx("h-10 border-b border-line transition-colors duration-fast hover:bg-bg2", onClick && "cursor-pointer", expanded === k && "bg-bg2")}>
-                {cols.map((c) => (
-                  <td key={c.key} className={clsx("truncate px-4", c.align === "right" && "num text-right")}>{c.render(r)}</td>
-                ))}
-              </tr>,
-              expanded === k && renderExpanded ? (
-                <tr key={`${k}-x`} className="border-b border-line bg-bg2"><td colSpan={cols.length} className="px-4 py-4">{renderExpanded(r)}</td></tr>
-              ) : null,
-            ];
-          })}
-        </tbody>
-      </table>
-    </div>
+    <table className="w-full table-fixed border-collapse text-sm">
+      <thead>
+        <tr className="border-b border-line2">
+          {cols.map((c) => (
+            <th key={c.key} style={{ width: c.width }} className={clsx("h-11 px-4 first:pl-0 font-normal", c.align === "right" ? "text-right" : "text-left")}>
+              <button disabled={!c.sort} onClick={() => setSort((s) => ({ key: c.key, dir: s?.key === c.key ? (s.dir === 1 ? -1 : 1) : -1 }))}
+                className={clsx("inline-flex items-center gap-1 whitespace-nowrap text-[11px] text-t3", c.sort && "hover:text-t1", sort?.key === c.key && "!text-goldtext")}
+                style={{ letterSpacing: "0.2em" }}>
+                {c.label}
+                {sort?.key === c.key && (sort.dir === 1 ? <ArrowUp size={11} strokeWidth={1.5} /> : <ArrowDown size={11} strokeWidth={1.5} />)}
+              </button>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody onMouseLeave={() => onHover?.(null)}>
+        {sorted.map((r) => {
+          const k = rowKey(r);
+          return [
+            <tr key={k} onMouseEnter={() => onHover?.(r)} onClick={() => onClick?.(r)}
+              className={clsx("h-11 border-b border-line transition-colors duration-fast hover:bg-[color-mix(in_srgb,var(--gold)_6%,transparent)]",
+                onClick && "cursor-pointer", expanded === k && "bg-[color-mix(in_srgb,var(--gold)_6%,transparent)]")}>
+              {cols.map((c) => (
+                <td key={c.key} className={clsx("truncate px-4 first:pl-0", c.align === "right" && "num text-right")}>{c.render(r)}</td>
+              ))}
+            </tr>,
+            expanded === k && renderExpanded ? (
+              <tr key={`${k}-x`} className="border-b border-line"><td colSpan={cols.length} className="py-4">{renderExpanded(r)}</td></tr>
+            ) : null,
+          ];
+        })}
+      </tbody>
+    </table>
   );
 }
 
-/** 行内小条形 */
+/** 行内小条：颜色按占比（冷 → 暖） */
 export function InlineBar({ v }: { v: number | null }) {
   return (
-    <span className="ml-3 inline-block h-1.5 w-16 bg-bg2 align-middle">
+    <span className="ml-3 inline-block h-1 w-16 bg-[color-mix(in_srgb,var(--text-1)_10%,transparent)] align-middle">
       <span className="block h-full" style={{ width: `${Math.round((v ?? 0) * 100)}%`, background: dataColor(v) }} />
     </span>
   );
@@ -134,9 +97,9 @@ export function NoPlays({ storyId }: { storyId: string }) {
   const link = typeof window !== "undefined" ? `${window.location.origin}/play/${storyId}?src=link` : "";
   return (
     <EmptyState title="还没有人走进这个故事">
-      <Button variant="primary" size="sm" onClick={async () => {
+      <button type="button" className="btn-gold h-11 px-6" onClick={async () => {
         try { await navigator.clipboard.writeText(link); setCopied(true); } catch { window.prompt("复制分享链接", link); }
-      }}>{copied ? "已复制分享链接" : "复制分享链接"}</Button>
+      }}><span className="text-[15px]">{copied ? "已复制分享链接" : "复制分享链接"}</span></button>
     </EmptyState>
   );
 }

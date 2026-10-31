@@ -83,6 +83,7 @@ class FakeLLM:
         t = _short_title(idea)
         return StoryBrief(
             title_candidates=[t, f"{t}·选择", f"{t}之后"], title=t, logline=idea[:60], genre="成长冒险",
+            tagline_en="A Story of Choices",
             purpose="entertain", setting=Setting(time="现代", place="一座陌生的城市", world_rules=[]),
             tone="紧张而温暖", themes=["选择", "成长"], must_include=[], must_avoid=[],
             art_style=ArtStyle(description="电影感写实插画，柔和的冷暖对比光线，细腻的环境细节",

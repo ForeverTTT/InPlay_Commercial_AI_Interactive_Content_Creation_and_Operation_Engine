@@ -4,15 +4,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Skeleton } from "@/components/ui/Decor";
 import { useIdentity } from "@/lib/identity/IdentityProvider";
-import { Wordmark } from "../lobby/TopBar";
+import { ThemeToggle, Wordmark } from "@/components/ui/Brand";
 
 export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center px-6 contour fade-in">
       <div className="pointer-events-none absolute inset-0 vignette" />
-      <div className="absolute left-10 top-6"><Wordmark /></div>
-      <div className="relative w-full max-w-[420px] border border-line bg-bg1 px-10 py-10 rise">
-        <h1 className="font-serif text-xl text-t1">{title}</h1>
+      <div className="absolute left-16 right-16 top-0 flex h-20 items-center justify-between"><Wordmark /><ThemeToggle /></div>
+      <div className="glass relative w-full max-w-[440px] px-10 py-10 rise">
+        <span className="kicker">INPLAY · ACCOUNT</span>
+        <h1 className="mt-3 font-serif text-xl text-t1" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>{title}</h1>
         {subtitle && <p className="mt-2 text-sm text-t2">{subtitle}</p>}
         <div className="mt-8">{children}</div>
       </div>

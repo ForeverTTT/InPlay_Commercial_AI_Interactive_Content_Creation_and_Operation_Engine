@@ -121,6 +121,17 @@ async def current_visitor(request: Request, response: Response) -> Player:
     return Player(vid, "访客")
 
 
+async def optional_visitor(request: Request) -> Player | None:
+    """只读查询（已解锁结局）：登录用户或已有访客 cookie 的访客；没有身份就返回 None，不下发新 cookie。"""
+    user = await session_user(request)
+    if user is not None:
+        return user
+    try:
+        return Player(parse_player_id(request.cookies.get(VISITOR_COOKIE)), "访客")
+    except AppError:
+        return None
+
+
 CurrentUser = Depends(current_user)
 CurrentVisitor = Depends(current_visitor)
 OptionalUser = Depends(optional_user)

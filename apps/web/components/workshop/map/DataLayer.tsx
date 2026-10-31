@@ -30,7 +30,7 @@ export const DataNode = memo(function DataNode({ data, selected }: NodeProps<Nod
     <>
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <div className="relative">
-        <div className={clsx("node-glow relative border bg-bg1", lit ? "gold border-gold" : "teal border-[rgba(111,168,168,0.35)]")}
+        <div className={clsx("node-glow relative border bg-bg1", lit ? "gold" : "teal")}
           style={{ width: NODE_W, height: NODE_H, opacity: lum }}>
           {data.isEnding && <div className={clsx("absolute inset-x-0 top-0 h-[2px]", data.endingType === "good" ? "bg-moss" : data.endingType === "bad" ? "bg-ember" : "bg-t3")} />}
           <div className="flex h-full flex-col justify-between px-3.5 py-3">
@@ -41,14 +41,14 @@ export const DataNode = memo(function DataNode({ data, selected }: NodeProps<Nod
             <h4 className="line-clamp-2 font-serif text-base leading-snug text-t1">{data.title}</h4>
             <div className="num flex items-center justify-between text-[11px] text-t3">
               <span>到达 {int(data.stat?.players ?? 0)} 人</span>
-              {data.isEnding && <span className="font-serif text-lg text-gold">{pct(data.endingShare)}</span>}
+              {data.isEnding && <span className="font-serif text-lg text-goldtext">{pct(data.endingShare)}</span>}
             </div>
           </div>
         </div>
         {!!data.stat?.drops && !data.isEnding && (
           <span title="在这里离开的人数" className="num absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center bg-ember px-1 text-[10px] text-t1">{data.stat.drops}</span>
         )}
-        {data.isStart && <span className="absolute -left-7 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-gold font-serif text-[11px] text-gold">序</span>}
+        {data.isStart && <span className="absolute -left-7 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-gold font-serif text-[11px] text-goldtext">序</span>}
         <CornerMarks show={!!selected} inset={-6} size={10} />
       </div>
       <Handle type="source" position={Position.Right} isConnectable={false} />
@@ -90,7 +90,7 @@ export const DataEdge = memo(function DataEdge(p: EdgeProps<Edge<DataEdgeData, "
         <EdgeLabelRenderer>
           <div className="nodrag nopan pointer-events-none absolute border border-gold bg-bg1 px-2 py-0.5 text-xs text-t1 fade-in"
             style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)` }}>
-            {d.label} · <span className="num text-gold">{pct(share)}</span>
+            {d.label} · <span className="num text-goldtext">{pct(share)}</span>
           </div>
         </EdgeLabelRenderer>
       )}

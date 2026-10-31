@@ -48,7 +48,8 @@ class StoryBrief(BaseModel):
     title_candidates: list[str] = Field(description="2–3 个标题备选，每个不超过 15 个字")
     title: str = Field(description="当前采用的标题，默认等于第一个候选")
     logline: str = Field(description="一句话简介，不超过 60 字")
-    genre: str
+    genre: str = Field(description="2–4 个字的类型，例如：留学、悬疑、职场、校园")
+    tagline_en: str = Field(default="", description="英文副标题，2–5 个英文单词，像电影海报上的那一行，例如 A Story of Arrival")
     purpose: Literal["entertain", "educate", "promote", "other"]
     setting: Setting
     tone: str = Field(description="基调，例如：紧张而温暖")

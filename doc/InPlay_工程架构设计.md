@@ -88,7 +88,7 @@
 | 前端 UI | Tailwind CSS 3（颜色、字号、动效都做成主题变量）、Radix UI 原语、Framer Motion 11、lucide-react（细线图标） |
 | 故事地图 | `@xyflow/react`（React Flow 12）+ `@dagrejs/dagre` 自动布局 |
 | 前端数据 | TanStack Query 5（接口缓存和轮询）、Zustand 4（故事工坊的本地状态）、`@microsoft/fetch-event-source`（能带自定义请求头的 SSE） |
-| 图表 | ECharts 5（自定义深色主题） |
+| 图表 | 手写 SVG（故事流向、趋势线，跟随深浅主题） |
 | 身份 | 不做登录；`lib/identity` 生成游客 ID（uuid v4）存进 localStorage，请求头 `X-InPlay-User` 带上 |
 | 前端测试 | Vitest、Playwright |
 | 后端 | Python 3.12（本机已装）、FastAPI、Pydantic 2、asyncpg（直接写 SQL，不用 ORM：数据库在东京，每条查询约 270ms，一个请求尽量一两条 SQL）、httpx、Pillow（图片转 webp） |
@@ -771,22 +771,26 @@ async def create_pool(dsn, *, min_size=2, max_size=5) -> asyncpg.Pool
 **community / play / assets**
 | 方法 | 路径 | 请求 | 响应 | 期 |
 |---|---|---|---|---|
-| GET | `/api/community/stories` | `?sort=new\|hot&cursor=&limit=20` | `{items: CommunityCard[], next_cursor}`；卡片 `{id, title, logline, cover_url, plays, completion_rate, minutes, endings}` | P0 |
+| GET | `/api/community/stories` | `?sort=new\|hot&cursor=&limit=20` | `{items: CommunityCard[], next_cursor}`；卡片 `{id, title, logline, cover_url, plays, completion_rate, minutes, endings, nodes, author, published_at, genre, tagline, tone, start_title, still_url, cast: [{id, name, role, bio, avatar_url}]（前 4 位）, cast_count}`（类型和英文副标题取自发布快照，旧版本退回最新设定；局数不含回退局） | P0 |
 | GET | `/api/community/stories/{id}` | — | `CommunityCard` | P0 |
 | GET | `/api/play/{storyId}` | — | `{story_id, version_id, version_no, graph: PublishedGraph, is_author}` | P0 |
-| POST | `/api/play/sessions` | `{story_id, version_id, source}`（玩家取自请求头） | 201 `{session_id}` | P0 |
+| POST | `/api/play/sessions` | `{story_id, version_id, source, parent_session_id?, branch_node_id?}`（玩家取自 cookie）。带 parent 时是结局页"回到上一个分岔点"开的回退局：原来那一局必须是同一个玩家、同一个故事，分岔点必须在它的路线上；路线从原来那局截到分岔点 | 201 `{session_id}` | P0 |
+| GET | `/api/play/{storyId}/endings` | — | `{completed, endings: {node_id: share}}`：正式局（不含作者和回退局）里各结局占已完成局的比例；公开的汇总数字，`max-age=60` | P0 |
+| GET | `/api/play/{storyId}/progress` | — | `{endings: node_id[]}`：当前玩家（登录账号或已有的访客 cookie）在任何一局到达过的结局，包括回退局；没有身份返回空列表，不下发 cookie | P0 |
 | POST | `/api/play/sessions/{sid}/events` | `{player_id, events: PlayEventIn[]}`（≤ 50 条；不带请求头，兼容 sendBeacon） | `{accepted, duplicates}` | P0 |
 | POST | `/api/play/sessions/{sid}/end` | `{player_id, reason: "restart"}` | 204 | P0 |
 | GET | `/api/assets/{id}` | — | 图片二进制（`image/webp`）；`Cache-Control: public, max-age=31536000, immutable`；不存在或已删除 → 404。不需要游客 ID | P0 |
 
 `PlayEventIn = {event_id, type, node_id?, edge_id?, seq, dwell_ms?, client_ts}`。
 
+作者看板的所有统计都不含回退局（`parent_session_id` 不为空的局）：那是同一次游玩的重选，算进来会重复计数。
+
 **analytics**（都 🔒；都支持 `?version=<id>|all&range=today|7d|30d|all`，`version` 默认当前版本，`all` 只有 summary 支持）
 | 路径 | 响应 | 期 |
 |---|---|---|
-| `GET /api/analytics/overview` | `{totals: {plays, players, completion_rate}, works: [{story_id, title, cover_url, plays, completion_rate, trend7d: number[]}]}` | P0 |
+| `GET /api/analytics/overview` | `{totals: {plays, players, completion_rate}, works: [{story_id, title, cover_url, visibility, version_no, nodes, endings, plays, players, completion_rate, drop_rate, last_played_at, trend30d: number[]}]}` | P0 |
 | `GET /api/analytics/stories/{id}/map` | `{version_id, graph: PublishedGraph, nodes: {id: NodeStat}, edges: {id: EdgeStat}, top_paths: Path[]}` | P0 |
-| `GET /api/analytics/stories/{id}/summary` | `{plays, playing, players, completion_rate, avg_duration_ms, avg_nodes, drop_rate, endings: [{node_id, title, count}], sources: {community, link, direct}}` | P0 |
+| `GET /api/analytics/stories/{id}/summary` | `{plays, playing, players, completion_rate, avg_duration_ms, avg_nodes, drop_rate, endings: [{node_id, title, ending_type, count, avg_duration_ms, avg_nodes}], sources: {community, link, direct}}` | P0 |
 | `GET /api/analytics/stories/{id}/trend` | `{days: [{date, plays, completion_rate}]}` | P0 |
 | `GET /api/analytics/stories/{id}/edges?sort=&from_node=` | `EdgeRow[]`（列见 MVP 方案 6.2） | P0 |
 | `GET /api/analytics/stories/{id}/edges/{eid}/trend` | `{days: [{date, choices}]}` | P0 |

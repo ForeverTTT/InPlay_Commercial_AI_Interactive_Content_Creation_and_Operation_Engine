@@ -82,10 +82,10 @@ export function DataMap({ data, selection, onSelect }:
         onPaneClick={() => onSelect(null)}
         minZoom={0.25} maxZoom={2} proOptions={{ hideAttribution: true }}>
         <MiniMap pannable zoomable position="bottom-right" nodeStrokeWidth={0} nodeClassName={(n) => (n.selected ? "mm-gold" : "mm-teal")}
-          maskColor="rgba(5,6,7,0.6)" style={{ width: 200, height: 130 }} />
+          style={{ width: 200, height: 120 }} />
       </ReactFlow>
       {/* 画布整体变暗 20% */}
-      <div className="pointer-events-none absolute inset-0 bg-[rgba(5,6,7,0.2)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[rgba(var(--scrim-rgb),0.2)]" />
       <div className="pointer-events-none absolute inset-0 vignette" />
       <MapLegend showPaths={showPaths} onToggle={() => setShowPaths((v) => !v)} plays={data?.plays ?? 0} />
     </div>

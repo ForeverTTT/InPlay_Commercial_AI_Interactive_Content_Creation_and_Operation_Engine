@@ -1,6 +1,6 @@
 # Diagrams
 
-Architecture diagrams used in the project README. Each `.mmd` file is the Mermaid source; each `.png` is its render. Content follows `doc/InPlay_工程架构设计.md` and `doc/InPlay_Agent架构方案.md`.
+Architecture diagrams used in the project README (white background). Each `.mmd` file is the Mermaid source; each `.png` is its render. Content follows `doc/InPlay_工程架构设计.md` and `doc/InPlay_Agent架构方案.md`.
 
 | File | Shows |
 |---|---|
@@ -22,7 +22,7 @@ npm i -g @mermaid-js/mermaid-cli
 ```
 
 ```bash
-mmdc -i story-system.mmd -o story-system.png -c mermaid.config.json -b "#07080a" -s 2 -w 1600 -p puppeteer.json
+mmdc -i story-system.mmd -o story-system.png -c mermaid.config.json -b "#ffffff" -s 2 -w 1600 -p puppeteer.json
 ```
 
 where `puppeteer.json` contains `{"executablePath": "C:/Program Files/Google/Chrome/Application/chrome.exe"}`, with the path changed to your Chrome install.
