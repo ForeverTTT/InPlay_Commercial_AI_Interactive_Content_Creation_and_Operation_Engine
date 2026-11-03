@@ -50,8 +50,8 @@ async def lifespan(app: FastAPI):
     warm = asyncio.create_task(keep_warm(app.state.pool, settings.db_pool_size))  # 连接保持活跃
     app.state.redis = Redis.from_url(settings.redis_url)
     app.state.arq = await create_arq_pool(RedisSettings.from_dsn(settings.redis_url))
-    log.info("api ready (LLM=%s, image=%s)", settings.llm.provider,
-                                         settings.llm.image_provider)
+    llm = settings.llm
+    log.info("api ready (LLM=%s via %s, image=%s)", llm.provider, llm.backend, llm.image_provider)
     try:
         yield
     finally:

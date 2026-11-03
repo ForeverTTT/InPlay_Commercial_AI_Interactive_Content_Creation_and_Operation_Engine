@@ -4,17 +4,20 @@ flowchart TB
   CW --> CA["<b>cast_assembler</b><br/>code · merge cast · relation graph<br/>write DB · event character_added"]
   CA -. "P1" .-> CR["<b>cast_reviewer</b><br/>distinct? relations consistent?<br/>tone and must-avoid respected?"]
   CR -. "fail · ≤ 2 rounds<br/>rewrite flagged roles only" .-> CW
-  CA -- "Send × N" --> AV["<b>avatar_generator</b> × N<br/>Qwen Image · art style + looks<br/>fixed seed → WebP · event avatar_ready"]
+  CW -- "each role as soon as<br/>its profile is written" --> AV["<b>avatar_generator</b> × N<br/>Qwen Image · art style + looks<br/>fixed seed → WebP · event avatar_ready"]
+  CA --> TW["<b>treatment_writer</b><br/>LLM → StoryTreatment · full story draft<br/>runs while avatars finish · event treatment_ready"]
   AV --> E(["END · stage = characters"])
-  E --> H{{"Author edits / adds / removes roles<br/>plain API, no re-run"}}
+  TW --> E
+  E --> H{{"Author edits / adds / removes roles<br/>and edits the story draft · plain API, no re-run"}}
 
   subgraph AFTER["After the run"]
     direction LR
     CC["<b>character_completer</b><br/>fast job · fills empty fields only,<br/>never overwrites the author"]
     AV2["<b>avatar</b> · fast job<br/>redraw one portrait"]
+    TR["<b>treatment</b> · fast job<br/>rewrite the story draft"]
     L(["confirm cast → DB trigger locks roles<br/>→ enqueue storyline"])
   end
-  H --> CC & AV2 & L
+  H --> CC & AV2 & TR & L
 
   classDef llm fill:#fbf3e2,stroke:#a57c2c,stroke-width:1.5px,color:#1d1a14
   classDef code fill:#e8f3f3,stroke:#3f7f81,stroke-width:1.5px,color:#1d1a14
@@ -23,7 +26,7 @@ flowchart TB
   classDef human fill:#fbeae5,stroke:#b5432c,stroke-width:1.5px,color:#1d1a14
   classDef io fill:#ffffff,stroke:#2a2620,stroke-width:1.2px,color:#1d1a14
   classDef p1 fill:#fafaf8,stroke:#a8a196,stroke-width:1.2px,stroke-dasharray:5 4,color:#7d766a
-  class CP,CW,CC llm
+  class CP,CW,CC,TW,TR llm
   class CA code
   class AV,AV2 tool
   class B store

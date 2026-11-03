@@ -15,6 +15,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-0b0d10?logo=fastapi)
 ![LangGraph](https://img.shields.io/badge/LangGraph-multi--agent-0b0d10)
 ![Postgres](https://img.shields.io/badge/Postgres-17-0b0d10?logo=postgresql)
+![OpenAI](https://img.shields.io/badge/OpenAI-GPT--5.5%20·%20GPT--4.1%20·%20gpt--image-0b0d10)
 ![OpenRouter](https://img.shields.io/badge/OpenRouter-DeepSeek%20·%20Qwen%20Image-0b0d10)
 
 课程项目 · IBA6316 / MDS5370 · Group 6
@@ -46,7 +47,7 @@ AI 让图文内容变得廉价又雷同；互动内容更吸引人，但做一�
 
 - 以 **Windows 10 / 11** 为主，**macOS** 的不同之处单独标出。
 - 电脑至少 8 GB 内存、10 GB 空闲磁盘。
-- 第一次建议用**假模型**启动：不花钱，也不需要 OpenRouter Key，所有生成瞬间完成，能完整走一遍创作、游玩和看板。
+- 默认用**真实模型**（OpenAI）。还没有 Key 时可以先用**假模型**启动（`--fake`）：不花钱，所有生成瞬间完成，能完整走一遍创作、游玩和看板。
 
 > 下文的"终端"：Windows 用 **PowerShell**（开始菜单搜索 PowerShell），macOS 用 **终端（Terminal）**。**每装完一个软件，都要关掉终端再重新打开**，新装的命令才会生效。
 
@@ -200,16 +201,17 @@ cd inplay
    REDIS_URL=redis://:inplay2026abc@localhost:6379/0
    ```
 
-   **③ OpenRouter Key（现在可以先不填）**：只有用真实模型生成时才需要。
-   - 在 <https://openrouter.ai> 注册。
-   - 在 **Keys** 页面点 Create Key，把 `sk-or-v1-` 开头的 Key 填到 `OPENROUTER_API_KEY=` 后面。
-   - 在 **Credits** 页面充值。一个完整故事约 0.6 美元。
+   **③ 模型 Key（用 `--fake` 时可以先不填）**：`LLM_BACKEND` 选服务商，默认 `openai`，改成 `openrouter` 就整体切换（见 [模型切换方案](doc/InPlay_模型切换方案.md)）。
+   - **OpenAI（默认）**：在 <https://platform.openai.com> 的 API keys 页面创建 Key，把 `sk-proj-` 开头的 Key 填到 `OPENAI_API_KEY=` 后面，并在 Billing 页面充值。生图需要在后台完成组织验证。一个完整故事约 1 美元。
+   - **OpenRouter（可选）**：在 <https://openrouter.ai> 的 **Keys** 页面创建 Key，填到 `OPENROUTER_API_KEY=` 后面，在 **Credits** 页面充值。一个完整故事约 0.6 美元。
 
 3. 保存 `.env`，然后检查（显示 `✓ .env 已填全` 即可；有问题会逐条说明哪一项没填对）：
 
    ```bash
-   pnpm check-env --fake
+   pnpm check-env
    ```
+
+   还没有模型 Key 时用 `pnpm check-env --fake`，它不检查 Key。
 
 > `.env` 里是数据库密码和 Key，**不要发到群里或提交到 Git**。它已经在 `.gitignore` 里了。
 
@@ -229,33 +231,42 @@ pnpm bootstrap
 
 ### 第 8 步：启动并打开网页
 
-第一次先用假模型启动：
-
-```bash
-pnpm dev --fake
-```
-
-1. 它会依次拉起 Redis、后端 API、两个后台 worker 和前端。
-2. 等终端里出现 **`[web] ✓ Ready in ...`** 和 **`[api] ... Application startup complete.`** 两行。
-3. 用浏览器打开 <http://localhost:3000>。第一次打开页面要编译 10–20 秒，稍等即可。
-4. 点右上角"注册"：用户名、任意格式正确的邮箱、密码（8 位以上，包含字母和数字）。验证码会**自动填入**，不用真的收邮件。
-5. 在首页"开场"写一句想法，就能走一遍 角色 → 故事线 → 画面 → 发布，再去游玩和看数据。
-6. 停止：在终端按 **Ctrl + C**，全部进程会一起停掉。
-
-要用真实模型生成时，先填好 `OPENROUTER_API_KEY`，再去掉 `--fake` 启动：
+先确认 Docker Desktop 显示 Engine running，然后启动（默认用真实模型，服务商由 `.env` 里的 `LLM_BACKEND` 决定，默认 OpenAI）：
 
 ```bash
 pnpm dev
 ```
 
-**以后再启动**：先打开 Docker Desktop → 终端进入项目目录 → 运行 `pnpm dev`（或 `pnpm dev --fake`）。如果用 `git pull` 拉了新代码，先重新运行一次 `pnpm bootstrap`（会补装依赖、执行新的数据库迁移）。
+1. 它先检查 `.env`，再只读地校验当前服务商的 Key（不花钱）。终端会显示：
+   - `模型服务商：openai`，和 `OpenAI Key 有效（额度请在 OpenAI 后台 Billing 页面查看）`；
+   - `（真实模型：会产生 OpenAI 费用）`。
+
+   如果显示 `⚠ OpenAI Key 校验失败`：检查 `.env` 里的 `OPENAI_API_KEY`。网页照样能打开、浏览和游玩，只是生成会失败。
+2. 然后依次拉起 Redis（Docker 容器）、后端 API（8000 端口）、两个后台 worker（bulk 跑整段生成，fast 跑单个头像、场景、重绘）和前端（3000 端口）。
+3. 等终端里出现 **`[web] ✓ Ready in ...`** 和 **`[api] ... Application startup complete.`** 两行。API 日志里的 `api ready (LLM=real via openai, image=openai)` 表示文字和生图都在用 OpenAI。
+4. 用浏览器打开 <http://localhost:3000>。第一次打开页面要编译 10–20 秒，稍等即可。
+5. 点右上角"注册"：用户名、任意格式正确的邮箱、密码（8 位以上，包含字母和数字）。验证码会**自动填入**，不用真的收邮件。
+6. 在首页"开场"写一句想法，就能走一遍 角色 → 文字版故事 → 故事线 → 画面 → 发布，再去游玩和看数据。
+7. 停止：在终端按 **Ctrl + C**，全部进程会一起停掉。
+
+> **费用**：真实模型每生成一个完整故事约 1 美元（OpenAI，文字约 0.4–0.5，图片约 0.5–0.6）；只重写一个场景或重画一张图只花几分钱。额度用完时任务会立刻停下，提示"模型额度用完了"。各调用点用的模型和价格见 [模型切换方案](doc/InPlay_模型切换方案.md)。
+
+**还没有 Key、或者只想看界面不想花钱**：用假模型（示例模式）启动。生成的是固定的样例内容，瞬间完成，工坊页顶部会显示"示例模式"：
+
+```bash
+pnpm dev --fake
+```
+
+**以后再启动**：先打开 Docker Desktop → 终端进入项目目录 → 运行 `pnpm dev`。如果用 `git pull` 拉了新代码，先重新运行一次 `pnpm bootstrap`（会补装依赖、执行新的数据库迁移）。
+
+**切换到 OpenRouter**：把 `.env` 里的 `LLM_BACKEND=openai` 改成 `openrouter`（并填好 `OPENROUTER_API_KEY`），重启 `pnpm dev`。文字和生图会一起切过去。
 
 <details>
 <summary><b>常用命令</b></summary>
 
 | 命令 | 作用 |
 |---|---|
-| `pnpm check-env --online` | 检查 `.env`，并测试数据库、Redis、OpenRouter 能不能连上（Redis 要在 `pnpm dev` 运行时才能连上） |
+| `pnpm check-env --online` | 检查 `.env`，并测试数据库、Redis、模型服务商的 Key 能不能用（Redis 要在 `pnpm dev` 运行时才能连上） |
 | `pnpm test` | 全部测试：引擎、前端、API 集成（本机临时 Postgres） |
 | `pnpm test:api` | 只跑 API 集成测试：账号、权限隔离、数据库约束 |
 | `uv run python scripts/smoke_api.py` | 后端端到端冒烟测试（配合 `pnpm dev --fake`） |
@@ -278,7 +289,7 @@ pnpm dev
 - **端口被占用（3000 / 8000 / 6379）**：关掉占用端口的程序（例如另一个还在运行的 `pnpm dev`）后再启动。
 - **连不上数据库**：确认用的是 pooler 连接串（主机名含 `pooler.supabase.com`），并且密码替换正确。Supabase 免费项目一段时间没人访问会暂停，登录 Supabase 后台点 Restore 恢复。
 - **`EMAXCONNSESSION max clients reached`**：Supabase 连接名额被占满。API 会自动退回 transaction pooler；尽量用 Ctrl + C 正常停止。
-- **生成全部失败，日志是 `403 Key limit exceeded`**：OpenRouter Key 额度用完了；`pnpm check-env --online` 会显示剩余额度。
+- **生成提示"模型额度用完了"**：OpenAI（`429 insufficient_quota`）或 OpenRouter（`403 Key limit exceeded`）的额度用完了，到对应后台充值；OpenRouter 的剩余额度可以用 `pnpm check-env --online` 查看。
 - **页面提示"请用电脑浏览器打开"**：窗口宽度小于 1024，把窗口拉宽。
 
 </details>
@@ -365,7 +376,7 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
 - **Worker（arq，两个队列）**：运行 LangGraph 生成引擎。`bulk` 队列跑整段任务（`intent_characters`、`storyline`、`visual`）；`fast` 队列跑单项任务（一个头像、一个场景、一次重绘），小修改不用排在长任务后面。
 - **Redis**：任务队列、SSE 背后的事件流和锁。不存任何必须保留的数据。
 - **Supabase Postgres**：唯一的数据来源，图片也以 WebP 字节存在库里。所有写入先写 Postgres、再写 Redis，所以 Redis 丢了只会中断正在推送的进度。
-- **OpenRouter**：一个 Key 提供全部模型。文字用 DeepSeek v4，生图用 Qwen Image 2.1。
+- **模型服务商**：`LLM_BACKEND` 选择，默认 OpenAI（文字 GPT-5.5 / GPT-4.1 / GPT-4.1-mini，生图 gpt-image-1.5 / gpt-image-1-mini），可切到 OpenRouter（DeepSeek v4 + Qwen Image 2.1）。服务商差异只在 `llm/router.py` 和 `tools/image.py`，其余代码不变。
 
 生成引擎（`inplay_engine`）只依赖端口接口（`StoryStore`、`AssetStore`、`EventSink`）。API 和 worker 注入 Postgres 实现，测试和评估脚本注入内存实现。引擎、API 和前端共用同一套 Pydantic 契约（导出成 TypeScript 类型）。
 
@@ -400,7 +411,7 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
   - 各个角色同时写，并且每写完一个就画他的头像；
   - 头像和"文字版故事"同时进行；
   - 每一幕的地图建好就开写这一幕的场景，同时建下一幕；
-  - 所有场景的图同时画（最多 12 张，先画封面）。
+  - 所有场景的图同时画（最多 16 张，先画封面）。
 - **必须等**：
   - 三个任务之间各有一个作者确认点；
   - 规划故事线大纲是一次全局调用；
@@ -434,7 +445,7 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
 
 <p align="center"><img src="doc/diagrams/visual-system.png" alt="Visual System" width="40%"></p>
 
-为每个场景画一张图。`select_dirty_nodes` 只挑画面过期的场景：新场景，或者描述、出场角色、画面说明改过的场景；只改标题、对白或选项文字不会触发重绘。`prompt_builder` 把画面说明变成生图提示词，并找出画面里出现的角色。`image_generator` 调用 Qwen Image，带上故事画风、**最多四张角色头像作参考图**和固定种子，让同一个角色在不同场景里长相一致。规划中（P1）：用视觉模型做 `image_checker`，人物和头像差太多时重画一次。
+为每个场景画一张图。`select_dirty_nodes` 只挑画面过期的场景：新场景，或者描述、出场角色、画面说明改过的场景；只改标题、对白或选项文字不会触发重绘。`prompt_builder` 用代码模板（不调用大模型）把画面说明变成生图提示词，并找出画面里出现的角色。`image_generator` 调用 Qwen Image，带上故事画风、**最多四张角色头像作参考图**和固定种子，让同一个角色在不同场景里长相一致。规划中（P1）：用视觉模型做 `image_checker`，人物和头像差太多时重画一次。
 
 **成本控制**：模型分强 / 中 / 便宜三档路由，每个循环都有硬性轮数上限，每次调用都记进成本账本。一个完整故事约 4 元，在 5 元目标以内。
 
@@ -449,7 +460,7 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
 | 前端数据 | TanStack Query 5 · Zustand · fetch-event-source（SSE） |
 | 后端 | Python 3.12 · FastAPI · Pydantic 2 · asyncpg（直接写 SQL）· Pillow |
 | 任务与推送 | arq（bulk / fast 两个队列）· Redis（任务队列 + Streams 事件流） |
-| 生成引擎 | LangGraph · OpenAI SDK（指向 OpenRouter）· Jinja2 提示词模板 |
+| 生成引擎 | LangGraph · OpenAI SDK（OpenAI 或 OpenRouter，按 `LLM_BACKEND`）· Jinja2 提示词模板 |
 | 模型 | 文字 `deepseek/deepseek-v4-pro`（关闭思考）· 审核 `deepseek-v4-flash` · 生图 `qwen/qwen-image-2.1-turbo` |
 | 数据库 | Supabase Postgres 17（只当数据库用，RLS 全开）· 自写迁移脚本 |
 | 工程 | pnpm workspace + uv workspace · Vitest · pytest · ruff · Docker（Redis、测试库） |

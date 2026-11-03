@@ -1,9 +1,9 @@
 flowchart TB
   IN[("StoryBrief (art style) + avatars + story map")] --> SD
   R{{"Author: redraw N nodes"}} -- "render_node · fast job" --> SD
-  SD["<b>select_dirty_nodes</b><br/>code · only image_status = dirty<br/>new node, changed scene, cast or visual brief"]
-  SD -- "Send × N" --> PB["<b>prompt_builder</b><br/>LLM → ImagePrompt<br/>composition · lighting · on-screen roles → avatar ids"]
-  PB --> IG["<b>image_generator</b><br/>Qwen Image 2.1 turbo<br/>art style + ≤ 4 reference avatars · fixed seed → WebP"]
+  SD["<b>select_dirty_nodes</b><br/>code · only image_status = dirty<br/>new node, changed scene, cast or visual brief<br/>start node (cover) first"]
+  SD -- "Send × N" --> PB["<b>prompt_builder</b><br/>code template → ImagePrompt · no LLM call<br/>visual brief · art style · on-screen roles → avatar ids"]
+  PB --> IG["<b>image_generator</b><br/>Qwen Image 2.1 turbo · up to 16 at once<br/>art style + ≤ 4 reference avatars · fixed seed → WebP"]
   IG -. "P1" .-> CK["<b>image_checker</b><br/>vision model<br/>face matches the avatar?"]
   CK -. "mismatch · redraw once" .-> IG
   IG --> DB[("assets · nodes.image_asset_id")]
@@ -16,8 +16,7 @@ flowchart TB
   classDef human fill:#fbeae5,stroke:#b5432c,stroke-width:1.5px,color:#1d1a14
   classDef io fill:#ffffff,stroke:#2a2620,stroke-width:1.2px,color:#1d1a14
   classDef p1 fill:#fafaf8,stroke:#a8a196,stroke-width:1.2px,stroke-dasharray:5 4,color:#7d766a
-  class PB llm
-  class SD code
+  class PB,SD code
   class IG tool
   class IN,DB store
   class R human

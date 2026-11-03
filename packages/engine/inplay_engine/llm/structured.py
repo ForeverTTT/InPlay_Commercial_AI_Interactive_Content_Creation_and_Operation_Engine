@@ -1,11 +1,12 @@
 """统一的结构化调用（Agent 架构方案第 2 节）。
 
-- 经 OpenRouter 的 OpenAI 兼容接口调用；response_format 用 json_schema，并要求 provider.require_parameters，
-  只把请求发给支持结构化输出的服务商；服务商拒绝 json_schema 时退回 json_object + 提示词里的 schema。
+- 经 OpenAI 兼容接口调用（OpenAI 或 OpenRouter，按 LLM_BACKEND；服务商差异由 router.request_options 给出）；
+  response_format 用 json_schema；服务商拒绝 json_schema 时退回 json_object + 提示词里的 schema；
+  拒绝可选参数（思考强度、temperature）时去掉后重试。
 - Pydantic 校验失败时，把错误喂回模型重试，最多 max_retries 次；仍失败抛 StructuredOutputError。
 - 默认流式调用：first_token_s 秒内没有第一个字、或输出中途停顿超过 idle_s 秒，判定服务商卡住，马上重发
   （以前只有 120 秒总超时，卡住的调用要白等两分钟）。
-- 额度用完（402 / 403 Key limit）抛 QuotaExceeded，整个任务停下。
+- 额度用完（402 / 403 Key limit / OpenAI 429 insufficient_quota）抛 QuotaExceeded，整个任务停下。
 - 无论成败都记录 llm_calls（tokens、命中缓存的 tokens、耗时、成本）。
 """
 from __future__ import annotations
@@ -68,6 +69,21 @@ def _strip(content: str) -> str:
     return content
 
 
+def _drop_optional(opts: dict[str, Any], temperature: float | None, message: str) -> str | None:
+    """请求被拒时，去掉一个可选参数（就地修改 opts），返回去掉的参数名；没有可去的返回 None。
+    先去报错里点名的参数，否则先去思考强度（以前的行为：服务商不支持 reasoning 时去掉重试）。"""
+    if temperature is not None and "temperature" in message:
+        return "temperature"
+    if "reasoning_effort" in opts:
+        opts.pop("reasoning_effort")
+        return "reasoning_effort"
+    extra = opts.get("extra_body") or {}
+    if "reasoning" in extra:
+        opts["extra_body"] = {k: v for k, v in extra.items() if k != "reasoning"}
+        return "reasoning"
+    return None
+
+
 class StructuredCaller:
     def __init__(self, router: LLMRouter, *, record: Callable[[CallRecord], Awaitable[None]],
                  job_id: str | None, story_id: str | None, ledger: CostLedger | None = None,
@@ -101,7 +117,7 @@ class StructuredCaller:
                 obj = await self.fake.generate(schema, fake_ctx or {}, messages)
             await self._record(agent_node, role, 0, 0, 0, t0, True, None)
             return obj
-        return await self._call_real(role, schema, messages, agent_node, temperature, max_retries)
+        return await self._call_real(role, schema, messages, node, agent_node, temperature, max_retries)
 
     async def _stream(self, **kw) -> tuple[str, Any]:
         """流式请求：返回 (完整文本, usage)。第一个字超过 first_token_s、两段输出间隔超过 idle_s、
@@ -159,7 +175,7 @@ class StructuredCaller:
                 raise QuotaExceeded(str(e)) from e
             raise
 
-    async def _call_real(self, role, schema, messages, agent_node, temperature, max_retries):
+    async def _call_real(self, role, schema, messages, node, agent_node, temperature, max_retries):
         js = schema.model_json_schema()
         schema_text = json.dumps(js, ensure_ascii=False)
         msgs = [dict(m) for m in messages]
@@ -173,28 +189,28 @@ class StructuredCaller:
             "json_schema": {"name": schema.__name__, "schema": js, "strict": False},
         }
         model = self.router.model(role)
-        reasoning = self.router.settings.reasoning_body(role)
+        opts = self.router.request_options(role, node)
+        temp: float | None = temperature
         last_err = ""
         attempt = 0
         transient = 0
         while attempt <= max_retries:
             t0 = time.perf_counter()
             try:
-                # sort=throughput：同一个模型有多家服务商，优先发给吞吐高的（卡住重试时也换到更快的）
-                extra: dict[str, Any] = {"provider": {"require_parameters": True, "sort": "throughput"},
-                                         "usage": {"include": True}}
-                if reasoning is not None:
-                    extra["reasoning"] = reasoning
+                kw: dict[str, Any] = {**opts, "model": model, "messages": msgs, "response_format": response_format}
+                if temp is not None:
+                    kw["temperature"] = temp
                 async with self.sem:
-                    content, usage = await self._request(model=model, messages=msgs, temperature=temperature,
-                                                         response_format=response_format, extra_body=extra)
+                    content, usage = await self._request(**kw)
             except QuotaExceeded:
                 await self._record(agent_node, role, 0, 0, 0, t0, False, "quota exceeded")
                 raise
             except (openai.BadRequestError, openai.NotFoundError) as e:
-                if reasoning is not None:  # 服务商不支持 reasoning 参数：去掉后重试
-                    log.warning("%s: reasoning param rejected (%s), retry without it", agent_node, e)
-                    reasoning = None
+                dropped = _drop_optional(opts, temp, str(e))
+                if dropped:  # 服务商不支持某个可选参数：去掉后重试
+                    log.warning("%s: %s rejected (%s), retry without it", agent_node, dropped, e)
+                    if dropped == "temperature":
+                        temp = None
                     continue
                 if isinstance(e, openai.NotFoundError):
                     await self._record(agent_node, role, 0, 0, 0, t0, False, str(e)[:500])
@@ -213,6 +229,7 @@ class StructuredCaller:
                 await asyncio.sleep(2 ** transient)
                 continue
             tin, tout, cached, cost = _usage_numbers(usage)
+            cost = self.router.cost_usd(model, usage, cost)
             cents = usd_to_cents(cost, self.settings.usd_cny_rate)
             try:
                 obj = schema.model_validate_json(_strip(content))

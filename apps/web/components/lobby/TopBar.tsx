@@ -1,5 +1,5 @@
 "use client";
-// 顶栏（界面设计 5.2）：左 InPlay 字标；中 发现 / 创作 / 看板（当前项暗金下划线）；右 深浅切换 + 登录注册或头像。
+// 顶栏（界面设计 5.2）：左 InPlay 字标；中 发现 / 创作 / 看板 / 关于（当前项暗金下划线；关于打开弹窗）；右 深浅切换 + 登录注册或头像。
 // 首页上透明叠在画面上（overlay），滚动后变成实底；看板等页面是实底加底部细线。
 // 首页上的当前项跟着滚动位置走：滚到创作台是"创作"，其他位置是"发现"；点击时平滑滚动过去，不跳转。
 import clsx from "clsx";
@@ -10,18 +10,27 @@ import { ThemeToggle, Wordmark } from "@/components/ui/Brand";
 import { GuestAvatar } from "@/components/ui/Decor";
 import { TaskCenter } from "@/components/ui/TaskCenter";
 import { useIdentity } from "@/lib/identity/IdentityProvider";
+import { AboutDialog } from "./AboutDialog";
 import { MySidebar } from "./MySidebar";
 
 export { Wordmark };
 
+const navClass = (active: boolean) =>
+  clsx("relative py-2 text-sm transition-colors duration-fast", active ? "text-t1" : "text-t3 hover:text-t1");
+const navStyle = { letterSpacing: "0.24em", fontWeight: 400 };
+
+function Underline({ active }: { active: boolean }) {
+  return (
+    <span aria-hidden className={clsx("absolute inset-x-0 bottom-0 h-px bg-gold transition-opacity duration-mid", active ? "opacity-100" : "opacity-0")}
+      style={{ boxShadow: active ? "0 0 8px var(--gold)" : undefined }} />
+  );
+}
+
 function NavLink({ href, active, children, onClick }: { href: string; active: boolean; children: string; onClick?: (e: React.MouseEvent) => void }) {
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} onClick={onClick}
-      className={clsx("relative py-2 text-sm transition-colors duration-fast", active ? "text-t1" : "text-t3 hover:text-t1")}
-      style={{ letterSpacing: "0.24em", fontWeight: 400 }}>
+    <Link href={href} aria-current={active ? "page" : undefined} onClick={onClick} className={navClass(active)} style={navStyle}>
       {children}
-      <span aria-hidden className={clsx("absolute inset-x-0 bottom-0 h-px bg-gold transition-opacity duration-mid", active ? "opacity-100" : "opacity-0")}
-        style={{ boxShadow: active ? "0 0 8px var(--gold)" : undefined }} />
+      <Underline active={active} />
     </Link>
   );
 }
@@ -31,6 +40,7 @@ export function TopBar({ overlay = false }: { overlay?: boolean; solid?: boolean
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [about, setAbout] = useState(false);
   useEffect(() => {
     if (!overlay) return;
     const on = () => setScrolled(window.scrollY > 40);
@@ -74,6 +84,11 @@ export function TopBar({ overlay = false }: { overlay?: boolean; solid?: boolean
           <NavLink href="/" active={onHome && section === "discover"} onClick={glide("top")}>发现</NavLink>
           <NavLink href="/#create" active={onHome && section === "create"} onClick={glide("create")}>创作</NavLink>
           <NavLink href={user ? "/dashboard" : "/login?next=%2Fdashboard"} active={onDash}>看板</NavLink>
+          <button type="button" aria-haspopup="dialog" aria-expanded={about} onClick={() => setAbout(true)}
+            className={navClass(about)} style={navStyle}>
+            关于
+            <Underline active={about} />
+          </button>
         </nav>
         <div className="flex items-center gap-5">
           {user && <TaskCenter />}
@@ -93,6 +108,7 @@ export function TopBar({ overlay = false }: { overlay?: boolean; solid?: boolean
         </div>
       </header>
       {user && <MySidebar open={open} onClose={() => setOpen(false)} />}
+      <AboutDialog open={about} onClose={() => setAbout(false)} />
     </>
   );
 }

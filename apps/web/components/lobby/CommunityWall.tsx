@@ -21,6 +21,8 @@ export function CommunityWall() {
     initialPageParam: 0,
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     staleTime: 15_000,
+    // 切回这个标签页时重新取（全站默认关闭）：在别的标签页删除、下架、发布后，这里不会一直停在旧列表
+    refetchOnWindowFocus: true,
   });
   const sentinel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -49,7 +51,7 @@ export function CommunityWall() {
   };
 
   return (
-    <section aria-labelledby="community-title" className="relative mx-auto max-w-[1440px] px-16 pb-[120px] pt-24">
+    <section id="community" aria-labelledby="community-title" className="relative mx-auto max-w-[1440px] scroll-mt-20 px-16 pb-[120px] pt-24">
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line2 pb-[22px]">
         <div className="flex flex-col gap-3">
           <span className="kicker" style={{ fontSize: 12 }}>THE COMMUNITY</span>

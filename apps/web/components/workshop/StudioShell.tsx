@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ReactFlowProvider } from "@xyflow/react";
 import clsx from "clsx";
 import { LayoutGroup, motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -27,6 +28,7 @@ import { DataMap } from "./map/DataMap";
 import { focusOn, StoryMap } from "./map/StoryMap";
 import { PublishedBanner } from "./publish/PublishedBanner";
 import { PublishModal } from "./publish/PublishModal";
+import { Checklist, FilmStrip, remainingText, useWaiting, WaitingStage } from "./WaitingStage";
 import { stageAtLeast, allowedStep, maxStep, useStudioParams, type Step } from "./steps";
 import { Stepper, UnpublishedBadge, ViewToggle } from "./stepper/Stepper";
 import { VisibilityMenu } from "./stepper/VisibilityMenu";
@@ -62,34 +64,52 @@ function TitleEdit() {
   );
 }
 
+const JOB_TEXT: Record<string, string> = { storyline: "故事线正在构思", visual: "画面正在显影", intent_characters: "角色正在登场",
+  fill_node: "这一段正在落笔", render_node: "画面正在显影", avatar: "画像正在显影", complete_character: "角色正在补全", treatment: "文字版故事正在落笔" };
+
+/** 顶栏下方的进度条（设计稿 A）：在做什么 │ 做到第几个 + 胶片格 │ 已用和预计还要 │ 清单 │ 取消 */
 function ProgressLine() {
   const s = useStudio();
-  const jobs = Object.values(s.activeJobs);
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    if (!jobs.length) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [jobs.length]);
-  if (!jobs.length) return null;
-  const main = jobs.find((j) => ["storyline", "visual", "intent_characters", "treatment"].includes(j.system)) ?? jobs[0];
-  const p = s.progress[main.id] ?? main.progress ?? {};
-  const label = p.label || ({ storyline: "故事线正在构思", visual: "画面正在显影", intent_characters: "角色正在登场", fill_node: "这一段正在落笔",
-    render_node: "画面正在显影", avatar: "画像正在显影", complete_character: "角色正在补全", treatment: "文字版故事正在落笔" } as Record<string, string>)[main.system];
+  const w = useWaiting();
+  const [open, setOpen] = useState(false);
+  if (!w.job) return null;
+  const main = w.job;
+  const label = w.label || JOB_TEXT[main.system] || "正在生成";
+  const counts = w.items.filter((i) => i.state === "active" && i.count).map((i) => i.count);
+  const cancellable = ["storyline", "visual", "intent_characters", "treatment"].includes(main.system);
   // 生成在后台进行：可以继续浏览、切换步骤、离开页面；需要时可以取消（已经生成好的内容保留）
   const cancel = async () => {
     try { await jobsApi.cancel(main.id); await s.refresh(); s.say("已取消，已经生成好的内容都保留着"); }
     catch (e) { s.say(friendly(e), "warn"); }
   };
+  const sep = <span aria-hidden className="h-3 w-px bg-line2" />;
   return (
-    <p className="flex items-center gap-2 whitespace-nowrap text-xs text-t2 fade-in">
-      <span key={label}>{label}</span>
-      {p.total ? <span className="num text-goldtext">{p.done ?? 0} / {p.total}</span> : null}
-      <span className="font-mono text-[10px] text-t3">{elapsed(main.created_at, now)}</span>
-      {["storyline", "visual", "intent_characters", "treatment"].includes(main.system) && (
-        <button type="button" onClick={() => void cancel()} className="text-t3 underline-offset-2 hover:text-bad hover:underline">取消</button>
+    <div className="relative">
+      <div className="flex h-8 items-center gap-3 whitespace-nowrap border border-line bg-bg1 px-4 text-[13px] fade-in"
+        style={{ boxShadow: "0 10px 30px var(--shadow)" }}>
+        <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />
+        <span key={label} className="font-serif text-t1 fade-in" style={{ letterSpacing: "0.06em" }}>{label}</span>
+        {(counts.length > 0 || w.film) && sep}
+        {counts.length > 0 && <span className="num text-xs text-goldtext">{counts.join(" · ")}</span>}
+        {w.film && <FilmStrip small done={w.film.done} total={w.film.total} />}
+        {sep}
+        <span className="num text-xs text-t3">已用 {elapsed(main.created_at, w.now)}{w.remaining && <> · <span className="text-t1">{remainingText(w.remaining)}</span></>}</span>
+        {w.items.length > 0 && (
+          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
+            className="flex items-center gap-1 text-xs text-t3 transition-colors hover:text-t1" style={{ letterSpacing: "0.1em" }}>
+            清单<ChevronDown size={12} className={clsx("transition-transform", open && "rotate-180")} />
+          </button>
+        )}
+        {cancellable && (
+          <button type="button" onClick={() => void cancel()} className="text-xs text-t3 underline-offset-2 hover:text-bad hover:underline">取消</button>
+        )}
+      </div>
+      {open && w.items.length > 0 && (
+        <div className="absolute left-1/2 top-10 w-[300px] -translate-x-1/2 border border-line2 bg-bg1 p-4 fade-in" style={{ boxShadow: "0 18px 50px var(--shadow)" }}>
+          <Checklist items={w.items} dense />
+        </div>
       )}
-    </p>
+    </div>
   );
 }
 
@@ -215,6 +235,7 @@ export function StudioShell({ id }: { id: string }) {
     }
   }
 
+  const wait = useWaiting(); // hook 必须放在下面的提前 return 之前
   if (!s.loaded || s.storyId !== id)
     return (
       <div className="flex h-screen flex-col">
@@ -231,6 +252,9 @@ export function StudioShell({ id }: { id: string }) {
 
   const canPreview = nodes.length > 0 && !generating && stageAtLeast(stage, "storyline");
   const storylineDone = stageAtLeast(stage, "storyline_confirmed");
+  // 画面生成中：发布按钮先不可用，旁边和提示里写清楚画到第几张、还要多久（发布要求所有画面都画好）
+  const drawing = visualJob && wait.job?.system === "visual"
+    ? `画面 ${wait.film ? `${wait.film.done} / ${wait.film.total}` : "生成中"}${wait.remaining ? ` · ${wait.remaining}` : ""}` : "";
   const showMapStep = step !== "characters";
 
   return (
@@ -258,7 +282,7 @@ export function StudioShell({ id }: { id: string }) {
         </div>
         <div className="flex flex-col items-center">
           <Stepper current={step} max={maxStep(stage)} onPick={go} badge={step !== "visual" ? needRedraw : 0} />
-          <div className="absolute top-[46px] h-4"><ProgressLine /></div>
+          <div className="absolute top-[50px] z-40"><ProgressLine /></div>
         </div>
         <div className="flex min-w-0 items-center justify-end gap-2.5">
           {unpublished && <UnpublishedBadge />}
@@ -277,8 +301,9 @@ export function StudioShell({ id }: { id: string }) {
           {view === "edit" && step === "visual" && needRedraw > 0 && !visualJob && (
             <Button size="sm" variant="primary" onClick={doRedraw}>重绘 {needRedraw} 个节点</Button>
           )}
-          <span title={!storylineDone ? "确认故事线、画面生成后就可以发布" : undefined}>
-            <Button size="sm" variant={step === "publish" ? "solid" : "primary"} disabled={!storylineDone || generating}
+          {drawing && <span className="num hidden whitespace-nowrap text-xs text-t3 min-[1360px]:inline">{drawing}</span>}
+          <span title={!storylineDone ? "确认故事线、画面生成后就可以发布" : drawing ? `${drawing}，画完后就可以发布` : undefined}>
+            <Button size="sm" variant={step === "publish" ? "solid" : "primary"} disabled={!storylineDone || generating || !!drawing}
               onClick={() => { if (step !== "publish") go("publish"); setPublishOpen(true); }}>发布</Button>
           </span>
           <VisibilityMenu />
@@ -293,10 +318,12 @@ export function StudioShell({ id }: { id: string }) {
             <ReactFlowProvider>
               <StoryMap readOnly={generating} visual={step === "visual" || step === "publish"} onPreview={(nid) => preview(nid)} />
               <CharacterStrip />
-              {!nodes.length && generating && (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <p className="font-serif text-lg text-t2 fade-in">故事线正在构思</p>
-                </div>
+              {/* 等待（设计稿 B）：地图还空着时片场面板放在中央；场景开始出现后缩成右上角的小卡片，不挡地图、小地图和校验条 */}
+              {generating && !nodes.length && (
+                <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"><WaitingStage /></div>
+              )}
+              {(generating || visualJob) && nodes.length > 0 && (
+                <div className="pointer-events-none absolute right-6 top-6 z-30"><WaitingStage compact /></div>
               )}
             </ReactFlowProvider>
           )}
@@ -333,7 +360,7 @@ export function StudioShell({ id }: { id: string }) {
       <ConfirmDialog open={confirmChars} onClose={() => setConfirmChars(false)} title="确认角色"
         message="角色确认后将不能再修改。确认后会按文字版故事和故事线参数自动生成故事线（在后台进行，可以随时离开这个页面）。" confirmText="确认角色" busy={busy} onConfirm={doConfirmChars} />
       <PublishModal open={publishOpen} onClose={() => setPublishOpen(false)} onPublished={(v) => { setPublishOpen(false); setBanner(v); void versions.refetch(); }} />
-      {banner && <PublishedBanner storyId={id} versionNo={banner.version_no} onClose={() => setBanner(null)}
+      {banner && <PublishedBanner storyId={id} version={banner} onClose={() => setBanner(null)}
         onData={() => params.set({ view: "data", version: null })} />}
       <TopToast toast={s.toast} />
       <div className={clsx("blackout", blackout ? "opacity-100" : "opacity-0")} style={{ transitionDuration: "240ms" }} />

@@ -65,22 +65,40 @@ class GenerationSettings(BaseModel):
 
     @model_validator(mode="after")
     def _consistent(self):
-        # 场景数至少要放得下结局 + 每幕 2 个节点；最长路线不能超过场景数
-        need = self.endings[1] + 2 * (self.acts - 1) + 1
-        if self.scenes[1] < need:
-            self.scenes = [min(self.scenes[0], need), need]
-        if self.depth[1] >= self.scenes[1]:
-            self.depth = [min(self.depth[0], self.scenes[1] - 1), self.scenes[1] - 1]
+        # 作者给的场景上限是硬上限，不再往上调：放不下时先减幕数、再减结局数。
+        # 结构上每幕（最后一幕除外）至少 2 个场景，最后一幕至少 1 个普通场景 + 全部结局
+        hi = self.scenes[1]
+        self.acts = max(BOUNDS["acts"][0], min(self.acts, (hi - 1 - BOUNDS["endings"][0]) // 2 + 1))
+        room = hi - 2 * (self.acts - 1) - 1
+        e_hi = max(BOUNDS["endings"][0], min(self.endings[1], room))
+        self.endings = [min(self.endings[0], e_hi), e_hi]
+        # 最长路线不能超过场景数
+        if self.depth[1] >= hi:
+            self.depth = [min(self.depth[0], hi - 1), hi - 1]
         return self
 
-    # —— 给提示词用的派生值 ——
+    # —— 给提示词和硬性名额用的派生值 ——
+    def act_floor(self, i: int) -> int:
+        """第 i 幕结构上至少要有的场景数：普通幕 2 个；最后一幕 1 个普通场景 + 最少结局数。"""
+        return self.endings[0] + 1 if i >= self.acts - 1 else 2
+
     def planned_per_act(self) -> list[int]:
-        """每一幕计划的节点数：按 3 幕时 3 / 5 / 7 的比例分配到 scenes 的中位数，最后一幕包含全部结局。"""
-        total = round((self.scenes[0] + self.scenes[1]) / 2)
+        """每一幕计划的节点数，合计一定落在 scenes 范围内：目标是范围的中位数，按 3 幕时约 3 / 5 / 7 的比例分，
+        最后一幕先放下全部结局（最多结局数 + 1 个普通场景），取整用最大余数法。"""
+        mins = [2] * (self.acts - 1) + [self.endings[1] + 1]
+        total = max(sum(mins), min(self.scenes[1], round((self.scenes[0] + self.scenes[1]) / 2)))
         weights = [i + 1.5 for i in range(self.acts)]
         raw = [total * w / sum(weights) for w in weights]
-        plan = [max(2, round(x)) for x in raw]
-        plan[-1] = max(plan[-1], self.endings[1] + 2)
+        plan = [max(m, int(x)) for m, x in zip(mins, raw)]
+        while sum(plan) > total:  # 下限把总数顶高了：从比下限多得最多的幕里减
+            j = max(range(self.acts), key=lambda k: plan[k] - mins[k])
+            plan[j] -= 1
+        for j in sorted(range(self.acts), key=lambda k: raw[k] - int(raw[k]), reverse=True):
+            if sum(plan) >= total:
+                break
+            plan[j] += 1
+        while sum(plan) < total:  # 余数分完还不够（下限占了位置）：补到最后一幕
+            plan[-1] += 1
         return plan
 
     def lines_range(self) -> tuple[int, int]:

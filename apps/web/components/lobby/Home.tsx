@@ -1,10 +1,12 @@
 "use client";
 // 首页（界面设计第 5 节）：品牌首屏 → 本周精选 → 创作台 → 社区故事。剧照区块通栏、上下渐隐，滚动时画面连续。
+import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FitTitle, LogoMark, Photo, Wordmark } from "@/components/ui/Brand";
 import { Modal } from "@/components/ui/Overlay";
+import { community } from "@/lib/api";
 import { roman } from "@/lib/format";
 import type { CommunityCard } from "@/lib/types";
 import { CommunityWall } from "./CommunityWall";
@@ -14,11 +16,28 @@ import { TopBar } from "./TopBar";
 
 const ROTATE_MS = 12_000;
 
-export function Home({ hot }: { hot: CommunityCard[] }) {
+export function Home({ hot: initial }: { hot: CommunityCard[] }) {
+  // 精选、NOW SHOWING、三联剧照和下面的社区墙用同一份"最热"数据：服务端取的只作首屏初值，打开页面和切回标签页时
+  // 重新取；删除、发布、改可见性后 refreshStoryLists 也会刷新它（key 以 community 开头）
+  const q = useQuery({
+    queryKey: ["community", "featured"],
+    queryFn: async () => (await community.list("hot", 0, 6)).items,
+    initialData: initial, initialDataUpdatedAt: 0, refetchOnWindowFocus: true, staleTime: 15_000,
+  });
+  const hot = q.data;
   const featured = hot.slice(0, 3);
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
-  const cur = featured[idx];
+  // 精选变少（例如有作品下架）时，当前位置退回第一部
+  useEffect(() => { if (idx >= featured.length) setIdx(0); }, [idx, featured.length]);
+  // 从别的页面跳过来带着 #community / #create / #featured（例如发布成功页的"去社区看看"）：Next 跨页跳转不一定会滚到锚点，这里补上
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!["community", "create", "featured"].includes(id)) return;
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 80);
+    return () => clearTimeout(t);
+  }, []);
+  const cur = featured[idx] ?? featured[0];
 
   // 精选每 12 秒换一部；系统开启"减少动态效果"时不自动轮换
   useEffect(() => {
@@ -27,21 +46,22 @@ export function Home({ hot }: { hot: CommunityCard[] }) {
     return () => clearTimeout(t);
   }, [idx, featured.length, paused]);
 
-  // 三联剧照：不同作品的封面 + 第一部作品里的另一张场景图；标签是类型（旧作品没有类型就用片名）
+  // 三联剧照：和本周精选同样的前 3 部，各放一张封面；作品不足 3 部时，用第一部的另一张场景图补位。
+  // 标签是类型（旧作品没有类型就用片名）
   const stills = useMemo(() => {
     const label = (c: CommunityCard) => c.genre || c.title;
-    const list: Still[] = [];
-    if (hot[0]) list.push({ src: hot[0].cover_url, label: label(hot[0]), id: hot[0].id, title: hot[0].title });
-    if (hot[0]?.still_url) list.push({ src: hot[0].still_url, label: label(hot[0]), id: hot[0].id, title: hot[0].title });
-    for (const c of hot.slice(1)) if (list.length < 3) list.push({ src: c.cover_url, label: label(c), id: c.id, title: c.title });
+    const list: Still[] = featured.map((c) => ({ src: c.cover_url, label: label(c), id: c.id, title: c.title }));
+    const first = featured[0];
+    if (list.length < 3 && first?.still_url)
+      list.splice(1, 0, { src: first.still_url, label: label(first), id: first.id, title: first.title });
     while (list.length < 3) list.push({ src: null, label: "", id: null, title: "" });
     return list.slice(0, 3);
-  }, [hot]);
+  }, [featured]);
 
   return (
     <main className="relative overflow-hidden fade-in">
       <TopBar overlay />
-      <BrandHero stills={stills} featured={featured} />
+      <BrandHero stills={stills} featured={featured} current={idx} />
       {cur && (
         <Featured list={featured} idx={idx} setIdx={(i) => { setIdx(i); setPaused(true); }} card={cur} />
       )}
@@ -54,7 +74,7 @@ export function Home({ hot }: { hot: CommunityCard[] }) {
 
 type Still = { src: string | null; label: string; id: string | null; title: string };
 
-function BrandHero({ stills, featured }: { stills: Still[]; featured: CommunityCard[] }) {
+function BrandHero({ stills, featured, current }: { stills: Still[]; featured: CommunityCard[]; current: number }) {
   const router = useRouter();
   const [hover, setHover] = useState<number | null>(null);
   return (
@@ -122,16 +142,18 @@ function BrandHero({ stills, featured }: { stills: Still[]; featured: CommunityC
         </div>
       </div>
 
-      <div className="glass absolute bottom-[22px] left-12 right-12 flex h-[72px] items-center gap-10 px-[26px]"
+      {/* z-[25]：盖住剧照悬停时的金边（z-10）和标签（z-20），但仍在固定顶栏（z-30）下面 */}
+      <div className="glass absolute bottom-[22px] left-12 right-12 z-[25] flex h-[72px] items-center gap-10 px-[26px]"
         style={{ boxShadow: "inset 0 1px 0 var(--glass-hi), 0 24px 60px var(--shadow)" }}>
         <span className="kicker">NOW SHOWING</span>
-        {featured.slice(0, 2).map((c, i) => (
-          <a key={c.id} href="#featured" className="flex items-center gap-3.5">
-            <span className="h-8 w-14 overflow-hidden" style={{ boxShadow: `0 0 0 1px ${i === 0 ? "var(--gold)" : "var(--line-2)"}` }}>
+        {/* 和本周精选一致：精选里的全部作品，金边跟着精选当前轮播到的那一部走 */}
+        {featured.map((c, i) => (
+          <a key={c.id} href="#featured" className="flex min-w-0 items-center gap-3.5">
+            <span className="h-8 w-14 shrink-0 overflow-hidden transition-shadow duration-mid" style={{ boxShadow: `0 0 0 1px ${i === current ? "var(--gold)" : "var(--line-2)"}` }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {c.cover_url && <img src={c.cover_url} alt="" className="photo h-full w-full object-cover" />}
             </span>
-            <span className={clsx("font-serif text-[15px]", i === 0 ? "text-t1" : "text-t2")} style={{ fontWeight: 700 }}>{c.title}</span>
+            <span className={clsx("truncate font-serif text-[15px] transition-colors duration-mid", i === current ? "text-t1" : "text-t2")} style={{ fontWeight: 700 }}>{c.title}</span>
           </a>
         ))}
         <span className="flex-1" />

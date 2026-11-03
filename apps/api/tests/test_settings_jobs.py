@@ -55,3 +55,44 @@ def test_cancel_and_my_jobs(app):
 def test_meta_reports_mode(app):
     r = new_client(app).get("/api/meta").json()
     assert set(r) >= {"llm", "image", "real"}
+
+
+def test_reconcile_only_resumes_recently_interrupted_jobs(app):
+    """启动时只补跑最近中断的任务；中断太久的直接失败，不会用真实模型重跑。"""
+    import asyncio
+
+    import asyncpg
+
+    from app.workers.cron import EXPIRED_ERROR, reconcile_jobs
+
+    from .conftest import TEST_DSN
+
+    a, _ = register(app)
+    ids = [a.post("/api/stories", json={"idea": "一个新柜员第一次独自面对可疑的大额转账"}).json()["job"]["id"]
+           for _ in range(3)]
+    recent, old_running, old_queued = ids
+    _sql("""update generation_jobs set status = 'running', attempts = 1, started_at = now() - interval '6 minutes',
+              heartbeat_at = now() - interval '5 minutes' where id = $1::uuid""", recent)
+    _sql("""update generation_jobs set status = 'running', attempts = 1, started_at = now() - interval '2 days',
+              heartbeat_at = now() - interval '2 days' where id = $1::uuid""", old_running)
+    _sql("""update generation_jobs set status = 'queued', created_at = now() - interval '2 days',
+              updated_at = now() - interval '2 days' where id = $1::uuid""", old_queued)
+
+    enqueued: list[str] = []
+
+    class Arq:
+        async def enqueue_job(self, fn, job_id, **kw):
+            enqueued.append(job_id)
+
+    async def run():
+        pool = await asyncpg.create_pool(TEST_DSN, min_size=1, max_size=2)
+        try:
+            await reconcile_jobs({"pool": pool, "arq": Arq()})
+        finally:
+            await pool.close()
+    asyncio.run(run())
+
+    rows = {str(r["id"]): r for r in _sql("select id, status, error from generation_jobs where id = any($1::uuid[])", ids)}
+    assert rows[recent]["status"] == "queued" and recent in enqueued
+    for jid in (old_running, old_queued):
+        assert rows[jid]["status"] == "failed" and rows[jid]["error"] == EXPIRED_ERROR and jid not in enqueued

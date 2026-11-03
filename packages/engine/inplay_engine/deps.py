@@ -37,6 +37,8 @@ class EngineDeps:
     generation: GenerationSettings = field(default_factory=GenerationSettings)
     # 故事线流水线：graph_builder 每建好一幕调用一次（参数是已经建好的幕数），让场景写作提前开始
     on_act_built: Callable[[int], Awaitable[None]] | None = None
+    # 参考头像的缓存（asset_id → (类型, 数据)）：同一个任务里每张头像只从数据库读一次
+    ref_cache: dict[str, tuple[str, bytes]] = field(default_factory=dict)
 
     def event(self, cls, **kw) -> Any:
         return cls(job_id=self.job_id, **kw)

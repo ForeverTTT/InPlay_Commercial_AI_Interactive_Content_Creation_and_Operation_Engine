@@ -11,6 +11,7 @@ import { EstimateLine, StoryFields } from "@/components/ui/SettingsFields";
 import { friendly, stories } from "@/lib/api";
 import { withDefaults, type Settings } from "@/lib/settings";
 import { useStudio } from "@/lib/store/studio";
+import { useJobEta } from "../WaitingStage";
 
 export function TreatmentPanel() {
   const s = useStudio();
@@ -18,6 +19,7 @@ export function TreatmentPanel() {
   const jobs = Object.values(s.activeJobs);
   const writingChars = jobs.some((j) => j.system === "intent_characters");
   const rewriting = jobs.some((j) => j.system === "treatment");
+  const eta = useJobEta(["treatment"]);
   const storylineStarted = !!s.detail && ["storyline", "storyline_confirmed", "rendered", "published"].includes(s.detail.stage);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -67,7 +69,7 @@ export function TreatmentPanel() {
       </div>
       {waiting && (
         <div className="flex items-center gap-3 py-8 text-sm text-t3"><LoadingRing size={22} />
-          {rewriting ? "正在按现在的角色重写…" : "角色写好后，AI 会接着写出完整的故事（和头像同时进行）"}
+          {rewriting ? `正在按现在的角色重写${eta ? ` · ${eta}` : "…"}` : "角色写好后，AI 会接着写出完整的故事（和头像同时进行）"}
         </div>
       )}
       {!waiting && !t && (

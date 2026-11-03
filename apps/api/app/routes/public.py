@@ -24,7 +24,8 @@ def P(request: Request):
 @router.get("/community/stories")
 async def community(request: Request, response: Response, sort: str = "new", cursor: int = 0,
                     limit: int = Query(20, ge=1, le=50)):
-    response.headers["Cache-Control"] = "max-age=30"
+    # 不让浏览器缓存：删除、下架、新发布要马上在社区和首页体现（以前 max-age=30，删掉的故事还会显示半分钟）
+    response.headers["Cache-Control"] = "no-store"
     return await com_svc.list_stories(P(request), "hot" if sort == "hot" else "new", max(0, cursor), limit)
 
 

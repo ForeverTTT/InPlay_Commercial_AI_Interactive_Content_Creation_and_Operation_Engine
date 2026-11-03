@@ -8,6 +8,7 @@ import type { StreamEvent } from "@inplay/story-schema";
 import { ApiError, characters as charApi, friendly, graph as graphApi, jobs as jobsApi, stories } from "../api";
 import { emptyDraft, reduce, type DraftState } from "../graph/reducer";
 import { validate, type Report } from "../graph/rules";
+import { withDefaults } from "../settings";
 import { streamJob } from "../sse/useJobStream";
 import type { CharacterProfile, DraftSnapshot, GraphEdge, GraphNode, JobOut, StoryDetail } from "../types";
 
@@ -210,7 +211,8 @@ export const useStudio = create<StudioState>((set, get) => {
 
     report(mode = "full") {
       const s = get();
-      return validate({ nodes: Object.values(s.nodes) as any, edges: Object.values(s.edges) }, Object.keys(s.characters), mode);
+      return validate({ nodes: Object.values(s.nodes) as any, edges: Object.values(s.edges) }, Object.keys(s.characters), mode,
+        withDefaults(s.detail?.settings));
     },
 
     async addNode(title, pos) {

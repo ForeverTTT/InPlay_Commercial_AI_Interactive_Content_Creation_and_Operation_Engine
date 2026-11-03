@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     def llm(self) -> LLMSettings:
         raw = {k: v for k, v in dotenv_values(ENV_FILE).items() if v is not None} if ENV_FILE.exists() else {}
         import os
-        raw.update({k: v for k, v in os.environ.items() if k.startswith(("LLM_", "OPENROUTER_", "IMAGE_", "MODERATION_", "USD_"))})
+        raw.update({k: v for k, v in os.environ.items() if k.startswith(("LLM_", "OPENAI_", "OPENROUTER_", "IMAGE_", "MODERATION_", "USD_"))})
         return LLMSettings.from_env(raw)
 
     @property

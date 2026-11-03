@@ -15,7 +15,7 @@ from ...contracts import CharacterBible, GraphNode, ImagePrompt, ImageReady, Job
 from ...deps import EngineDeps, deps_of
 from ...llm import usd_to_cents
 from ...ports import CallRecord, ImageMeta
-from ..common import reference_images, seed_of
+from ..common import identity_negative, person_line, reference_images, seed_of
 
 log = logging.getLogger("inplay.visual")
 
@@ -54,7 +54,7 @@ async def prompt_builder(deps: EngineDeps, brief: StoryBrief, bible: CharacterBi
     if vb and vb.setting:
         parts.append(vb.setting)
     if present:
-        parts.append("画面里的人物：" + "；".join(f"{chars[c].name}，{chars[c].appearance or chars[c].role}" for c in present))
+        parts.append("画面里的人物：" + "；".join(person_line(chars[c]) for c in present))
     else:
         parts.append("画面里没有人物，只有环境")
     if vb and vb.composition:
@@ -67,7 +67,8 @@ async def prompt_builder(deps: EngineDeps, brief: StoryBrief, bible: CharacterBi
     if story:
         parts.append(f"情节：{story[:120]}")
     parts.append("画面中不要出现任何文字、字幕或可读的标志")
-    return ImagePrompt(prompt="。".join(p.rstrip("。") for p in parts), negative="", ref_character_ids=present, aspect="16:9")
+    return ImagePrompt(prompt="。".join(p.rstrip("。") for p in parts), negative=identity_negative([chars[c] for c in present]),
+                       ref_character_ids=present, aspect="16:9")
 
 
 async def image_generator(deps: EngineDeps, brief: StoryBrief, bible: CharacterBible, node: GraphNode,

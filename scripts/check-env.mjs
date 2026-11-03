@@ -1,7 +1,7 @@
-// pnpm check-env：检查 .env 是否填全；--online 时再检查数据库、Redis、OpenRouter 能否连通（AC-M17-03）
+// pnpm check-env：检查 .env 是否填全；--online 时再检查数据库、Redis、模型服务商（OpenAI / OpenRouter）能否连通（AC-M17-03）
 import { spawnSync } from "node:child_process";
 import net from "node:net";
-import { loadEnv, REQUIRED, REQUIRED_REAL, ROOT } from "./lib/env.mjs";
+import { checkModelKey, loadEnv, REQUIRED, requiredReal, ROOT } from "./lib/env.mjs";
 
 export function checkEnv({ fake = false } = {}) {
   const env = loadEnv();
@@ -10,7 +10,7 @@ export function checkEnv({ fake = false } = {}) {
     problems.push("找不到 .env：请把 .env.example 复制为 .env 并填写（见 doc/InPlay_配置指南.md）");
     return { env: {}, problems };
   }
-  const need = fake ? REQUIRED : [...REQUIRED, ...REQUIRED_REAL];
+  const need = fake || env.LLM_PROVIDER === "fake" ? REQUIRED : [...REQUIRED, ...requiredReal(env)];
   for (const [k, why] of need) {
     const v = env[k] ?? "";
     if (!v || v.includes("<")) problems.push(`${k} 没有填写：${why}`);
@@ -45,19 +45,9 @@ async function online(env) {
   if (env.EMAIL_PROVIDER === "smtp" && env.SMTP_HOST)
     out.push([`邮件服务 ${env.SMTP_HOST}:${env.SMTP_PORT || 465}`, await tcp(env.SMTP_HOST, Number(env.SMTP_PORT || 465), 8000)]);
   else out.push(["邮件服务：EMAIL_PROVIDER=console（验证码只打印在后端日志里，适合本地开发）", true]);
-  if (env.LLM_PROVIDER !== "fake" && env.OPENROUTER_API_KEY) {
-    try {
-      const r = await fetch(`${env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1"}/key`, {
-        headers: { Authorization: `Bearer ${env.OPENROUTER_API_KEY}` }, signal: AbortSignal.timeout(15000) });
-      if (!r.ok) out.push(["OpenRouter Key", false]);
-      else {
-        // limit 为 null 表示不限额；limit_remaining ≤ 0 时所有模型调用都会 403
-        const d = (await r.json()).data ?? {};
-        const left = d.limit == null ? null : d.limit_remaining ?? d.limit - (d.usage ?? 0);
-        if (left == null) out.push(["OpenRouter Key（不限额）", true]);
-        else out.push([`OpenRouter Key 剩余额度 $${left.toFixed(2)} / $${d.limit}${left <= 0.5 ? "（不够生成一个故事，请在 OpenRouter 后台提高额度）" : ""}`, left > 0.5]);
-      }
-    } catch { out.push(["OpenRouter Key", false]); }
+  if (env.LLM_PROVIDER !== "fake") {
+    const { ok, label } = await checkModelKey(env);
+    out.push([label, ok === true]);
   }
   return out;
 }

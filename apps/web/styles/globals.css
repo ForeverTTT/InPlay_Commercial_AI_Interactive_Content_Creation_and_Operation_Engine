@@ -233,6 +233,24 @@ html.theme-switching *::after {
 .fade-in {
   animation: fadein 480ms var(--ease) both;
 }
+/* 发布成功（首映）：一道金色光从左到右扫过一次 */
+.premiere-sweep {
+  left: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 14%, transparent), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  animation: premiere-sweep 1.6s var(--ease) 0.2s 1 both;
+}
+@keyframes premiere-sweep {
+  to {
+    transform: translateX(380%) skewX(-18deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .premiere-sweep {
+    animation: none;
+    opacity: 0;
+  }
+}
 @keyframes fadein {
   from {
     opacity: 0;

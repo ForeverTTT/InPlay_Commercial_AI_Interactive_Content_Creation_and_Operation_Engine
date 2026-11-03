@@ -8,8 +8,10 @@ import { ArtPlaceholder, CornerMarks } from "@/components/ui/Decor";
 import { useStudio } from "@/lib/store/studio";
 import type { CharacterProfile } from "@/lib/types";
 import { LIMITS } from "@inplay/story-schema";
+import { personaLine } from "@/lib/persona";
 import { withDefaults } from "@/lib/settings";
 import { BriefCard } from "../brief/Brief";
+import { WaitingStage } from "../WaitingStage";
 import { StoryParamsPanel, TreatmentPanel } from "./StoryPrep";
 
 export function useCharacterState() {
@@ -42,13 +44,24 @@ export function CharacterCard({ c, index, locked, selected, failed, busy, onClic
           </span>
         )}
         {failed && <span className="absolute inset-x-0 bottom-0 bg-[rgba(var(--scrim-rgb),0.85)] px-3 py-1.5 text-xs text-bad">头像没能画成，点开再试一次</span>}
+        {!failed && (!c.avatar_url || busy) && <Status text="画像显影中" />}
       </div>
       <CornerMarks show={selected} inset={-5} size={12} />
       <span className="absolute inset-0 opacity-0 transition-opacity duration-fast group-hover:opacity-100"><CornerMarks inset={-5} size={12} /></span>
       <h3 className="mt-4 font-serif text-lg text-t1">{c.name}</h3>
-      <p className="tag mt-1">{c.role}</p>
+      <p className="tag mt-1">{personaLine(c.appearance, c.role)}</p>
       <p className="mt-2 line-clamp-2 text-sm leading-[1.6] text-t2">{c.bio || "　"}</p>
     </motion.button>
+  );
+}
+
+/** 角色卡上的生成状态（设计稿 C）：跳动的小点 + 一句话 */
+function Status({ text, quiet }: { text: string; quiet?: boolean }) {
+  return (
+    <span className={clsx("absolute inset-0 flex items-center justify-center gap-2 font-mono text-xs", quiet ? "text-t3" : "text-goldtext")}
+      style={{ letterSpacing: "0.12em" }}>
+      {!quiet && <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />}{text}
+    </span>
   );
 }
 
@@ -56,7 +69,8 @@ export function CharacterStage({ onConfirm }: { onConfirm: () => void }) {
   const s = useStudio();
   const { list, avatarBusy, failed, generating, canConfirm } = useCharacterState();
   const locked = !!s.detail?.characters_locked;
-  const label = Object.values(s.progress).at(-1)?.label;
+  // 角色位占位：已经开始写角色时是"设定撰写中"，还在读想法时是"待登场"
+  const writing = Object.values(s.steps).some((st) => st.characters);
   const palette = s.brief?.art_style?.palette;
   const [hover, setHover] = useState(false);
   const minChars = withDefaults(s.detail?.settings).characters[0];
@@ -65,7 +79,9 @@ export function CharacterStage({ onConfirm }: { onConfirm: () => void }) {
       <div className="absolute inset-0 vignette pointer-events-none" />
       <div className="relative flex min-h-full flex-col items-center px-10 pb-24 pt-14">
         <BriefCard />
-        <div className="mt-16 flex flex-wrap items-start justify-center gap-8">
+        {/* 生成中：横向状态条放在角色卡上方（不和下面的文字版故事 / 参数两栏混排） */}
+        {generating && <div className="mt-10 flex w-full justify-center"><WaitingStage strip /></div>}
+        <div className={clsx("flex flex-wrap items-start justify-center gap-8", generating ? "mt-10" : "mt-16")}>
           {list.map((c, i) => (
             <CharacterCard key={c.id} c={c} index={i} locked={locked} palette={palette}
               selected={s.selection?.kind === "character" && s.selection.id === c.id}
@@ -73,8 +89,11 @@ export function CharacterStage({ onConfirm }: { onConfirm: () => void }) {
           ))}
           {generating && list.length < minChars && Array.from({ length: minChars - list.length }).map((_, i) => (
             <div key={`ph${i}`} className="w-[176px]">
-              <ArtPlaceholder palette={palette} seed={`p${i}`} className="aspect-[3/4] border border-line" />
+              <div className="relative aspect-[3/4] border border-dashed border-line2">
+                <Status text={writing ? "设定撰写中" : "待登场"} quiet={!writing} />
+              </div>
               <div className="mt-4 h-5 w-20 shimmer" />
+              <div className="mt-2 h-3 w-28 shimmer" />
             </div>
           ))}
           {!locked && !generating && list.length < LIMITS.CHARACTERS_MAX && s.brief && (
@@ -92,7 +111,6 @@ export function CharacterStage({ onConfirm }: { onConfirm: () => void }) {
           </div>
         )}
         <div className="mt-12 flex flex-col items-center gap-3">
-          {generating && <p className="text-sm text-t2 fade-in">{label ?? "角色正在登场"}</p>}
           {!locked && (
             <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} className="flex flex-col items-center gap-3">
               <button disabled={!canConfirm} onClick={onConfirm}

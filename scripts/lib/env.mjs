@@ -25,4 +25,41 @@ export const REQUIRED = [
   ["REDIS_PASSWORD", "Redis 密码（配置指南第 4 节）"],
   ["REDIS_URL", "Redis 连接串"],
 ];
-export const REQUIRED_REAL = [["OPENROUTER_API_KEY", "OpenRouter 的 API Key（配置指南第 3 节）"]];
+// LLM_BACKEND 选模型服务商（doc/InPlay_模型切换方案.md）；图片默认跟着它，也可以用 IMAGE_PROVIDER 单独指定
+export const backendOf = (env) => (env.LLM_BACKEND || "openai").trim().toLowerCase();
+const imageBackendOf = (env) => {
+  const v = (env.IMAGE_PROVIDER || "auto").trim().toLowerCase();
+  return v === "auto" ? backendOf(env) : v;
+};
+const KEY_OF = {
+  openai: ["OPENAI_API_KEY", "OpenAI 的 API Key（LLM_BACKEND=openai，见 doc/InPlay_模型切换方案.md）"],
+  openrouter: ["OPENROUTER_API_KEY", "OpenRouter 的 API Key（配置指南第 3 节）"],
+};
+
+// 真实模型模式下必须填的 Key：文字服务商的，加上生图服务商的（两者不同时）
+export function requiredReal(env) {
+  const need = new Set([backendOf(env), imageBackendOf(env)].filter((b) => KEY_OF[b]));
+  return [...need].map((b) => KEY_OF[b]);
+}
+
+// 只读地校验当前服务商的 Key（不花钱）。返回 { ok, label }；连不上时 ok 为 null
+export async function checkModelKey(env, timeout = 15000) {
+  const backend = backendOf(env);
+  try {
+    if (backend === "openai") {
+      const r = await fetch(`${env.OPENAI_BASE_URL || "https://api.openai.com/v1"}/models`, {
+        headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}` }, signal: AbortSignal.timeout(timeout) });
+      return { ok: r.ok, label: r.ok ? "OpenAI Key 有效（额度请在 OpenAI 后台 Billing 页面查看）" : `OpenAI Key 校验失败（${r.status}）` };
+    }
+    const r = await fetch(`${env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1"}/key`, {
+      headers: { Authorization: `Bearer ${env.OPENROUTER_API_KEY}` }, signal: AbortSignal.timeout(timeout) });
+    if (!r.ok) return { ok: false, label: `OpenRouter Key 校验失败（${r.status}）` };
+    // limit 为 null 表示不限额；limit_remaining ≤ 0 时所有模型调用都会 403
+    const d = (await r.json()).data ?? {};
+    const left = d.limit == null ? null : d.limit_remaining ?? d.limit - (d.usage ?? 0);
+    if (left == null) return { ok: true, label: "OpenRouter Key（不限额）" };
+    return { ok: left > 0.5, label: `OpenRouter Key 剩余额度 $${left.toFixed(2)} / $${d.limit}${left <= 0.5 ? "（不够生成一个故事，请在 OpenRouter 后台提高额度）" : ""}` };
+  } catch {
+    return { ok: null, label: `连不上 ${backend === "openai" ? "OpenAI" : "OpenRouter"}，暂时没法校验 Key` };
+  }
+}

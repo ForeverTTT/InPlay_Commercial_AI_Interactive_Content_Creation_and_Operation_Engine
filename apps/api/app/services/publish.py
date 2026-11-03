@@ -152,8 +152,10 @@ async def publish(pool, story, req, public_origin: str, *, skip_moderation: bool
                 sid, snapshot.model_dump(mode="json", by_alias=True), req.title.strip(), req.logline.strip(), cover_asset,
                 cover.image_url, rev, checks, len(graph.nodes), sum(1 for n in graph.nodes if n.is_ending),
                 req.visibility)
+    # 发布成功页（首映）直接用：封面、片名、规模，不用再查一次版本列表
     return {"id": str(row["id"]), "version_no": row["version_no"], "published_at": row["published_at"].isoformat(),
-            "share_url": f"{public_origin}/play/{sid}?src=link"}
+            "share_url": f"{public_origin}/play/{sid}?src=link", "title": req.title.strip(), "cover_url": cover.image_url,
+            "node_count": len(graph.nodes), "ending_count": sum(1 for n in graph.nodes if n.is_ending), "is_current": True}
 
 
 async def versions(pool, story_id: str) -> list[dict]:

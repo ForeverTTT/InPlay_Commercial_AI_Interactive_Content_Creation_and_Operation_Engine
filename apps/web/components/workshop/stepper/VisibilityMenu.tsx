@@ -1,12 +1,14 @@
 "use client";
 // 顶栏"⋯"菜单：可见性（公开 / 不公开 / 下架，立即生效，不需要重新发布）、重新生成、删除故事
 import * as Menu from "@radix-ui/react-dropdown-menu";
+import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { Check, MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/Overlay";
 import { characters as charApi, friendly, graph as graphApi, stories } from "@/lib/api";
+import { refreshStoryLists } from "@/lib/queries";
 import { useStudio } from "@/lib/store/studio";
 import type { Visibility } from "@/lib/types";
 import { stageAtLeast } from "../steps";
@@ -15,6 +17,7 @@ const item = "flex cursor-pointer select-none items-center justify-between gap-6
 
 export function VisibilityMenu() {
   const router = useRouter();
+  const qc = useQueryClient();
   const s = useStudio();
   const detail = s.detail;
   const [confirm, setConfirm] = useState<null | "delist" | "delete" | "regen-chars" | "regen-story">(null);
@@ -26,7 +29,7 @@ export function VisibilityMenu() {
   async function setVis(v: Visibility) {
     try {
       await stories.patch(s.storyId!, { visibility: v });
-      await s.refresh();
+      await Promise.all([s.refresh(), refreshStoryLists(qc)]);
       s.say(v === "public" ? "已公开到社区" : v === "unlisted" ? "已设为不公开，只能通过链接进入" : "已下架");
     } catch (e) {
       s.say(friendly(e), "warn");
@@ -39,6 +42,7 @@ export function VisibilityMenu() {
       if (confirm === "delist") await setVis("delisted");
       if (confirm === "delete") {
         await stories.remove(s.storyId!);
+        await refreshStoryLists(qc);
         router.push("/");
         return;
       }

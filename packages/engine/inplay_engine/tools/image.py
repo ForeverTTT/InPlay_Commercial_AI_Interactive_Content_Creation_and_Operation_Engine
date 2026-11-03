@@ -1,7 +1,8 @@
-"""生图客户端（工程架构设计 10.4）。
+"""生图客户端（工程架构设计 10.4）。按 IMAGE_PROVIDER（默认跟着 LLM_BACKEND）选服务商，接口都是 ImageClient。
 
-OpenRouter 的 /images 接口：同步返回 base64；input_references 最多 4 张（我们传 base64 data URL，因为没有公网图片地址）。
-实测单张 40–70 秒，所以画面系统要并行生成。
+- OpenRouter 的 /images 接口：同步返回 base64；input_references 最多 4 张（我们传 base64 data URL，因为没有公网图片地址）。
+  实测单张 40–70 秒，所以画面系统要并行生成。
+- OpenAI 的 /images/generations 和 /images/edits：见 OpenAIImageClient。
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from typing import Literal, Protocol
 import httpx
 
 from ..errors import QuotaExceeded, is_quota_error
+from ..llm.cost import openai_image_cost
 
 log = logging.getLogger("inplay.image")
 
@@ -52,8 +54,22 @@ def to_data_url(content_type: str, data: bytes) -> str:
     return f"data:{content_type};base64,{base64.b64encode(data).decode()}"
 
 
-class OpenRouterImageClient:
-    provider = "openrouter"
+def _backoff(r: httpx.Response, attempt: int) -> float:
+    """重试前等多久：服务商在 Retry-After 里说了就照办（最多 30 秒），否则 4 / 8 / 16 秒。"""
+    try:
+        return min(30.0, max(1.0, float(r.headers.get("retry-after", ""))))
+    except ValueError:
+        return 4.0 * 2 ** (attempt - 1)
+
+
+def _with_negative(prompt: str, negative: str) -> str:
+    return prompt + (f"\n避免：{negative}" if negative else "")
+
+
+class _RetryingImageClient:
+    """两家服务商共用的重试、退避、额度判断和计时；子类只负责发请求（_post）和取图（_parse）。"""
+
+    provider = ""
 
     def __init__(self, base_url: str, api_key: str, model: str, headers: dict[str, str], timeout_s: float = 150):
         self.base_url = base_url.rstrip("/")
@@ -61,42 +77,127 @@ class OpenRouterImageClient:
         self.headers = {"Authorization": f"Bearer {api_key}", **headers}
         self.timeout = timeout_s
 
-    async def generate(self, prompt, *, negative="", refs=None, seed=0, aspect="16:9") -> ImageResult:
-        body: dict = {"model": self.model, "prompt": prompt + (f"\n避免：{negative}" if negative else ""),
-                      "aspect_ratio": aspect, "resolution": "1K", "seed": int(seed) % 2_147_483_647}
-        if refs:
-            body["input_references"] = [{"type": "image_url", "image_url": {"url": u}} for u in refs[:4]]
+    async def _post(self, c: httpx.AsyncClient, request: dict) -> httpx.Response:
+        raise NotImplementedError
+
+    def _parse(self, d: dict, request: dict) -> tuple[bytes, str, float]:
+        """(图片, 类型, 美元成本)"""
+        raise NotImplementedError
+
+    def _drop_rejected(self, request: dict, msg: str) -> bool:
+        """服务商拒绝某个可选参数时去掉它再试，返回是否去掉了。"""
+        return False
+
+    def _client(self) -> httpx.AsyncClient:
+        return httpx.AsyncClient(timeout=self.timeout)
+
+    async def _run(self, request: dict) -> ImageResult:
         last = None
-        for attempt in range(3):  # 失败返回 502 且不计费；限流 429 也退避后重试
+        attempt = 0
+        while attempt < 4:  # 失败返回 5xx 且不计费；限流 429 也退避后重试（并发高时偶尔会碰到）
+            attempt += 1
             t0 = time.perf_counter()
             try:
-                async with httpx.AsyncClient(timeout=self.timeout) as c:
+                async with self._client() as c:
                     # 总时长上限（保活数据会让读超时失效）
-                    r = await asyncio.wait_for(c.post(f"{self.base_url}/images", headers=self.headers, json=body),
-                                               timeout=self.timeout)
+                    r = await asyncio.wait_for(self._post(c, request), timeout=self.timeout)
             except (TimeoutError, httpx.TimeoutException, httpx.TransportError) as e:
                 last = ImageError(f"生图服务连接失败：{type(e).__name__}", retryable=True)
                 continue
             if r.status_code == 200:
-                d = r.json()
-                item = d["data"][0]
-                usage = d.get("usage") or {}
-                return ImageResult(base64.b64decode(item["b64_json"]), item.get("media_type", "image/png"),
-                                   float(usage.get("cost") or 0), self.model, self.provider,
+                data, content_type, cost = self._parse(r.json(), request)
+                return ImageResult(data, content_type, cost, request.get("model", self.model), self.provider,
                                    int((time.perf_counter() - t0) * 1000))
             msg = r.text[:300]
             try:
                 msg = r.json().get("error", {}).get("message", msg)
-            except ValueError:  # 响应不是 JSON：用原始文本
+            except (ValueError, AttributeError):  # 响应不是 JSON：用原始文本
                 pass
-            if is_quota_error(r.status_code, msg):
+            if is_quota_error(r.status_code, r.text[:500]):
                 raise QuotaExceeded(msg)
+            if r.status_code == 400 and self._drop_rejected(request, msg):
+                attempt -= 1  # 去掉参数后重发，不算一次失败
+                continue
             retryable = r.status_code >= 500 or r.status_code == 429
             last = ImageError(f"生图失败（{r.status_code}）：{msg}", retryable=retryable)
             if not retryable:
                 break
-            await asyncio.sleep(3 * (attempt + 1))
+            await asyncio.sleep(_backoff(r, attempt))
         raise last or ImageError("生图失败")
+
+
+class OpenRouterImageClient(_RetryingImageClient):
+    provider = "openrouter"
+
+    async def generate(self, prompt, *, negative="", refs=None, seed=0, aspect="16:9") -> ImageResult:
+        body: dict = {"model": self.model, "prompt": _with_negative(prompt, negative),
+                      "aspect_ratio": aspect, "resolution": "1K", "seed": int(seed) % 2_147_483_647}
+        if refs:
+            body["input_references"] = [{"type": "image_url", "image_url": {"url": u}} for u in refs[:4]]
+        return await self._run(body)
+
+    async def _post(self, c, request):
+        return await c.post(f"{self.base_url}/images", headers=self.headers, json=request)
+
+    def _parse(self, d, request):
+        item = d["data"][0]
+        usage = d.get("usage") or {}
+        return base64.b64decode(item["b64_json"]), item.get("media_type", "image/png"), float(usage.get("cost") or 0)
+
+
+OPENAI_SIZES = {"16:9": "1536x1024", "3:4": "1024x1536"}  # OpenAI 只有这两种长方形；存库时 to_webp 居中裁成 16:9 / 3:4
+
+
+def _from_data_url(url: str) -> tuple[str, bytes]:
+    head, _, b64 = url.partition(",")
+    ct = head.removeprefix("data:").split(";")[0] or "image/png"
+    return ct, base64.b64decode(b64)
+
+
+class OpenAIImageClient(_RetryingImageClient):
+    """OpenAI 生图：无参考图用 /images/generations，有参考图用 /images/edits（上传头像，保持人物长相一致）。
+    OpenAI 不支持种子，seed 参数忽略；头像和场景图用不同模型（头像是后续所有场景的参考，质量优先）。"""
+
+    provider = "openai"
+
+    def __init__(self, base_url: str, api_key: str, avatar_model: str, scene_model: str, quality: str = "medium",
+                 timeout_s: float = 180):
+        super().__init__(base_url, api_key, scene_model, {}, timeout_s)
+        self.avatar_model = avatar_model
+        self.quality = quality
+
+    async def generate(self, prompt, *, negative="", refs=None, seed=0, aspect="16:9") -> ImageResult:
+        request: dict = {"model": self.avatar_model if aspect == "3:4" else self.model,
+                         "prompt": _with_negative(prompt, negative),
+                         "size": OPENAI_SIZES.get(aspect, "1536x1024"), "quality": self.quality,
+                         "output_format": "jpeg", "n": 1}
+        if refs:
+            request["input_fidelity"] = "high"
+            request["_refs"] = [_from_data_url(u) for u in refs[:4]]
+        return await self._run(request)
+
+    async def _post(self, c, request):
+        refs = request.get("_refs")
+        fields = {k: v for k, v in request.items() if not k.startswith("_")}
+        if not refs:
+            return await c.post(f"{self.base_url}/images/generations", headers=self.headers, json=fields)
+        files = [("image[]", (f"ref{i}.{ct.split('/')[-1]}", data, ct)) for i, (ct, data) in enumerate(refs)]
+        return await c.post(f"{self.base_url}/images/edits", headers=self.headers,
+                            data={k: str(v) for k, v in fields.items()}, files=files)
+
+    def _drop_rejected(self, request, msg):
+        m = msg.lower()
+        for key in ("input_fidelity", "output_format", "quality"):
+            if key in request and key in m:
+                request.pop(key)
+                return True
+        return False
+
+    def _parse(self, d, request):
+        item = d["data"][0]
+        fmt = request.get("output_format", "png")
+        return (base64.b64decode(item["b64_json"]), f"image/{fmt}",
+                openai_image_cost(request["model"], d.get("usage")))
 
 
 class FakeImageClient:
@@ -151,5 +252,9 @@ class FakeImageClient:
 
 def make_image_client(settings, headers: dict[str, str], palette: list[str] | None = None) -> ImageClient:
     if settings.image_provider == "openrouter":
-        return OpenRouterImageClient(settings.base_url, settings.api_key, settings.image_model, headers)
+        return OpenRouterImageClient(settings.image_base_url or settings.base_url,
+                                     settings.image_api_key or settings.api_key, settings.image_model, headers)
+    if settings.image_provider == "openai":
+        return OpenAIImageClient(settings.image_base_url or settings.base_url, settings.image_api_key or settings.api_key,
+                                 settings.image_model_avatar, settings.image_model_scene, settings.image_quality)
     return FakeImageClient(palette)

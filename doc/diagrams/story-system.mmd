@@ -1,10 +1,10 @@
-flowchart LR
-  IN[("StoryBrief<br/>+ locked cast")] --> SA
+flowchart TB
+  IN[("StoryBrief + locked cast<br/>+ confirmed story draft")] --> SA
 
   subgraph SA["③a Storyline Architecture · skeleton"]
     direction TB
     CB["<b>context_builder</b><br/>code · key brief fields<br/>+ slim role cards"]
-    CB --> PP["<b>plot_planner</b><br/>strong LLM → PlotOutline<br/>conflict · acts · branch / merge plan<br/>endings · depth cap per act"]
+    CB --> PP["<b>plot_planner</b><br/>strong LLM → PlotOutline<br/>follows the story draft and author targets<br/>acts · branch / merge plan · endings · depth cap"]
     PP --> GB["<b>graph_builder</b><br/>strong LLM → GraphChunk<br/>one act at a time · incremental check<br/>write · event node_added"]
     GB --> GV{"<b>graph_validator</b><br/>code · graph_rules<br/>DAG · 2–4 choices<br/>≥ 2 endings · reachable"}
     GV -- "errors · 1 round" --> GR["<b>graph_repairer</b><br/>LLM → GraphPatch<br/>minimal fix + apply_patch"]
@@ -12,11 +12,13 @@ flowchart LR
     GV -- "still errors" --> MR["<b>mechanical repair</b><br/>code · widen single-choice nodes<br/>or link to another ending"]
   end
 
-  SA -- "valid story map" --> SP
+  GB -. "each finished act" .-> TP
+  GV -- "valid map · rewrite only<br/>the scenes repair changed" --> DW
+  MR --> DW
 
   subgraph SP["③b Scene Production · content"]
     direction TB
-    TP["<b>topo_planner</b><br/>code · dependency DAG"]
+    TP["<b>scene_pipeline</b><br/>code · starts an act's scenes while<br/>later acts are still being built"]
     TP --> DW["<b>dag_writer</b><br/>start a node as soon as<br/>all its predecessors are written"]
     DW -- "parallel" --> SW["<b>scene_writer</b><br/>mid LLM → SceneContent<br/>narration · dialogue · choices<br/>visual brief · event node_content"]
     SW -. "P1" .-> CC["<b>continuity_checker</b><br/>sample routes start → ending<br/>rewrite conflicting nodes only"]

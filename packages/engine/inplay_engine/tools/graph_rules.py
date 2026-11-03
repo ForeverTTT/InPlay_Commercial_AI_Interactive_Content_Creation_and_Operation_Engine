@@ -127,8 +127,11 @@ def depth_range(graph: StoryGraph) -> tuple[int, int] | None:
 
 
 def validate(graph: StoryGraph, characters: Iterable[str], mode: Mode,
-             settings: GenerationSettings | None = None) -> ValidationReport:
-    """settings：作者的生成参数，规模类警告（节点数、结局数、步数）按它的范围；不给就用默认值。错误类规则不变。"""
+             settings: GenerationSettings | None = None, strict_scale: bool = False) -> ValidationReport:
+    """settings：作者的生成参数，规模类警告（节点数、结局数、步数）按它的范围；不给就用默认值。错误类规则不变。
+
+    strict_scale：AI 生成故事线时用。节点数、结局数超过上限算错误（会触发修复和硬裁剪）；
+    作者手动编辑时不传，超出只是警告，不拦作者。"""
     chars = set(characters)
     nodes = {n.id: n for n in graph.nodes}
     issues: list[Issue] = []
@@ -188,10 +191,15 @@ def validate(graph: StoryGraph, characters: Iterable[str], mode: Mode,
         # —— 警告：规模 ——
         g = settings or GenerationSettings()
         lo, hi = g.scenes
-        if not lo <= len(graph.nodes) <= hi:
+        # 超上限在 strict_scale 下沿用同一个 code、升级成错误（不新增 code，前后端契约不变）
+        if strict_scale and len(graph.nodes) > hi:
+            add("node_count_range", None, f"场景最多 {hi} 个，现在有 {len(graph.nodes)} 个，需要删掉 {len(graph.nodes) - hi} 个")
+        elif not lo <= len(graph.nodes) <= hi:
             add("node_count_range", None, f"建议 {lo}–{hi} 个节点，现在有 {len(graph.nodes)} 个", "warn")
         lo, hi = g.endings
-        if not lo <= len(endings) <= hi:
+        if strict_scale and len(endings) > hi:
+            add("ending_count_range", None, f"结局最多 {hi} 个，现在有 {len(endings)} 个，需要合并 {len(endings) - hi} 个")
+        elif not lo <= len(endings) <= hi:
             add("ending_count_range", None, f"建议 {lo}–{hi} 个结局，现在有 {len(endings)} 个", "warn")
         dr = depth_range(graph)
         lo, hi = g.depth

@@ -10,6 +10,7 @@ import { EmptyState, Skeleton, Sparkline } from "@/components/ui/Decor";
 import { ConfirmDialog } from "@/components/ui/Overlay";
 import { analytics, friendly, me, stories } from "@/lib/api";
 import { int, pct, roman, timeAgo } from "@/lib/format";
+import { refreshStoryLists } from "@/lib/queries";
 import type { CommunityCard, MyStory, Overview, Stage } from "@/lib/types";
 import { StoryCard } from "../lobby/StoryCard";
 
@@ -78,7 +79,7 @@ export function WorksOverview() {
     try {
       await stories.remove(del.id);
       setDel(null);
-      await qc.invalidateQueries({ queryKey: ["me", "stories"] });
+      await refreshStoryLists(qc); // 已发布作品（overview）和草稿（me）都要刷新，社区也要去掉
     } catch (e) {
       setErr(friendly(e));
     } finally {

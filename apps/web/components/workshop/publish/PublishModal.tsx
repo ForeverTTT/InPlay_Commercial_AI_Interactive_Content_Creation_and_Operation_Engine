@@ -1,6 +1,7 @@
 "use client";
 // 发布弹窗（界面设计 6.5，宽 760）：左边从场景图里选封面，右边标题、简介、可见性和发布前检查；全部通过才能发布
 // 发布时整块盖上进度层：转圈 + 进度条 + 当前步骤（同步标题 → 内容复核 → 保存版本快照 → 生成分享链接）
+import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { Check, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -10,6 +11,7 @@ import { Field, Input, TextArea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Overlay";
 import { friendly, publish, stories } from "@/lib/api";
 import { layout } from "@/lib/graph/layout";
+import { refreshStoryLists } from "@/lib/queries";
 import { useStudio } from "@/lib/store/studio";
 import type { PublishCheck, VersionOut } from "@/lib/types";
 import { LIMITS } from "@inplay/story-schema";
@@ -57,6 +59,7 @@ function PublishProgress({ step }: { step: number }) {
 
 export function PublishModal({ open, onClose, onPublished }: { open: boolean; onClose: () => void; onPublished: (v: VersionOut) => void }) {
   const s = useStudio();
+  const qc = useQueryClient();
   const nodes = useMemo(() => Object.values(s.nodes), [s.nodes]);
   const withImage = nodes.filter((n) => n.image_url);
   const [cover, setCover] = useState<string | null>(null);
@@ -105,7 +108,7 @@ export function PublishModal({ open, onClose, onPublished }: { open: boolean; on
       });
       timers.forEach(clearTimeout);
       setStep(STEPS.length);
-      await s.refresh();
+      await Promise.all([s.refresh(), refreshStoryLists(qc)]);
       await new Promise((r) => setTimeout(r, 700)); // 让"发布成功"停留一下
       onPublished(v);
     } catch (e) {

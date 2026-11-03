@@ -191,16 +191,33 @@ async def graph_builder(state: dict, config: RunnableConfig) -> dict:
     existing, pending = _describe_existing(graph)
     next_index = max([_num(n.key) for n in graph.nodes] + [0]) + 1
     ctx = state["context"]
+    g = deps.generation
+    # 硬性名额：总上限减去已有节点、再给后面每一幕留出结构上的最少场景数
+    reserve = sum(g.act_floor(j) for j in range(i + 1, len(outline.acts)))
+    cap = max(1, g.scenes[1] - reserve - len(graph.nodes))
+    need = max(g.act_floor(i), g.scenes[0] - len(graph.nodes)) if is_last else g.act_floor(i)
+    need = min(need, cap)
+    planned = max(need, min(act.planned_nodes, cap))
     msgs, v = deps.prompts.render(
         "story.graph_builder", brief=ctx["brief"], characters=ctx["characters"], outline=dumps(outline),
-        act=dumps(act), existing=existing, pending=pending, planned=act.planned_nodes, next_index=next_index,
-        is_last=is_last, is_first=(i == 0), endings_min=deps.generation.endings[0], endings_max=deps.generation.endings[1],
-        max_depth=depth_cap(i, len(outline.acts), deps.generation.depth[1]), depth_min=deps.generation.depth[0],
-        depth_max=deps.generation.depth[1], choices_lo=deps.generation.choices[0], choices_hi=deps.generation.choices[1],
+        act=dumps(act), existing=existing, pending=pending, planned=planned, cap=cap, used=len(graph.nodes),
+        scenes_max=g.scenes[1], next_index=next_index,
+        is_last=is_last, is_first=(i == 0), endings_min=g.endings[0], endings_max=g.endings[1],
+        max_depth=depth_cap(i, len(outline.acts), g.depth[1]), depth_min=g.depth[0],
+        depth_max=g.depth[1], choices_lo=g.choices[0], choices_hi=g.choices[1],
     )
+    fake_ctx = {"act_index": i, "act_key": act.key, "characters": ctx["char_ids"]}
     chunk = await deps.llm.call("strong", GraphChunk, msgs, node="story.graph_builder", prompt_version=v,
-                                temperature=0.6,
-                                fake_ctx={"act_index": i, "act_key": act.key, "characters": ctx["char_ids"]})
+                                temperature=0.6, fake_ctx=fake_ctx)
+    if len(chunk.nodes) < need:
+        # 场景太少：带着"还差几个"重做这一幕一次；还少就保留（不硬凑），最后只给警告
+        log.info("story %s act %s: %s scenes < %s, retry once", deps.story_id, i + 1, len(chunk.nodes), need)
+        retry = msgs + [{"role": "user", "content": f"你只给了 {len(chunk.nodes)} 个节点，这一幕需要 {need}–{cap} 个。"
+                                                     "请重新输出这一幕完整的 GraphChunk，其他要求不变。"}]
+        again = await deps.llm.call("strong", GraphChunk, retry, node="story.graph_builder", prompt_version=v,
+                                    temperature=0.6, fake_ctx=fake_ctx)
+        if len(again.nodes) > len(chunk.nodes):
+            chunk = again
     chunk = normalize_chunk(chunk, act.key, is_last, graph, key_map, ctx["char_ids"])
     make_start = chunk.nodes[0].key if (i == 0 and chunk.nodes and not any(n.is_start for n in graph.nodes)) else None
     nodes, edges, rev = await deps.store.insert_chunk(deps.story_id, chunk.nodes, chunk.edges, key_map,
@@ -209,8 +226,9 @@ async def graph_builder(state: dict, config: RunnableConfig) -> dict:
         await deps.emit(NodeAdded, node=n, revision=rev)
     for e in edges:
         await deps.emit(EdgeAdded, edge=e, revision=rev)
-    graph = await deps.store.load_graph(deps.story_id)
-    inc = graph_rules.validate(graph, ctx["char_ids"], "incremental", settings=deps.generation)
+    # 硬门：这一幕超出名额（或最后一幕结局太多）就当场裁掉，不等到最后
+    graph = await trim_to_budget(deps, key_map, g.scenes[1] - reserve, g.endings[1] if is_last else 10**6, act=act.key)
+    inc = graph_rules.validate(graph, ctx["char_ids"], "incremental", settings=g)
     if inc.issues:
         await deps.emit(Validation, report=inc, revision=rev)
     if deps.on_act_built is not None:  # 流水线：前面几幕的场景可以开始写了
@@ -225,7 +243,7 @@ def after_builder(state: dict) -> str:
 async def graph_validator(state: dict, config: RunnableConfig) -> dict:
     deps = deps_of(config)
     graph = await deps.store.load_graph(deps.story_id)
-    report = graph_rules.validate(graph, state["context"]["char_ids"], "full", settings=deps.generation)
+    report = graph_rules.validate(graph, state["context"]["char_ids"], "full", settings=deps.generation, strict_scale=True)
     await deps.emit(Validation, report=report, revision=graph.revision)
     return {"report": report}
 
@@ -257,6 +275,16 @@ async def graph_repairer(state: dict, config: RunnableConfig) -> dict:
     key_map = state["key_map"]
     for n in graph.nodes:
         key_map[n.key] = n.id
+    # 硬门：已经到场景上限时，修复补丁里的新增节点不执行（连到它们的边也会因为找不到终点被跳过）
+    room = deps.generation.scenes[1] - len(graph.nodes)
+    ops = []
+    for op in patch.ops:
+        if op.op == "add_node":
+            if room <= 0:
+                continue
+            room -= 1
+        ops.append(op)
+    patch = GraphPatch(ops=ops)
     res = await deps.store.apply_patch(deps.story_id, patch, key_map)
     await emit_patch(deps, res)
     return {"repair_round": state.get("repair_round", 0) + 1, "key_map": key_map}
@@ -323,20 +351,86 @@ def _widen_single_choice(graph: StoryGraph, od: dict[str, int]) -> list[PatchOp]
     return ops
 
 
+def trim_ops(graph: StoryGraph, cap: int, endings_max: int, act: str | None = None) -> list[PatchOp]:
+    """规模硬裁剪（不调用模型）：结局超过 endings_max 时，多的结局并到同类型的结局；节点超过 cap 时，
+    删掉最深、入边最少的普通节点，把指向它的选项改指到它的下一步（下一步一定更深，不会成环）。
+    act：只裁这一幕新加的节点（按幕生成时用）。改指后选项不足的节点交给 mechanical_ops 补边。"""
+    ops: list[PatchOp] = []
+    by_id = {n.id: n for n in graph.nodes}
+    succ: dict[str, list[str]] = {}
+    for e in graph.edges:
+        succ.setdefault(e.from_node, []).append(e.to_node)
+    idg = in_degree(graph)
+    removed: set[str] = set()
+
+    def drop(victim_id: str, target_id: str) -> None:
+        for e in graph.edges:
+            if e.to_node == victim_id and e.from_node not in removed:
+                ops.append(PatchOp(op="retarget_edge", target_key=e.id, new_to_key=target_id))
+                succ.setdefault(e.from_node, []).append(target_id)
+        ops.append(PatchOp(op="remove_node", target_key=victim_id))
+        removed.add(victim_id)
+
+    endings = [n for n in graph.nodes if n.is_ending and (act is None or n.act_ref == act)]
+    if len(endings) > endings_max:
+        # 留下的结局尽量覆盖好 / 坏两种，其余按入边多少排
+        order = sorted(endings, key=lambda n: (-idg.get(n.id, 0), n.key))
+        keep: list = []
+        for t in ("good", "bad"):
+            first = next((n for n in order if n.ending_type == t), None)
+            if first is not None and first not in keep and len(keep) < endings_max:
+                keep.append(first)
+        keep += [n for n in order if n not in keep][: endings_max - len(keep)]
+        for n in order:
+            if n not in keep:
+                target = next((k for k in keep if k.ending_type == n.ending_type), keep[0])
+                drop(n.id, target.id)
+    depths = {k: v[1] for k, v in node_depths(graph).items()}
+    count = len(graph.nodes) - len(removed)
+    cands = sorted((n for n in graph.nodes if not n.is_start and not n.is_ending and n.id not in removed
+                    and (act is None or n.act_ref == act)),
+                   key=lambda n: (-depths.get(n.id, 0), idg.get(n.id, 0), -_num(n.key)))
+    for n in cands:
+        if count <= cap:
+            break
+        nxt = [m for m in succ.get(n.id, []) if m not in removed and m != n.id and m in by_id]
+        if not nxt:  # 没有下一步（例如这一幕刚建、出边要等下一幕）：并到同一层的另一个节点
+            nxt = [m.id for m in cands if m.id not in removed and m.id != n.id
+                   and depths.get(m.id, -1) == depths.get(n.id, -2) and not graph_rules.would_create_cycle(graph, m.id, n.id)]
+        if not nxt:
+            continue
+        drop(n.id, nxt[0])
+        count -= 1
+    return ops
+
+
+async def trim_to_budget(deps: EngineDeps, key_map: dict[str, str], cap: int, endings_max: int,
+                         act: str | None = None) -> StoryGraph:
+    graph = await deps.store.load_graph(deps.story_id)
+    ops = trim_ops(graph, cap, endings_max, act)
+    if not ops:
+        return graph
+    log.info("story %s: trimmed to %s scenes (act=%s)", deps.story_id, cap, act)
+    res = await deps.store.apply_patch(deps.story_id, GraphPatch(ops=ops), key_map)
+    await emit_patch(deps, res)
+    return await deps.store.load_graph(deps.story_id)
+
+
 async def final_check(state: dict, config: RunnableConfig) -> dict:
     deps = deps_of(config)
     char_ids = state["context"]["char_ids"]
+    g = deps.generation
     graph = await deps.store.load_graph(deps.story_id)
-    report = graph_rules.validate(graph, char_ids, "full", settings=deps.generation)
-    for _ in range(2):  # 机械修复后可能暴露新的问题（例如删边后出边不足），最多两轮
+    report = graph_rules.validate(graph, char_ids, "full", settings=g, strict_scale=True)
+    for _ in range(3):  # 裁剪、机械修复后可能暴露新的问题（例如删边后出边不足），最多三轮
         if report.ok:
             break
-        ops = mechanical_ops(graph)
+        ops = trim_ops(graph, g.scenes[1], g.endings[1]) + mechanical_ops(graph)
         if not ops:
             break
         res = await deps.store.apply_patch(deps.story_id, GraphPatch(ops=ops), state["key_map"])
         await emit_patch(deps, res)
         graph = await deps.store.load_graph(deps.story_id)
-        report = graph_rules.validate(graph, char_ids, "full", settings=deps.generation)
+        report = graph_rules.validate(graph, char_ids, "full", settings=g, strict_scale=True)
     await deps.emit(Validation, report=report, revision=graph.revision)
     return {"report": report}

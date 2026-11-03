@@ -5,7 +5,7 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { checkEnv } from "./check-env.mjs";
-import { ROOT } from "./lib/env.mjs";
+import { backendOf, checkModelKey, ROOT } from "./lib/env.mjs";
 
 const args = process.argv.slice(2);
 const fake = args.includes("--fake");
@@ -15,19 +15,15 @@ if (problems.length) {
   process.exit(1);
 }
 
-// 真实模型模式：先看一眼 OpenRouter 额度。额度用完时所有生成都会失败，提前说清楚（不阻止启动，浏览和游玩照常可用）
-if (!fake && env.LLM_PROVIDER !== "fake" && env.OPENROUTER_API_KEY) {
-  try {
-    const r = await fetch(`${env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1"}/key`, {
-      headers: { Authorization: `Bearer ${env.OPENROUTER_API_KEY}` }, signal: AbortSignal.timeout(10000) });
-    const d = r.ok ? (await r.json()).data ?? {} : null;
-    const left = d && d.limit != null ? d.limit_remaining ?? d.limit - (d.usage ?? 0) : null;
-    if (!r.ok) console.warn(`\n⚠ OpenRouter Key 校验失败（${r.status}）：生成会失败，请检查 .env 里的 OPENROUTER_API_KEY\n`);
-    else if (left != null && left <= 0.5)
-      console.warn(`\n⚠ OpenRouter 额度只剩 $${left.toFixed(2)}（上限 $${d.limit}）：生成会提示"模型额度用完了"。\n` +
-        "  请到 https://openrouter.ai 充值或在 Keys 页面提高上限；只想看界面可以用 pnpm dev --fake\n");
-    else console.log(`OpenRouter 额度：${left == null ? "不限额" : `剩 $${left.toFixed(2)}`}`);
-  } catch { console.warn("⚠ 连不上 OpenRouter，暂时没法确认额度"); }
+// 真实模型模式：先校验当前服务商（LLM_BACKEND）的 Key。Key 不对或额度用完时所有生成都会失败，提前说清楚
+// （不阻止启动，浏览和游玩照常可用）
+if (!fake && env.LLM_PROVIDER !== "fake") {
+  const { ok, label } = await checkModelKey(env, 10000);
+  console.log(`模型服务商：${backendOf(env)}（只想看界面可以用 pnpm dev --fake）`);
+  if (ok === true) console.log(label);
+  else console.warn(`\n⚠ ${label}：生成会失败，请检查 .env 里的 Key 和额度\n`);
+} else {
+  console.log("示例模式：不调用真实模型，生成的是固定的样例内容");
 }
 
 // 上次没正常退出（关掉终端、会话中断）留下的本项目进程：先清理，否则端口被占、数据库连接名额被占
@@ -68,8 +64,9 @@ const childEnv = { ...process.env, ...extra, PYTHONUTF8: "1", PYTHONIOENCODING: 
   INPLAY_PARENT_PID: String(process.pid) };
 const API = path.join(ROOT, "apps", "api");
 const procs = [
+  // app.devserver = uvicorn 命令行 + 修正 Windows 上重载时旧进程收不到退出通知（见该文件说明）
   // --timeout-graceful-shutdown：重载时不等浏览器里还开着的进度流（SSE），否则旧进程一直挂着、新代码不生效
-  ["api", "uv run uvicorn app.main:create_app --factory --port 8000 --reload --timeout-graceful-shutdown 3 --reload-dir app --reload-dir ../../packages/engine/inplay_engine", API, "\x1b[36m"],
+  ["api", "uv run python -m app.devserver app.main:create_app --factory --port 8000 --reload --timeout-graceful-shutdown 3 --reload-dir app --reload-dir ../../packages/engine/inplay_engine", API, "\x1b[36m"],
   ["bulk", "uv run arq app.workers.settings.BulkWorker", API, "\x1b[35m"],
   ["fast", "uv run arq app.workers.settings.FastWorker", API, "\x1b[33m"],
 ];
@@ -93,7 +90,8 @@ for (const [name, cmd, cwd, color] of procs) {
   p.on("exit", (code) => console.log(`${tag}已退出（${code}）`));
   children.push(p);
 }
-console.log(`\n${fake ? "（fake 模式：不调用真实模型）" : "（真实模型：会产生 OpenRouter 费用）"}`);
+const vendor = backendOf(env) === "openai" ? "OpenAI" : "OpenRouter";
+console.log(`\n${fake || env.LLM_PROVIDER === "fake" ? "（fake 模式：不调用真实模型）" : `（真实模型：会产生 ${vendor} 费用）`}`);
 console.log("启动中……数据库在东京，第一次连接要几秒。准备好后用浏览器打开 http://localhost:3000\n按 Ctrl+C 停止全部进程。\n");
 
 // 预热：开发模式下 Next.js 第一次打开某个页面要现场编译几秒，看起来像"点了没反应"。

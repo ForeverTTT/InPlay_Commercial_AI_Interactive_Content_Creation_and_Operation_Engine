@@ -44,7 +44,7 @@ export function OfflineBadge({ className }: { className?: string }) {
   const m = useMeta();
   if (!m.data || m.data.real) return null;
   return (
-    <span title="现在没有调用真实模型：生成的是固定的样例内容（OpenRouter 额度用完，或用 pnpm dev --fake 启动）。充值后用 pnpm dev 启动就是真实生成。"
+    <span title="现在没有调用真实模型：生成的是固定的样例内容（.env 里 LLM_PROVIDER=fake，或用 pnpm dev --fake 启动）。改回 real 后用 pnpm dev 启动就是真实生成。"
       className={clsx("shrink-0 cursor-help whitespace-nowrap px-2 py-0.5 font-mono text-[10px] text-ember", className)}
       style={{ letterSpacing: "0.12em", boxShadow: "0 0 0 1px var(--ember)" }}>
       示例模式

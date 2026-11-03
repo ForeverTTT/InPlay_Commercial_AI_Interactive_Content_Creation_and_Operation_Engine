@@ -141,7 +141,10 @@ export function depthRange(g: DraftGraph): [number, number] | null {
   return [Math.min(...reached.map((e) => short.get(e)!)), Math.max(...reached.map((e) => long.get(e)!))];
 }
 
-export function validate(g: DraftGraph, characters: Iterable<string>, mode: Mode): Report {
+/** 规模警告的范围：作者在高级设置 / 故事线参数里定的（和服务端 graph_rules 一致）；不给就用系统默认值 */
+export type Scale = { scenes: number[]; endings: number[]; depth: number[] };
+
+export function validate(g: DraftGraph, characters: Iterable<string>, mode: Mode, scale?: Scale): Report {
   const chars = new Set(characters);
   const nodes = new Map(g.nodes.map((n) => [n.id, n]));
   const title = (id: string) => nodes.get(id)?.title ?? id;
@@ -191,14 +194,14 @@ export function validate(g: DraftGraph, characters: Iterable<string>, mode: Mode
       const reach = reachableFromStart(g);
       for (const n of g.nodes) if (!reach.has(n.id)) add("unreachable", n.id, `从起点走不到「${n.title}」`);
     }
-    const [nlo, nhi] = LIMITS.NODES_RANGE;
+    const [nlo, nhi] = scale?.scenes ?? LIMITS.NODES_RANGE;
     if (g.nodes.length < nlo || g.nodes.length > nhi)
       add("node_count_range", null, `建议 ${nlo}–${nhi} 个节点，现在有 ${g.nodes.length} 个`, "warn");
-    const [elo, ehi] = LIMITS.ENDINGS_RANGE;
+    const [elo, ehi] = scale?.endings ?? LIMITS.ENDINGS_RANGE;
     if (endings.length < elo || endings.length > ehi)
       add("ending_count_range", null, `建议 ${elo}–${ehi} 个结局，现在有 ${endings.length} 个`, "warn");
     const dr = depthRange(g);
-    const [dlo, dhi] = LIMITS.DEPTH_RANGE;
+    const [dlo, dhi] = scale?.depth ?? LIMITS.DEPTH_RANGE;
     if (dr && (dr[0] < dlo || dr[1] > dhi))
       add("depth_range", null, `建议从起点到结局走 ${dlo}–${dhi} 步，现在是 ${dr[0]}–${dr[1]} 步`, "warn");
   }

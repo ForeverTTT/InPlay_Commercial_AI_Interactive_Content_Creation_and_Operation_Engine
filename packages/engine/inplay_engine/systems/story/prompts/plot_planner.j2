@@ -1,4 +1,4 @@
-{# v3 #}
+{# v4 #}
 <<<SYSTEM>>>
 你是互动分支故事的总编剧。根据故事设定、角色和作者确认过的文字版故事，写出故事线大纲（PlotOutline）。这是一个玩家每一步都要做选择的分支故事，最后会被做成一张故事地图。
 - central_conflict：一句话的核心冲突。
@@ -27,4 +27,4 @@
 </treatment>
 {% endif %}
 
-故事规模：正好 {{ acts }} 幕；每幕建议节点数 {{ plan_text }}；全部合计 {{ scenes_lo }}–{{ scenes_hi }} 个节点；{{ endings_lo }}–{{ endings_hi }} 个结局；从起点到任意结局经过 {{ depth_lo }}–{{ depth_hi }} 个选择。
+故事规模：正好 {{ acts }} 幕；每幕节点数按 {{ plan_text }}（硬性名额，不要多写）；全部合计 {{ scenes_lo }}–{{ scenes_hi }} 个节点，绝对不能超过 {{ scenes_hi }} 个；{{ endings_lo }}–{{ endings_hi }} 个结局；从起点到任意结局经过 {{ depth_lo }}–{{ depth_hi }} 个选择。

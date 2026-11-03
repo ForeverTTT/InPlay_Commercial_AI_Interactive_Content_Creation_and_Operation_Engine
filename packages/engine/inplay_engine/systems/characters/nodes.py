@@ -26,7 +26,7 @@ from ...contracts import (
 from ...deps import EngineDeps, deps_of
 from ...llm import usd_to_cents
 from ...ports import CallRecord, ImageMeta
-from ..common import brief_context, character_card, dumps, seed_of
+from ..common import brief_context, character_card, dumps, identity_negative, person_line, seed_of
 
 def new_uuid() -> str:
     return str(uuid.uuid4())
@@ -187,18 +187,18 @@ def fan_out_avatars(state: dict) -> list[Send]:
 
 
 def avatar_prompt(brief: StoryBrief, c: CharacterProfile) -> str:
-    return (f"{brief.art_style.description}。角色肖像，半身像，人物居中，面向镜头略侧，表情自然，"
-            f"背景是与故事相关的柔和虚化环境（{brief.setting.place}）。人物：{c.appearance or c.name}，身份是{c.role}。"
-            f"画面中不要出现任何文字。")
+    # 人物（名字 + 性别、年龄、族裔）放在最前面：只写地点时，模型会按地点猜人种（例如柏林 → 欧洲人）
+    return (f"人物：{person_line(c)}，身份是{c.role}。{brief.art_style.description}。角色肖像，半身像，人物居中，"
+            f"面向镜头略侧，表情自然，背景是与故事相关的柔和虚化环境（{brief.setting.place}）。画面中不要出现任何文字。")
 
 
 async def generate_avatar(deps: EngineDeps, brief: StoryBrief, c: CharacterProfile) -> bool:
     prompt = avatar_prompt(brief, c)
+    negative = "、".join(x for x in (brief.art_style.negative, identity_negative([c])) if x)
     t0 = time.perf_counter()
     try:
         async with deps.image_sem:
-            res = await deps.images.generate(prompt, negative=brief.art_style.negative, seed=seed_of(c.id or c.key),
-                                             aspect="3:4")
+            res = await deps.images.generate(prompt, negative=negative, seed=seed_of(c.id or c.key), aspect="3:4")
     except QuotaExceeded:
         raise
     except Exception as e:

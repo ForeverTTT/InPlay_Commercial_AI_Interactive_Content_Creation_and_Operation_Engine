@@ -11,13 +11,18 @@ export interface DraftState {
   edges: Record<string, GraphEdge>;
   serverReport: ValidationReport | null;
   progress: Record<string, { step?: string; label?: string; done?: number; total?: number }>;
+  /** 每个任务里各步骤的最新进度和第一次出现的时间（等待界面的清单和剩余时间用） */
+  steps: Record<string, Record<string, StepProgress>>;
   errors: { job_id: string; code: string; message: string; target: string | null; at: number }[];
   appeared: Record<string, number>; // 节点首次出现的时间（用于依次浮现的动画）
 }
 
+/** since：这一步第一次出现的时间；at：最近一次更新的时间（例如开始建第几幕） */
+export interface StepProgress { label?: string; done?: number; total?: number; since: number; at: number }
+
 export function emptyDraft(): DraftState {
   return { brief: null, stage: "idea", revision: 0, characters: {}, nodes: {}, edges: {}, serverReport: null,
-    progress: {}, errors: [], appeared: {} };
+    progress: {}, steps: {}, errors: [], appeared: {} };
 }
 
 export function reduce(s: DraftState, ev: StreamEvent): DraftState {
@@ -70,8 +75,13 @@ export function reduce(s: DraftState, ev: StreamEvent): DraftState {
     }
     case "validation":
       return { ...next, serverReport: ev.report as ValidationReport };
-    case "progress":
-      return { ...next, progress: { ...s.progress, [ev.job_id]: { step: ev.step, label: ev.label, done: ev.done, total: ev.total } } };
+    case "progress": {
+      const job = s.steps[ev.job_id] ?? {};
+      const now = Date.now();
+      const step = { label: ev.label, done: ev.done, total: ev.total, since: job[ev.step]?.since ?? now, at: now };
+      return { ...next, progress: { ...s.progress, [ev.job_id]: { step: ev.step, label: ev.label, done: ev.done, total: ev.total } },
+        steps: { ...s.steps, [ev.job_id]: { ...job, [ev.step]: step } } };
+    }
     case "stage_changed":
       return { ...next, stage: ev.stage as Stage };
     case "error":

@@ -1,5 +1,6 @@
 "use client";
-// 创作台的输入面板（界面设计 5.2）：玻璃面板；宋体 24px 多行输入，左侧暗金 ›、下方暗金线；示例开场；Ctrl + Enter 开始创作
+// 创作台的输入面板（界面设计 5.2）：玻璃面板；宋体 24px 多行输入，左侧暗金 ›、下方暗金线；示例开场（ExamplePicker，
+// 点击后带入推荐的用途和画风）；Ctrl + Enter 开始创作
 // "高级设置"可以在开始前调角色数、时长、用途、画风和故事规模（默认值就是平时的规模；之后在角色页还能再改故事规模）
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
@@ -10,14 +11,9 @@ import { friendly, stories } from "@/lib/api";
 import { useIdentity } from "@/lib/identity/IdentityProvider";
 import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings";
 import { CastFields, EstimateLine, StoryFields } from "../ui/SettingsFields";
+import { ExamplePicker } from "./ExamplePicker";
 import { LIMITS } from "@inplay/story-schema";
 
-const EXAMPLES: { label: string; idea: string }[] = [
-  { label: "留学 · 租房陷阱", idea: "一个刚到德国的留学生，开学第一周差点遇到租房诈骗，必须在几天内找到真实的住处" },
-  { label: "文旅 · 老城茶铺", idea: "在泉州老城迷路的游客，跟着一张旧明信片找到了一家百年茶铺" },
-  { label: "培训 · 识别电信诈骗", idea: "一个新入职的银行柜员，第一次独自接待一位情绪激动、坚持要大额转账的老人" },
-  { label: "品牌 · 新品发布夜", idea: "新品发布会前一晚，品牌主理人发现最重要的样品出了问题" },
-];
 const PLACEHOLDER = "一个新入职的银行柜员，第一次独自接待一位情绪激动、坚持要大额转账的老人……";
 
 export const IDEA_KEY = "inplay.transition.idea";
@@ -125,15 +121,13 @@ export function IdeaInput() {
           style={{ fontWeight: 600 }}
         />
       </motion.div>
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className="mr-1 font-mono text-[11px] text-t3" style={{ letterSpacing: "0.16em" }}>TRY</span>
-        {EXAMPLES.map((x) => (
-          <button key={x.label} type="button" onClick={() => { setValue(x.idea); setErr(null); ref.current?.focus(); }}
-            className="btn-line h-[34px] px-3.5 text-[13px]" style={{ fontWeight: 400 }}>
-            {x.label}
-          </button>
-        ))}
-      </div>
+      <ExamplePicker onPick={(x) => {
+        setValue(x.idea);
+        setErr(null);
+        // 只带入用途和画风；角色数、幕数等你调过的设置不动
+        updateSettings({ ...settings, purpose: x.purpose, art_style: x.art_style });
+        ref.current?.focus();
+      }} />
       <div className="border-t border-line pt-4">
         <button type="button" onClick={() => setAdvanced((v) => !v)} aria-expanded={advanced}
           className="flex w-full items-center justify-between text-[13px] text-t2 transition-colors hover:text-t1">

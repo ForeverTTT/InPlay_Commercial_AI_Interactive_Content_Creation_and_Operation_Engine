@@ -27,3 +27,6 @@ eval/reports/
 
 # Redis 密码文件（pnpm dev 从 .env 生成）
 infra/.redis-secret.conf
+
+# 本地密钥文件，不上传
+doc/openai_key.txt

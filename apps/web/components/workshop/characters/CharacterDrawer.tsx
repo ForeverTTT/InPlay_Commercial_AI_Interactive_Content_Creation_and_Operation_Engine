@@ -9,6 +9,7 @@ import { characters as charApi, friendly } from "@/lib/api";
 import { useStudio } from "@/lib/store/studio";
 import type { CharacterProfile } from "@/lib/types";
 import { LIMITS } from "@inplay/story-schema";
+import { useJobEta } from "../WaitingStage";
 
 const FN: Record<string, string> = { protagonist: "主角", ally: "同伴", antagonist: "对手", mentor: "引路人", foil: "映衬", other: "其他" };
 
@@ -56,6 +57,7 @@ export function CharacterDrawer() {
   const [del, setDel] = useState(false);
   const jobs = Object.values(s.activeJobs);
   const busy = !!c && jobs.some((j) => (j.system === "avatar" || j.system === "complete_character") && j.target_id === c.id);
+  const eta = useJobEta(["avatar", "complete_character"], c?.id);
   const generating = jobs.some((j) => j.system === "intent_characters");
   const err = c ? s.errors.filter((e) => e.target === c.id).at(-1) : undefined;
   // 角色生成任务进行中：头像已经画好的角色可以先改，还在画头像的角色等画完再改
@@ -114,7 +116,7 @@ export function CharacterDrawer() {
               </div>
               <div className="min-w-0 flex-1 space-y-2 pt-1 text-sm">
                 {c.narrative_function && <p className="tag">{FN[c.narrative_function] ?? c.narrative_function}</p>}
-                {busy && <p className="text-t2">{c.avatar_url ? "画像正在显影" : "角色正在登场"}</p>}
+                {busy && <p className="text-t2">{c.avatar_url ? "画像正在显影" : "正在补全设定，接着画头像"}{eta && <span className="text-t3"> · {eta}</span>}</p>}
                 {err && !busy && <p className="text-ember">{err.message || "这一段没能写成，再试一次"}</p>}
                 {hint && !busy && <p className="text-goldtext">{hint}</p>}
                 {locked && <p className="text-t3">角色已确认，只能查看</p>}

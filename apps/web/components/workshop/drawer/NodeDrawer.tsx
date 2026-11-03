@@ -15,6 +15,7 @@ import { useStudio } from "@/lib/store/studio";
 import type { GraphNode } from "@/lib/types";
 import { LIMITS } from "@inplay/story-schema";
 import { nodeTags } from "../map/StoryMap";
+import { useJobEta } from "../WaitingStage";
 
 const NARRATOR = "__narrator__";
 const LOCK_HINT = "故事线成形后就可以编辑";
@@ -72,6 +73,8 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
   const filling = !!node && (jobs.some((j) => j.system === "fill_node" && j.target_id === node.id) || node.content_status === "writing");
   const rendering = !!node && (jobs.some((j) => j.system === "render_node" && j.target_id === node.id) || node.image_status === "rendering");
   const readOnly = generating || filling;
+  const fillEta = useJobEta(["fill_node"], node?.id);
+  const renderEta = useJobEta(["render_node"], node?.id);
   const chars = Object.values(s.characters);
   const tags = useMemo(() => nodeTags(Object.values(s.nodes)), [s.nodes]);
   const err = node ? s.errors.filter((e) => e.target === node.id).at(-1) : undefined;
@@ -96,7 +99,7 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
           <>
             <span title={generating ? LOCK_HINT : undefined}>
               <Button size="sm" variant="primary" busy={filling} disabled={generating} onClick={() => job(() => graphApi.fill(node.id))}>
-                {filling ? "正在落笔" : "续写这一段"}
+                {filling ? `正在落笔${fillEta ? ` · ${fillEta}` : ""}` : "续写这一段"}
               </Button>
             </span>
             <Button size="sm" onClick={() => onPreview(node.id)}>从这里试玩</Button>
@@ -123,7 +126,7 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
                 {(node.image_status === "dirty" || node.image_status === "none") && !rendering && (
                   <span className="absolute left-3 top-3 glass-flat px-2 font-mono text-[10px] text-goldtext">待重绘</span>
                 )}
-                {rendering && <span className="absolute bottom-3 left-3 text-xs text-t2">画面正在显影</span>}
+                {rendering && <span className="absolute bottom-3 left-3 text-xs text-t2">画面正在显影{renderEta && ` · ${renderEta}`}</span>}
               </div>
               <div className="mt-3 flex items-center justify-between">
                 <span className={clsx("text-xs", node.image_status === "failed" ? "text-ember" : "text-t3")}>
