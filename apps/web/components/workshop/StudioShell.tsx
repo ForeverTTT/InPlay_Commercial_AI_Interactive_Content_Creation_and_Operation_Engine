@@ -282,7 +282,7 @@ export function StudioShell({ id }: { id: string }) {
         </div>
         <div className="flex flex-col items-center">
           <Stepper current={step} max={maxStep(stage)} onPick={go} badge={step !== "visual" ? needRedraw : 0} />
-          <div className="absolute top-[50px] z-40"><ProgressLine /></div>
+          <div className="absolute top-[76px] z-40"><ProgressLine /></div>
         </div>
         <div className="flex min-w-0 items-center justify-end gap-2.5">
           {unpublished && <UnpublishedBadge />}

@@ -63,7 +63,8 @@ function Peek({ n, speakers }: { n: GraphNode; speakers?: StoryNodeData["speaker
 
 function Card({ data, selected }: { data: StoryNodeData; selected: boolean }) {
   const n = data.node;
-  const glow = data.error ? "ember" : selected || n.is_start ? "gold" : "teal";
+  // 知识库模式：出局结局红色描边
+  const glow = data.error || n.is_gameover ? "ember" : selected || n.is_start ? "gold" : "teal";
   const showImage = data.visual;
   const dirty = showImage && (n.image_status === "dirty" || n.image_status === "none" || n.image_status === "failed");
   const [peek, setPeek] = useState(false);
@@ -88,8 +89,8 @@ function Card({ data, selected }: { data: StoryNodeData; selected: boolean }) {
           <div className="flex items-center justify-between gap-2">
             <span className={clsx("truncate font-mono text-[10px]", selected ? "text-goldtext" : "text-t3")} style={{ letterSpacing: "0.16em" }}>{data.tag}</span>
             {n.is_ending && (
-              <span className={clsx("shrink-0 font-mono text-[10px]", ENDING_TONE[n.ending_type ?? "neutral"])} style={{ letterSpacing: "0.16em" }}>
-                {ENDING_EN[n.ending_type ?? "neutral"]}
+              <span className={clsx("shrink-0 font-mono text-[10px]", n.is_gameover ? "text-bad" : ENDING_TONE[n.ending_type ?? "neutral"])} style={{ letterSpacing: "0.16em" }}>
+                {n.is_gameover ? "OUT · 出局" : ENDING_EN[n.ending_type ?? "neutral"]}
               </span>
             )}
             {dirty && !n.is_ending && n.image_status !== "rendering" && (
@@ -109,6 +110,8 @@ function Card({ data, selected }: { data: StoryNodeData; selected: boolean }) {
               ))}
             </div>
             <div className="flex items-center gap-2">
+              {!!n.point_ids?.length && <span title="考查的知识点" className="border border-gold px-1 font-mono text-[9px] text-goldtext">知识点 {n.point_ids.length}</span>}
+              {n.interaction && <span title="填写题" className="border border-line-2 px-1 font-mono text-[9px] text-t2">填写</span>}
               {dirty && n.is_ending && <span className="font-mono text-[10px] text-goldtext">待重绘</span>}
               <StatusDot n={n} busy={data.busy} />
             </div>

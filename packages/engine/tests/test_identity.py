@@ -43,4 +43,4 @@ def test_identity_goes_first_in_avatar_prompt():
 def test_writer_prompt_requires_identity_head():
     msgs, v = PromptLibrary().render("characters.writer", brief="b", plan="[]", slot="{}")
     system = msgs[0]["content"]
-    assert "身份头" in system and "性别｜年龄｜族裔" in system and v == "v2"
+    assert "身份头" in system and "性别｜年龄｜族裔" in system and v == "v3"

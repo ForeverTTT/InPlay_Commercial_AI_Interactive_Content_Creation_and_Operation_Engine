@@ -9,11 +9,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState, LoadingRing } from "@/components/ui/Decor";
 import { TopToast } from "@/components/ui/Misc";
-import { ApiError, community, play as playApi, stories } from "@/lib/api";
+import { ApiError, community, kb as kbApi, play as playApi, stories } from "@/lib/api";
 import { ACT_NAMES, roman } from "@/lib/format";
 import * as E from "@/lib/player/engine";
 import { Tracker } from "@/lib/tracking/tracker";
 import { COVER_KEY } from "../lobby/StoryCard";
+import { grade } from "@/lib/player/grade";
+import { InputQuestion, VerdictCard } from "./Knowledge";
 import { ActCard, Backdrop, Backlog, ChoiceList, Dialogue, EndingScreen, PlayMenu, PreviewMiniMap, TitleScreen, TopIcons, type EndingInfo } from "./Screens";
 import { SharePoster } from "./SharePoster";
 
@@ -66,6 +68,7 @@ export function Player({ storyId }: { storyId: string }) {
   // 上次没玩完的进度（本机保存）：标题画面上让玩家选"继续"还是"从头开始"
   const [saved, setSaved] = useState<string[] | null>(null);
   const [poster, setPoster] = useState(false);
+  const [feedback, setFeedback] = useState<E.VerdictNote | null>(null);
   const startedAt = useRef(Date.now());
   const tracker = useRef<Tracker | null>(null);
 
@@ -76,8 +79,8 @@ export function Player({ storyId }: { storyId: string }) {
       try {
         let loaded: Loaded;
         if (preview) {
-          const d = await stories.graph(storyId);
-          const g = E.toPlayable(d);
+          const [d, kp] = await Promise.all([stories.graph(storyId), kbApi.preview(storyId).catch(() => null)]);
+          const g = E.toPlayable(d, kp);
           loaded = { g, versionId: null, isAuthor: true, minutes: null,
             cover: d.graph.nodes.find((n) => n.is_start)?.image_url ?? d.graph.nodes.find((n) => n.image_url)?.image_url ?? null };
         } else {
@@ -146,7 +149,8 @@ export function Player({ storyId }: { storyId: string }) {
   // —— 结局画面的数据：第几个结局、你的路线、最后一个分岔点、结局图鉴（未解锁的给一句提示） ——
   const endingInfo = useMemo<EndingInfo | null>(() => {
     if (!g || !st || st.phase !== "ending") return null;
-    const endings = g.nodes.filter((n) => n.is_ending);
+    // 出局结局不进结局图鉴（不占作者设定的结局名额）
+    const endings = g.nodes.filter((n) => n.is_ending && (!n.is_gameover || n.id === st.nodeId));
     const route = st.path.map((id) => ({ id, title: E.node(g, id)?.title ?? "" }));
     const branchId = [...st.path].slice(0, -1).reverse().find((id) => E.choices(g, id).length >= 2) ?? null;
     const unlocked = new Set([...readUnlocked(storyId), st.nodeId]);
@@ -166,6 +170,13 @@ export function Player({ storyId }: { storyId: string }) {
         unlocked: unlocked.has(n.id), hint: unlocked.has(n.id) ? null : hintFor(n.id) })),
       elapsedMs: Date.now() - startedAt.current,
       share: shares && shares.completed >= MIN_SHARE_SAMPLE ? shares.endings[st.nodeId] ?? null : null,
+      knowledge: g.knowledge ?? null,
+      recap: E.recap(g, st.path),
+      rule: (() => {
+        const cur = E.node(g, st.nodeId);
+        const ref = cur?.points?.[0] ?? g.edges.find((e) => e.to === st.nodeId && st.path.includes(e.from))?.assessment?.point;
+        return ref ? g.knowledge?.points[ref]?.must_rule ?? null : null;
+      })(),
     };
   }, [g, st, storyId, shares]);
 
@@ -222,10 +233,10 @@ export function Player({ storyId }: { storyId: string }) {
     setTyping(true);
   }, [g, st, typing, menu, map, startPlay, resumePlay, saved]);
 
-  const choose = useCallback((edgeId: string) => {
-    if (!g || !st || st.phase !== "choices" || chosen) return;
-    setChosen(edgeId);
-    tracker.current?.choose(st.nodeId, edgeId);
+  /** 选完之后走到下一幕（有判定提示时，等玩家看完点"继续"再走） */
+  const go = useCallback((edgeId: string) => {
+    if (!g || !st) return;
+    setFeedback(null);
     const to = g.edges.find((e) => e.id === edgeId)?.to;
     const from = E.node(g, st.nodeId), next = to ? E.node(g, to) : undefined;
     // 换幕：黑场中间一行幕名，停 1.2 秒
@@ -239,7 +250,27 @@ export function Player({ storyId }: { storyId: string }) {
       return;
     }
     setTimeout(() => fade(() => { setSt((s) => (s ? E.choose(g, s, edgeId) : s)); setChosen(null); setTyping(true); }), 420);
-  }, [g, st, chosen, fade]);
+  }, [g, st, fade]);
+
+  const choose = useCallback((edgeId: string, meta?: { passed: boolean; hits: string[] }) => {
+    if (!g || !st || st.phase !== "choices" || chosen) return;
+    setChosen(edgeId);
+    tracker.current?.choose(st.nodeId, edgeId, meta);
+    // 知识库故事：选项有判定（合规 / 有风险 / 违规）时，先停下来给出依据的原文，玩家点"继续"再往下走
+    const note = E.verdictNote(g, edgeId, meta?.passed);
+    if (note) { setTimeout(() => setFeedback(note), 260); return; }
+    go(edgeId);
+  }, [g, st, chosen, go]);
+
+  /** 填写题：本地判分，走答对 / 答错的那条出边；只上报判分结果（不上报原文） */
+  const answer = useCallback((text: string) => {
+    if (!g || !st || !cur?.interaction) return;
+    const r = grade(text, cur.interaction.answer_rule);
+    const e = E.inputEdge(g, st.nodeId, r.passed) ?? choices[0];
+    if (!e) return;
+    if (!E.verdictNote(g, e.id, r.passed)) setToast({ text: r.passed ? "回答符合要求" : "回答没有抓住要点", tone: r.passed ? "info" : "warn", at: Date.now() });
+    choose(e.id, r);
+  }, [g, st, cur, choices, choose]);
 
   const restart = useCallback(async () => {
     if (!g) return;
@@ -304,15 +335,19 @@ export function Player({ storyId }: { storyId: string }) {
       if ((e.key === "l" || e.key === "L") && st && st.phase !== "title") { setBacklog((v) => !v); return; }
       if ((e.key === "a" || e.key === "A") && st && st.phase !== "title" && st.phase !== "ending") { setAuto((v) => !v); return; }
       if (map || backlog) return;
-      if (e.key === " " || e.code === "Space" || e.key === "Enter") { e.preventDefault(); advance(); return; }
-      if (st?.phase === "choices" && /^[1-4]$/.test(e.key)) {
+      if (e.key === " " || e.code === "Space" || e.key === "Enter") {
+        e.preventDefault();
+        if (feedback) go(feedback.edgeId); else advance();
+        return;
+      }
+      if (st?.phase === "choices" && !cur?.interaction && /^[1-4]$/.test(e.key)) {
         const c = choices[Number(e.key) - 1];
         if (c) choose(c.id);
       }
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [advance, choose, choices, st, menu, map, backlog, preview, poster]);
+  }, [advance, choose, choices, st, cur, menu, map, backlog, preview, poster, feedback, go]);
 
   // 回看：本局读过的场景（当前场景只到正在读的这一句）
   const backlogEntries = useMemo(() => {
@@ -364,8 +399,12 @@ export function Player({ storyId }: { storyId: string }) {
               {seg && <Dialogue seg={seg} chars={g.characters} typing={typing && st.phase === "lines"} onTyped={() => setTyping(false)} />}
               {st.phase === "lines" && !typing && !auto && <p className="mt-4 font-mono text-[11px] text-t3 fade-in" style={{ letterSpacing: "0.12em" }}>点击或按空格继续</p>}
             </div>
-            <div className="w-[420px] shrink-0">
-              {st.phase === "choices" && <ChoiceList choices={choices} chosen={chosen} onChoose={choose} />}
+            <div className={clsx("shrink-0", feedback ? "w-[500px]" : "w-[420px]")}>
+              {st.phase === "choices" && (feedback
+                ? <VerdictCard key={feedback.edgeId} note={feedback} onContinue={() => go(feedback.edgeId)} />
+                : cur.interaction
+                  ? <InputQuestion interaction={cur.interaction} disabled={!!chosen} onSubmit={answer} />
+                  : <ChoiceList choices={choices} chosen={chosen} onChoose={(id) => choose(id)} knowledge={g.knowledge} />)}
             </div>
           </div>
         </>

@@ -66,7 +66,7 @@ async def character_writer(state: dict, config: RunnableConfig) -> dict:
     deps = deps_of(config)
     slot = state["slot"]
     msgs, v = deps.prompts.render("characters.writer", brief=brief_context(state["brief"]), plan=dumps(state["plan"]),
-                                  slot=dumps(slot))
+                                  slot=dumps(slot), knowledge=deps.kb_text("domain"))
     p = await deps.llm.call("mid", CharacterProfile, msgs, node="characters.writer", prompt_version=v,
                             temperature=0.85, fake_ctx={"slot": slot.model_dump(), "index": state["index"]})
     p.key = slot.slot_key
@@ -107,7 +107,8 @@ async def write_treatment(deps: EngineDeps, brief: StoryBrief, characters: list[
     await deps.progress("treatment", "文字版故事正在落笔")
     msgs, v = deps.prompts.render(
         "characters.treatment", brief=brief_context(brief), characters=dumps([character_card(c, True) for c in characters]),
-        acts=g.acts, endings_lo=g.endings[0], endings_hi=g.endings[1], depth_lo=g.depth[0], depth_hi=g.depth[1])
+        acts=g.acts, endings_lo=g.endings[0], endings_hi=g.endings[1], depth_lo=g.depth[0], depth_hi=g.depth[1],
+        knowledge=deps.kb_text("full"))
     t = await deps.llm.call("strong", StoryTreatment, msgs, node="characters.treatment", prompt_version=v,
                             temperature=0.8, fake_ctx={"title": brief.title, "characters": [c.name for c in characters]})
     text = t.text.strip()[:TREATMENT_MAX]

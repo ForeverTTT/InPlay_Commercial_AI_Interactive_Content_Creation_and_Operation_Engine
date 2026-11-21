@@ -81,6 +81,10 @@ class LLMSettings:
     first_token_s: float = 25.0
     idle_s: float = 30.0
     fake_latency_s: float = 0.35
+    # 向量化（知识库）：默认走 OpenAI Key，和文字服务商无关（OpenRouter 没有向量接口）
+    embedding_model: str = "text-embedding-3-small"
+    embedding_base_url: str = DEFAULT_BASE_URL["openai"]
+    embedding_api_key: str = ""
 
     @classmethod
     def from_env(cls, env: dict) -> LLMSettings:
@@ -122,6 +126,9 @@ class LLMSettings:
             stream=str(env.get("LLM_STREAM", "true")).lower() not in ("0", "false", "no"),
             first_token_s=float(env.get("LLM_FIRST_TOKEN_S", 25)),
             idle_s=float(env.get("LLM_IDLE_S", 30)),
+            embedding_model=env.get("OPENAI_EMBEDDING_MODEL") or cls.embedding_model,
+            embedding_base_url=creds("openai")[0],
+            embedding_api_key=creds("openai")[1],
         )
         for role in ROLES:
             # 每个服务商一套模型名，免得切换后把 DeepSeek 的模型名发给 OpenAI；旧的 LLM_MODEL_* 算 OpenRouter 的

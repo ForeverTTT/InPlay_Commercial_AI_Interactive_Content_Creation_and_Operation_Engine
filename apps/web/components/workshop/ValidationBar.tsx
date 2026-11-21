@@ -41,7 +41,9 @@ export function ValidationBar({ mode, generating = false }: { mode: "full" | "co
   const kindOf = (id: string): "node" | "edge" | null => (s.nodes[id] ? "node" : s.edges[id] ? "edge" : null);
   const shown = open ? list : list.slice(0, 1);
   const nodes = Object.values(s.nodes);
-  const endings = nodes.filter((n) => n.is_ending).length;
+  // 出局结局（知识库模式）不占结局名额，单独计数
+  const endings = nodes.filter((n) => n.is_ending && !n.is_gameover).length;
+  const outs = nodes.filter((n) => n.is_gameover).length;
   if (generating) {
     // 生成中不报结构问题（还没建完的幕自然缺选项），等生成结束再检查
     const written = nodes.filter((n) => n.content_status === "ready").length;
@@ -49,7 +51,7 @@ export function ValidationBar({ mode, generating = false }: { mode: "full" | "co
       <div role="status" className="absolute inset-x-0 bottom-0 z-20 flex h-14 items-center justify-between gap-6 border-t border-line bg-bg0 px-6 text-[13px]">
         <span className="text-t2">故事线正在生成：每建好一幕，就开始写这一幕的场景；全部完成后再检查结构</span>
         <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.12em" }}>
-          {nodes.length} SCENES · {written} WRITTEN · {endings} ENDINGS
+          {nodes.length} SCENES · {written} WRITTEN · {endings} ENDINGS{outs ? ` · ${outs} GAME OVER` : ""}
         </span>
       </div>
     );
@@ -106,7 +108,7 @@ export function ValidationBar({ mode, generating = false }: { mode: "full" | "co
           ) : depth > 0 ? <span className="shrink-0 text-t3">最长路线 {depth} 步</span> : null}
         </div>
         <span className="shrink-0 font-mono text-[11px] text-t3" style={{ letterSpacing: "0.1em" }}>
-          {nodes.length} SCENES · {endings} ENDINGS · AUTOSAVED
+          {nodes.length} SCENES · {endings} ENDINGS{outs ? ` · ${outs} GAME OVER` : ""} · AUTOSAVED
         </span>
       </div>
     </div>

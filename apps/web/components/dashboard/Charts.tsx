@@ -1,6 +1,7 @@
 "use client";
 // 看板图表（界面设计第 8 节）：故事流向图（主图）和趋势图；都是 SVG，颜色全部来自主题变量，深浅模式自动切换
 import { useMemo, useState } from "react";
+import clsx from "clsx";
 import { dataColor, int, pct } from "@/lib/format";
 import type { MapData } from "@/lib/types";
 
@@ -56,8 +57,11 @@ function splitTitle(t: string, per: number): string[] {
 }
 
 /** 故事流向（界面设计 8.2）：线的粗细 = 人数，颜色 = 同一分岔点里的占比（冷 → 暖）；悬停看选项原文，点击跳到工坊数据视图 */
-export function StoryFlow({ data, highlight, onEdge, onNode, compact = false }:
-  { data: MapData; highlight?: Hl; onEdge?: (id: string) => void; onNode?: (id: string) => void; compact?: boolean }) {
+/** 知识库模式：选项按判定着色（合规 / 有风险 / 违规） */
+export const VERDICT_COLOR: Record<string, string> = { compliant: "var(--moss)", risky: "var(--gold)", violation: "var(--ember)", neutral: "var(--text-3)" };
+
+export function StoryFlow({ data, highlight, onEdge, onNode, compact = false, byVerdict = false }:
+  { data: MapData; highlight?: Hl; onEdge?: (id: string) => void; onNode?: (id: string) => void; compact?: boolean; byVerdict?: boolean }) {
   const g = data.graph as any;
   const [hover, setHover] = useState<string | null>(null);
   const L = useMemo(() => {
@@ -110,7 +114,9 @@ export function StoryFlow({ data, highlight, onEdge, onNode, compact = false }:
             <path key={e.id} d={`M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`} fill="none"
               onMouseEnter={() => setHover(e.id)} onMouseLeave={() => setHover(null)} onClick={() => onEdge?.(e.id)}
               style={{
-                stroke: on || isHover ? "var(--gold-text)" : st?.players ? dataColor(st.share_in_node) : "var(--line-2)",
+                stroke: on || isHover ? "var(--gold-text)"
+                  : byVerdict ? (VERDICT_COLOR[e.assessment?.verdict ?? (e.condition === "pass" ? "compliant" : e.condition === "fail" ? "violation" : "")] ?? "var(--line-2)")
+                  : st?.players ? dataColor(st.share_in_node) : "var(--line-2)",
                 strokeWidth: w, strokeOpacity: on === false ? 0.22 : on || isHover ? 1 : 0.74, strokeLinecap: "round",
                 cursor: onEdge ? "pointer" : undefined, transition: "stroke 240ms var(--ease), stroke-opacity 240ms var(--ease)",
               }} />
@@ -196,5 +202,57 @@ export function TrendLine({ days, height = 220, single }: { days: { date: string
         ))}
       </g>
     </svg>
+  );
+}
+
+/** 分组横向条形图：分类 → 知识点做对率；低于 threshold 标红（培训报告第二章） */
+export function Bars({ groups, threshold = 0.6 }: { groups: { label: string; value: number | null; items: { label: string; value: number | null; note?: string }[] }[]; threshold?: number }) {
+  return (
+    <div className="flex flex-col gap-6">
+      {groups.map((g) => (
+        <div key={g.label}>
+          <div className="mb-2 flex items-baseline justify-between">
+            <span className="font-serif text-base text-t1" style={{ fontWeight: 700 }}>{g.label}</span>
+            <span className="font-mono text-xs text-t3">掌握度 {g.value === null ? "—" : pct(g.value)}</span>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            {g.items.map((it) => {
+              const low = it.value !== null && it.value < threshold;
+              return (
+                <div key={it.label} className="grid items-center gap-3" style={{ gridTemplateColumns: "minmax(140px, 220px) 1fr 64px" }}>
+                  <span className="truncate text-[13px] text-t2" title={it.label}>{it.label}</span>
+                  <span className="relative h-2.5 bg-[var(--line)]">
+                    {it.value !== null && <span className="absolute inset-y-0 left-0" style={{ width: `${Math.max(2, it.value * 100)}%`, background: low ? "var(--ember)" : "var(--moss)" }} />}
+                    <span aria-hidden className="absolute inset-y-[-3px] w-px bg-t3" style={{ left: `${threshold * 100}%` }} />
+                  </span>
+                  <span className={clsx("text-right font-mono text-xs", low ? "text-bad" : "text-t2")}>{it.value === null ? (it.note ?? "—") : pct(it.value)}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** 占比条：合规 / 有风险 / 违规 / 中性（培训报告第五章） */
+export function StackBar({ parts }: { parts: { label: string; value: number; color: string }[] }) {
+  const total = parts.reduce((a, b) => a + b.value, 0);
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex h-5 w-full overflow-hidden bg-[var(--line)]">
+        {total > 0 && parts.filter((p) => p.value > 0).map((p) => (
+          <span key={p.label} title={`${p.label} ${p.value}`} style={{ width: `${(p.value / total) * 100}%`, background: p.color }} />
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-[11px] text-t3">
+        {parts.map((p) => (
+          <span key={p.label} className="flex items-center gap-2">
+            <span aria-hidden className="h-2 w-2" style={{ background: p.color }} />{p.label} {int(p.value)}{total ? ` · ${pct(p.value / total)}` : ""}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

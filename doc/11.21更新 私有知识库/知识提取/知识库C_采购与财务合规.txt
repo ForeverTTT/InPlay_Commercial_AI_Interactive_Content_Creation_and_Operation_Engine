@@ -1,0 +1,836 @@
+# 内部控制框架（COSO）
+
+## COSO 内控框架官方信息与五要素17原则 · 概述
+来源：https://www.coso.org/
+【原文 / COSO Home】
+"COSO was organized in 1985 to sponsor the National Commission on Fraudulent Financial Reporting,
+an independent private-sector initiative that studied the causal factors that can lead to
+fraudulent financial reporting. It also developed recommendations for public companies and their
+independent auditors, for the SEC and other regulators, and for educational institutions."
+"The National Commission was sponsored jointly by five major professional associations headquartered
+in the United States: the American Accounting Association (AAA), the American Institute of
+Certified Public Accountants (AICPA), Financial Executives International (FEI), the Institute of
+Internal Auditors (IIA), and the National Association of Accountants, now known as Institute of
+Management Accountants (IMA)."
+"The first chairman of the National Commission was James C. Treadway, Jr.... Hence, the popular
+name 'Treadway Commission'."
+"COSO's goal is to provide thought leadership dealing with three interrelated subjects: Enterprise
+Risk Management (ERM), Internal Control, Fraud Deterrence and Governance."
+
+## COSO 内控框架官方信息与五要素17原则 · Internal Control—Integrated Framework（ICIF）概述
+【权威要点 / 公开资料核实】
+- 1992 年首次发布；2013 年修订版新增 17 项原则，2014-12-15 起取代 1992 版。
+- 定义: 内部控制是由董事会、管理层和员工实施的、为组织实现目标提供"合理保证"的过程。
+- 三类目标（COSO Cube 的三个维度之一）: Operations（运营）、Reporting（报告）、
+  Compliance（合规）。
+- 五个要素 x 三类目标 x 组织层级 = "COSO 立方体"。
+- 有效性判据: "Effective Internal Control = All 5 Components Present AND Functioning × All 17
+  Principles Present AND Functioning"——任一要素/原则缺失或失效，内控即无效，
+  一个要素的强项不能补偿另一个要素的缺陷。
+- SOX 404: 美国上市公司管理层须评估财务报告内控(ICFR)有效性，实务普遍采用 COSO 作为
+  "公认框架"（suitable recognized framework）。
+
+## COSO 内控框架官方信息与五要素17原则 · 五要素（Five Components）与 17 原则全文
+【要素1 Control Environment 控制环境（原则1-5，"高层基调"）】
+1. "Demonstrates commitment to integrity and ethical values"（对诚信与道德价值的承诺）
+2. "Demonstrates independence and exercises oversight responsibility"（董事会独立性与监督）
+3. "Establishes structure, authority and responsibility"（建立结构、职权与责任）
+4. "Demonstrates commitment to competence"（对胜任能力的承诺）
+5. "Enforces accountability"（强化问责）
+
+【要素2 Risk Assessment 风险评估（原则6-9）】
+6. "Specifies suitable, specific objectives"（明确适当、具体的目标）
+7. "Identifies and analyzes risks"（识别并分析风险）
+8. "Assesses fraud risk"（评估舞弊风险）
+9. "Identifies and analyzes significant changes"（识别并分析重大变化）
+
+【要素3 Control Activities 控制活动（原则10-12）】
+10. "Selects and develops control activities that help mitigate risks"（选择并开发控制活动）
+11. "Selects and develops general controls over technology"（选择并开发技术一般控制 ITGC）
+12. "Bases controls on thorough policies and procedures"（以完善的政策程序为基础）
+
+【要素4 Information & Communication 信息与沟通（原则13-15）】
+13. "Uses relevant, high-quality information"（使用相关、高质量信息）
+14. "Communicates internally to support controls"（内部沟通以支持控制）
+15. "Communicates externally"（与外部沟通）
+
+【要素5 Monitoring Activities 监督活动（原则16-17）】
+16. "Conducts ongoing and/or separate evaluations"（开展持续和/或独立评估）
+17. "Evaluates and communicates deficiencies"（评估并沟通缺陷）
+
+## COSO 内控框架官方信息与五要素17原则 · 控制活动的常见例子（权威要点）
+- Segregation of duties — separating authorization, recording and custody of assets（职责分离）
+- Authorisation and approval — purchase orders above a limit need a manager's sign-off（授权审批）
+- Reconciliations — bank reconciliations reviewed by someone independent of cash（独立核对）
+- Physical controls over assets and IT access controls（实物控制与IT访问控制）
+
+【职责分离四类不相容职能 CARC】
+"C = Custody of assets / A = Authorization / R = Recording / C = Reconciliation"
+"Rule: Any two of these should not be performed by the same person."
+
+【质量信息属性 ACTAARP】"Appropriate / Current / Timely / Accessible / Accurate / Reliable /
+Protected"
+
+【缺陷等级与上报】
+"Control deficiency → Report to supervisor; Significant deficiency → Report to senior management;
+Material weakness → Report to senior management AND board/audit committee."
+
+## COSO 内控框架官方信息与五要素17原则 · 三道防线（Three Lines Model，IIA）
+【权威要点 / 来自 IIA，经 Charlotte NC 审计报告 Appendix A 引用】
+- "First line roles: Provision of products/services to clients; managing risk"
+- "Second line roles: Expertise, support, monitoring and challenge on risk-related matters"
+- "Third line roles: Independent and objective assurance and advice"（内部审计）
+- "Governing body: Accountability to stakeholders for organizational oversight"
+
+## COSO 内控框架官方信息与五要素17原则 · 舞弊风险相关（原则8）
+【权威要点】
+"Principle 8 specifically addresses fraud risk, requiring management to consider incentives,
+opportunities, attitudes, and rationalizations."（舞弊三角: 激励/压力、机会、态度/合理化）
+"Trap: 'No fraud occurred, so there's no control deficiency' → Wrong. Deficiencies exist based on
+control design/operation, not fraud occurrence."
+
+## COSO 内控框架 · COSO 五要素（Internal Control—Integrated Framework）
+来源：https://www.coso.org/
+定义: 内控由五个相互关联的要素构成，全部存在且运行才有效。
+规则要点（五要素，经核实）:
+  1. 控制环境(Control Environment): 诚信与道德价值、董事会监督、结构权责、胜任能力、问责——"高层基调"。
+  2. 风险评估(Risk Assessment): 明确目标、识别分析风险、考虑舞弊风险、评估重大变化。
+  3. 控制活动(Control Activities): 授权审批、职责分离、核对调节、实物与IT访问控制。
+  4. 信息与沟通(Information & Communication): 使用高质量信息、内部沟通、外部沟通（含举报渠道）。
+  5. 监督活动(Monitoring Activities): 持续与独立评估、沟通缺陷。
+  - 助记: CRIME（Control env / Risk assess / Info&comm / Monitoring / 控制活动执行）。
+常见误区: 认为某一要素强就能补偿另一要素缺陷——COSO 明确不可相互抵消。
+
+## COSO 内控框架 · 17 项原则（按要素分组要点）
+定义: 2013版把17原则显式化，每项须存在且运行。
+规则要点:
+  - 控制环境(1-5): 承诺诚信与道德价值；董事会独立监督；建立结构权责；承诺胜任能力；落实问责。
+  - 风险评估(6-9): 明确目标；识别分析风险；考虑舞弊风险(原则8)；识别分析重大变化。
+  - 控制活动(10-12): 设计控制活动；设计IT一般控制；通过政策程序落实。
+  - 信息沟通(13-15): 使用相关高质量信息；内部沟通；外部沟通。
+  - 监督(16-17): 开展持续/独立评估；及时评估并沟通缺陷。
+常见误区: 把原则8"考虑舞弊风险"理解成"发现了才算"——它是事前评估要求。
+
+## COSO 内控框架 · 职责分离（SOD）作为控制活动
+定义: 不相容职务应分离，任一单项控制的核心是"不能一人从头做到尾"。
+规则要点:
+  - 四类不相容职能（CARC）: Custody资产保管、Authorization授权、Recording记录、
+    Reconciliation核对——任意两项不应由同一人承担。
+  - 报销/付款场景: 申请 ≠ 审批 ≠ 付款执行 ≠ 对账。
+  - SOD 缺失是"控制活动"要素的缺陷，直接放大舞弊机会。
+常见误区: 认为"小公司人手少可例外"——可用补偿性控制，但不能无视风险。
+
+## COSO 内控框架 · 舞弊风险与舞弊三角
+定义: COSO 原则8要求考虑舞弊风险；舞弊三角解释舞弊为何发生。
+规则要点:
+  - 舞弊三角: 压力/动机(Incentive)、机会(Opportunity)、合理化(Rationalization)。
+  - 内控主要作用于"机会"——通过SOD、授权、核对减少机会。
+  - 反舞弊控制（ACFE）: 内控缺失与凌驾是主要成因。
+常见误区: 只盯"坏人动机"，忽视"机会窗口"其实由控制设计决定。
+
+## COSO 内控框架 · 缺陷等级与上报路径
+定义: 内控缺陷按严重程度分级，决定上报层级。
+规则要点:
+  - 控制缺陷(Control Deficiency): 不能及时防止/发现错报。
+  - 重要缺陷(Significant Deficiency): 较轻但值得治理层关注。
+  - 重大缺陷(Material Weakness): 合理可能导致重大错报未被及时发现。
+  - 上报: 缺陷→主管；重要缺陷→高级管理层；重大缺陷→高级管理层+董事会/审计委员会（原则17）。
+常见误区: 认为"没造成损失就不是缺陷"——缺陷看设计与运行，不看结果。
+
+## COSO 内控框架 · COSO 与 SOX 的关系（一句话）
+SOX 404 要求上市公司管理层评估财务报告内控(ICFR)，实务中普遍采用 COSO 作为
+
+# 舞弊风险与反舞弊体系
+
+## ACFE《Report to the Nations》官方原文数据 · 概述
+来源：https://www.acfe.com/report-to-the-nations；https://www.acfe.com/about-the-acfe/newsroom-for-media/press-releases/press-release-detail?s=2024-Report-to-the-Nations；https://legacy.acfe.com/report-to-the-nations/2024/；https://www.acfe.com/fraud-magazine/all-issues/issue/article?s=2024-mayjune-fighting-fraud-internal-whistleblower-hotlines
+【重要更新提示】ACFE 官网当前(2026-11-21)已发布第14版《Occupational Fraud 2026》。
+
+## ACFE《Report to the Nations》官方原文数据 · 2026 第14版
+【原文 / ACFE Report to the Nations 官网】
+"Occupational Fraud 2026: A REPORT TO THE NATIONS ®"
+"14th edition of the largest global study on occupational fraud"
+"2,402 real cases of occupational fraud"
+"Data from 143 countries and territories"
+"22 major industry categories included"
+"Explores the costs, schemes, victims and perpetrators of fraud"
+
+【原文 / 举报渠道分布】
+"The most common mechanisms used to report fraud tips:
+phone 23% / email 34% / web-based 46%"
+
+【原文 / 反舞弊控制的效果】
+"The presence of anti-fraud controls is associated with LOWER FRAUD LOSSES and QUICKER FRAUD
+DETECTION"
+
+【原文 / 中位损失最高的行为红旗（Behavioral red flags with the highest median losses）】
+- "Excessive pressure from within the organization ($532,000)"
+- "Past legal problems ($400,000)"
+- "Unusually close with vendor/customer ($300,000)"
+- "Refusal to take vacations ($250,000)"
+- "'Wheeler-dealer' attitude ($250,000)"
+
+【官方资源目录（官网列出）】
+- 报告 PDF: https://www.acfe.com/-/media/files/acfe/pdfs/rttn/2026/2026-report-to-the-nations.pdf
+- Infographics: Key Findings / How to Use the Report / The Global Cost of Fraud /
+  30 Years of the Report to the Nations / Fraud in Banking and Financial Services /
+  The Effectiveness of Providing Fraud Awareness Training / Profile of a Fraudster /
+  Collusion by Perpetrators / Behavioral Red Flags of Fraud
+
+## ACFE《Report to the Nations》官方原文数据 · 2024 第13版
+【原文 / ACFE 新闻稿, March 20, 2024】
+"$3.1 billion lost to fraud. Those were the total losses calculated in the latest report... The
+13th edition... analyzed 1,921 actual fraud cases from 138 countries and territories that were
+investigated by Certified Fraud Examiners (CFEs) between January 2022 and September 2023."
+"Based on their findings, CFEs estimate that organizations lose 5% of revenue to fraud each year."
+"In the 2024 report, 53% of the cases had at least one pandemic-related factor..."
+"Median losses of the fraud cases analyzed in this year's report increased 24% compared to the
+2022 Report to the Nations."
+
+【原文 / 三类舞弊及中位损失】
+来自 ACFE 官网与 Fraud Magazine 原文:
+- "Asset misappropriation... caused a median loss of $120,000"（资产挪用，占 89% 案件）
+- "Financial statement fraud... caused a median loss of $766,000"（财务报表舞弊，占 5% 案件）
+- "Corruption, which includes bribery, conflicts of interest and extortion, caused a median loss of
+  $150,000"（腐败，占 48% 案件）
+（注: GAO 与澳洲 CounterFraud 引用中腐败中位损失为 $200,000，不同资料口径略有差异，引用时注明来源）
+
+【原文 / 发现方式与热线价值（Fraud Magazine, 2024 May/June）】
+"Fraud detected by tips accounted for 43% of fraud cases studied in the 2024 ACFE report. Over half
+of those tips (52%) came from employees, and a third came from vendors (11%) and customers (21%)."
+"organizations with hotlines were able to detect fraud much faster and had lower median losses than
+organizations without hotlines. The duration of a fraud for an organization with an active hotline
+was 12 months compared to 24 months for those organizations without hotlines."
+"organizations with hotlines experienced a median loss of $100,000 but organizations without
+hotlines had a median loss of $200,000"
+"tips are twice as likely to come from employees who received fraud awareness training as from
+employees who didn't receive any training."
+
+【原文 / 成因与红旗】
+"More than half of occupational frauds occur due to lack of internal controls or an override of
+existing internal controls. Lack of Internal Controls (32%) / Override of Existing Controls (19%)."
+"84% of fraudsters displayed at least one behavioral red flag, with the most common being that they
+were living beyond their means (39%)."
+"A typical fraud case lasted about 12 months before it was detected."
+"In the study, 68% of perpetrators were terminated by their employers and 72% of fraud cases
+referred to law enforcement resulted in a conviction."
+"Fraud perpetrators were more likely to be male (74% of cases) and between the ages of 31 and 50
+years old (69% of cases). Most perpetrators (87%) had never been charged or convicted for
+fraud-related offenses in the past."
+
+【原文 / 反舞弊控制效果（CounterFraud 摘要）】
+"the 4 controls – surprise audits, financial statement audits, hotlines and proactive data analysis
+– were associated with at least a 50% reduction in both fraud loss and duration."
+
+【原文 / 任职年限与损失】
+"Median Loss: $50,000 (<1 year) / $100,000 (1-5 years) / $200,000 (6-10 years) / $250,000 (10+
+years)" — "The longer a fraudster has worked for an organization, the more costly the fraud."
+
+## ACFE《Report to the Nations》官方原文数据 · ACFE 的定义
+"Occupational fraud, fraud committed by individuals against their employers, is perhaps the most
+common and costliest form of financial crime"（Fraud Magazine）
+三类: "asset misappropriation, financial statement fraud, and corruption"
+- 资产挪用: "an employee stealing or misusing their employer's resources"
+- 财务报表舞弊: "a perpetrator makes a material misstatement or omission in an organization's
+  financial statements"
+- 腐败: "includes bribery, conflicts of interest and extortion"
+
+## ACFE 反舞弊研究与舞弊三角 · 概述
+来源：https://www.acfe.com/report-to-the-nations；https://legacy.acfe.com/report-to-the-nations/2024/
+【时效更新提示（2026-11-21 核实）】
+ACFE 官网现已发布第14版《Occupational Fraud 2026》（2,402 案例/143 法域），
+最新原文数据。
+
+## ACFE 反舞弊研究与舞弊三角 · 职业舞弊的规模与分类
+定义: ACFE 2024 基于 1,921 起真实案件、138 个国家/地区的全球研究。
+规则要点:
+  - 组织每年约 5% 收入因舞弊损失；研究案件总损失超 31 亿美元。
+  - 三类: 资产挪用(asset misappropriation) 89% 案件，中位损失 $120,000；
+    腐败(corruption) 48%，中位损失 $150,000~200,000；
+    财务报表舞弊 5%，中位损失约 $766,000~799,000（最罕见但损失最高）。
+  - 超过一半舞弊因"缺乏内控(32%)"或"凌驾现有内控(19%)"而发生。
+常见误区: 把中位损失当成平均值或当成某行业必然损失。
+
+## ACFE 反舞弊研究与舞弊三角 · 发现方式与举报价值
+定义: 举报是最主要发现途径，热线显著降低损失与持续时间。
+规则要点:
+  - 43% 的舞弊由举报(tips)发现，是其它方式三倍以上；其中过半来自员工。
+  - 有举报热线的组织中位损失 $100,000，无热线 $200,000。
+  - 有热线时持续时间约12个月，无热线约24个月。
+  - 接受过反舞弊培训的员工，其举报可能性是未培训者的两倍。
+常见误区: 认为培训价值只能用"完成率"衡量——ACFE 数据支持接到损失与发现时间。
+
+## ACFE 反舞弊研究与舞弊三角 · 舞弊三角（Fraud Triangle）
+定义: 压力、机会、合理化三要素共同促成舞弊。
+规则要点:
+  - 压力/动机: 个人财务困难、业绩压力等。
+  - 机会: 内控薄弱、职责不分、监督缺位——内控最能影响的一环。
+  - 合理化: 自我辩解（"只是暂时借用""公司欠我的"）。
+常见误区: 把舞弊归因于"人品问题"而不检查控制设计。
+
+## ACFE 反舞弊研究与舞弊三角 · 行为红旗（Behavioral Red Flags）
+定义: 舞弊者常表现出可观察的行为信号，但红旗不等于定罪。
+规则要点:
+  - 84% 舞弊者至少表现出一个行为红旗；最常见是"生活水平超出收入"(39%)。
+  - 其它常见红旗: 财务困难、异常亲近客户/供应商、拒绝休假、凌驾控制、大额异常交易。
+  - 使用原则: 红旗触发"核验与升级"，不触发"指控"。
+
+## ACFE 反舞弊研究与舞弊三角 · 反舞弊控制的有效性
+定义: 特定控制与更低损失、更短持续时间相关。
+规则要点:
+  - ACFE 分析 18 项反舞弊控制，有控制时损失更低、发现更快。
+  - 其中"突击审计、财报审计、举报热线、主动数据分析"与损失和持续时间下降至少50%相关。
+常见误区: 认为装上控制就一劳永逸——需定期复核有效性（呼应 COSO 监督要素）。
+
+## COSO《舞弊风险管理指南》官方信息 · 发布与演进
+来源：https://www.coso.org/；https://www.financierworldwide.com/the-committee-of-sponsoring-organizations-returns-to-its-fraud-roots-after-30-years；https://care-mendoza.nd.edu/assets/213214/walden_ey_1608_2037590_effective_implementation_of_coso_thought_leadership_sept2016.pdf；https://internalauditguide.com/2025/03/fraud-risk-comprehensive-guide-to-fraud-risk-and-fraud-risk-management-frm/
+  - 2016年9月：COSO 与 ACFE 联合发布《Fraud Risk Management Guide》(FRMG)，
+    由 AICPA/IIA/ACFE 2007《Managing the Business Risk of Fraud》更新而来。
+  - 2023年：更新以反映数据分析与外部/网络舞弊增长（据 Internal Audit Guide 2025）。
+  - 结构: 五大原则 + 多个附录与实用工具链接；五原则与 COSO 2013 内控框架的
+    五要素（控制环境/风险评估/控制活动/信息与沟通/监控）及17原则一一映射。
+  - 自评工具: 含五张 scorecard，每张列出该原则的全部属性，用红（未考虑）/黄（部分）/绿（完全实施）
+    评估；大片红色意味着组织易受舞弊侵害。
+
+## COSO《舞弊风险管理指南》官方信息 · 原则1：舞弊风险治理（Fraud Risk Governance）
+【原文引述】"The organisation establishes and communicates a fraud risk management programme
+that demonstrates the expectations of the board of directors and senior management and their
+commitment to high integrity and ethical values regarding managing fraud risk."
+中译: 组织建立并传达舞弊风险管理计划，体现董事会与高级管理层的期望，
+    以及他们对管理舞弊风险的高度诚信与道德价值的承诺。
+要点: 需指定一名高管层成员对舞弊风险管理负总责并定期向董事会报告；
+    基础是"道德（而非仅仅合规）"的行为与专门的舞弊风险治理计划。
+
+## COSO《舞弊风险管理指南》官方信息 · 原则2：舞弊风险评估（Fraud Risk Assessment）
+【原文引述】"The organisation performs comprehensive fraud risk assessments to identify
+specific fraud schemes and risks, assess their likelihood and significance, evaluate existing
+fraud control activities and implement actions to mitigate residual fraud risks."
+中译: 组织执行全面的舞弊风险评估，识别具体舞弊手法与风险，评估其可能性与重要性，
+    评价现有舞弊控制活动，并实施行动缓解剩余舞弊风险。
+要点: 在"手法（scheme）"层面而非"风险类别"层面评估——
+    不是"采购舞弊"，而是"采购员把订单导向其持股的供应商，并用拆单规避审批阈值隐藏"。
+    风险容忍度是重要考量，组织应把资源投入最关键风险。
+
+## COSO《舞弊风险管理指南》官方信息 · 原则3：舞弊控制活动（Fraud Control Activities）
+【原文引述】"The organisation selects, develops and deploys preventive and detective fraud
+control activities to mitigate the risk of fraud events occurring or not being detected in a
+timely manner."
+中译: 组织选择、开发并部署预防性与发现性舞弊控制活动，以降低舞弊事件发生
+    或未能及时被发现的的风险。
+要点: 强调数据分析（analytics 一词在指南中出现100+次，2007版仅2次）——
+    数据分析可隔离异常交易/趋势、触发后续调查，而非对每笔交易施加昂贵侵入式控制。
+    HR 反舞弊程序: 背景调查、激励薪酬复核、职责分离、员工调查、离职面谈、保密举报系统。
+    管理层凌驾控制（management override）: "除极少数情况外，过去的灾难性舞弊由高管实施"。
+
+## COSO《舞弊风险管理指南》官方信息 · 原则4：舞弊调查与纠正行动（Fraud Investigation & Corrective Action）
+【原文引述】"The organisation establishes a communication process to obtain information about
+potential fraud and deploys a coordinated approach to investigation and corrective action to
+address fraud appropriately and in a timely manner."
+中译: 组织建立沟通流程以获取潜在舞弊信息，并部署协调一致的调查与纠正行动方法，
+    以及时适当地处理舞弊。
+要点: 两个关键: ①建立鼓励举报可疑舞弊的稳健系统；②准备好对可疑舞弊进行严格调查。
+    流程链: "say-something-if-you-see-something"文化 → 举报分流(triage) → 案件管理 →
+    证据固定 → 法律与法务会计协助 → 根因评估 → 控制整改。
+
+## COSO《舞弊风险管理指南》官方信息 · 原则5：舞弊风险管理监控（Fraud Risk Management Monitoring）
+【原文引述】"The organisation selects, develops and performs ongoing evaluations to ascertain
+whether each of the five principles of fraud risk management is present and functioning, and
+communicates fraud risk management programme deficiencies in a timely manner to parties
+responsible for taking corrective action, including senior management and the board of directors."
+中译: 组织选择、开发并执行持续评估，以确定五项舞弊风险管理原则是否具备并有效运行，
+    并及时将计划缺陷传达给负责纠正的各方，包括高级管理层与董事会。
+要点: 建立计划运营与结果指标（如舞弊事件同比趋势）；考虑已知舞弊手法及其他行业/组织
+    新发现并报告的舞弊。
+
+## COSO《舞弊风险管理指南》官方信息 · 七步法（Internal Audit Guide 2025 对 scheme-level 评估的梳理）
+  1. 按流程与实体划定范围（有现金/付款/资产/收入确认/报告判断的流程）。
+  2. 建立舞弊手法清单（来自 ACFE 分类、自身事件史、行业案例；采购流程通常10-15种手法）。
+  3. 识别谁能实施及如何实施（角色/权限/共谋/管理层凌驾 → 暴露职责分离冲突）。
+  4. 用锚定量表评估固有可能性与重要性（重要性含声誉与监管后果，不止金额）。
+  5. 映射现有控制到每个手法并评估剩余敞口（预防与发现分开）。
+  6. 按剩余风险排序并制定缓解行动。
+  7. 定期或在触发事件时刷新评估。
+
+## 反舞弊控制体系与持续监控 · 第1层：预防（Preventive Controls）
+目标: 让舞弊难以发生（减少"机会"）。
+控制手段: 职责分离、授权审批矩阵、供应商准入尽调、
+  反贿赂政策与培训、利益冲突申报、礼品招待标准。
+
+## 反舞弊控制体系与持续监控 · 第2层：发现（Detective Controls）
+目标: 让舞弊尽早暴露。
+ACFE 数据支撑: 举报是最有效的舞弊发现手段；有热线的组织中位损失显著更低。
+
+## 反舞弊控制体系与持续监控 · 第3层：调查（Investigation）
+目标: 核实事实、固定证据、止损。
+控制手段: 举报处理流程、证据链留痕、
+  独立调查人（避免利益冲突）、必要时冻结付款/暂停权限。
+
+## 反舞弊控制体系与持续监控 · 第4层：整改（Remediation & Monitoring）
+目标: 补漏洞、防再发、持续改进。
+控制手段: 根因分析、更新控制点与制度版本、复盘纳入培训案例库、
+  管理层监督报告（COSO 原则16-17）。
+
+## 反舞弊控制体系与持续监控 · 舞弊风险评估三步法
+  Step1 识别舞弊风险: 按业务流程列出可能的舞弊手法
+    （虚假供应商、重复付款、回扣、拆单、账户欺诈）。
+
+## 反舞弊控制体系与持续监控 · 影响舞弊风险的三类因素
+  压力/动机: 业绩压力、个人财务困难。
+  机会: 内控薄弱、职责未分离、监督缺位。
+  合理化: 文化纵容、"大家都这样"。
+要点: 控制部署主要打击"机会"，培训与文化主要瓦解"合理化"——
+
+## 反舞弊控制体系与持续监控 · 必设控制
+  ① 供应商主数据双人维护 + 账户变更回拨（CCP2）
+  ② 三单匹配 + 超容差阻断（CCP3）
+  ③ 申请/审批/付款三权分立（CCP4）
+  ④ 异常拒绝付款与升级（CCP5）
+  ⑤ 举报热线与反报复机制
+  ⑥ 定期岗位轮换与强制休假
+
+# 合规管理体系标准（ISO 37001 / 37301）
+
+## ISO 37001 与 ISO 37301 官网原文信息 · 概述
+来源：https://www.iso.org/standard/37001；https://www.iso.org/search.html?q=ISO%2037001；https://www.iso.org/search.html?q=ISO%2037301
+一、ISO 37001:2025 反贿赂管理体系（标准页原文）
+【原文 / 标题与版本信息】
+"ISO 37001:2025 Anti-bribery management systems — Requirements with guidance for use"
+"Status: Published / Publication date: 2025-02 / Edition: 2 / Number of pages: 47 /
+Technical Committee: ISO/TC 309 (Governance of organizations) / ICS: 03.100.01, 03.100.02,
+03.100.70"
+"Language: English, French, Spanish"
+
+【原文 / What is ISO 37001?】
+"ISO 37001 is a standard dedicated to establishing, implementing, maintaining, and improving an
+anti-bribery management system. This standard offers requirements and guidance for setting up
+systems designed to help organizations prevent, detect, and respond to bribery, as well as comply
+with anti-bribery laws and voluntary commitments applicable to their activities. It covers various
+forms of bribery (direct and indirect) within public, private, and not-for-profit sectors."
+
+"This document specifies requirements and provides guidance for establishing, implementing,
+maintaining, reviewing and improving an anti-bribery management system. The system can be
+stand-alone or can be integrated into an overall management system."
+
+【原文 / Why is ISO 37001 important?】
+"Bribery is a pervasive issue that undermines societal, economic, and political structures, leading
+to injustice, distorted competition, and increased operational costs among other severe
+implications. ISO 37001 is critical as it provides organizations with a systematic approach to
+combat bribery. This approach is not only about legal compliance but also about fostering a culture
+of integrity, transparency, and trust within organizations. By implementing an anti-bribery
+management system, organizations can mitigate risks and damage associated with bribery, enhance
+their reputation, and ensure stable and fair market operations."
+
+【原文 / Benefits】
+- "Reduces risks of bribery and its associated costs"
+- "Enhances compliance with international anti-bribery laws"
+- "Builds stakeholder confidence and trust in business operations"
+- "Strengthens organizational reputation and integrity"
+
+【原文 / FAQ — Who should use ISO 37001?】
+"ISO 37001 is applicable to any organization, regardless of size or sector, including entities in
+public, private, and not-for-profit sectors that wish to proactively combat bribery."
+【原文 / FAQ — How does it integrate with other management systems?】
+"This standard can be implemented as a standalone system or integrated into an existing management
+framework, complementing other compliance and ethical guidelines to strengthen an organization's
+overall governance structure."
+
+【原文 / 2016 发布新闻】
+"ISO 37001 is the first international anti-bribery management system standard designed to help
+organizations combat bribery risk in their own operations and throughout their global value chains."
+（世界银行数据引用: "around USD 1 trillion in bribes are [paid]"，官网新闻原文）
+
+【原文 / 2025 实用指南 handbook】
+"ISO 37001:2025 Anti-bribery management systems — A practical guide. Bribery undermines trust,
+distorts markets, and damages reputations. ISO 37001 provides a globally recognized framework to
+prevent, detect, and respond to bribery."
+
+## ISO 37001 与 ISO 37301 官网原文信息 · ISO 37301:2021 合规管理体系
+【原文 / 标准条目】
+"ISO 37301:2021 Compliance management systems — Requirements with guidance for use"
+"This document specifies requirements and provides guidelines for establishing, developing,
+implementing, evaluating, maintaining and improving an effective compliance management system
+within an organization. This document is applicable to all types of organizations regardless of
+the type, size and nature of the [organization]."
+"ISO 37301:2021/Amd 1:2024 — Amendment 1: Climate action changes"
+
+【原文 / 相关标准族（ISO enterprise integrity & compliance package）】
+"ISO 37001: prevent, detect, and respond to bribery."
+"ISO 37301: manage your organization's full range of compliance obligations."
+"ISO 37302: establish and implement effective compliance training, development, and awareness
+programs."
+"ISO 37303: conduct internal investigations and perform due diligence"
+
+【原文 / News 'Out of the box'】
+"New standard for compliance management makes everyone a winner. The regulatory landscape is
+constantly changing and organizations need systems in place to ensure they keep up. But complying
+with laws and regulations can be so much more than just ticking a box: it can be the result of a
+deeply entrenched culture of..."
+
+## ISO 37001 与 ISO 37301 合规体系 · ISO 37001 反贿赂管理体系要点
+来源：https://www.iso.org/search.html?q=ISO%2037001；https://www.iso.org/search.html?q=ISO%2037301
+定义: ISO 37001 是反贿赂管理体系标准，提供建立、实施、运行、改进体系的框架。
+规则要点:
+  - 领导承诺与反贿赂政策（tone from the top）。
+  - 贿赂风险评估与定期复审。
+  - 对业务伙伴、员工、关联方的尽职调查。
+  - 培训、意识提升与沟通。
+  - 报告机制(报告渠道)、调查与处置。
+常见误区: 把 ISO 37001 说成"认证就能免责任"——它是体系框架，需有效运行。
+
+## ISO 37001 与 ISO 37301 合规体系 · ISO 37301 合规管理体系要点
+定义: ISO 37301 是合规管理体系标准，强调治理、风险识别、运行与改进。
+规则要点:
+  - 治理与领导作用、合规政策与角色职责。
+  - 合规风险识别与评估。
+  - 控制与运行：流程、培训、沟通、举报。
+  - 持续改进与纠正措施。
+常见误区: 把标准当成"文件合集"——核心是有效运行与改进闭环。
+
+# 跨法域反贿赂与采购招投标合规
+
+## 中国采购招投标与内控合规 · 招标投标法 第32条 禁止串通与行贿（原文）
+来源：https://www.wxbh.gov.cn/doc/2026/10/23/4848030.shtml；https://www.gov.cn/zwgk/2011-12/29/content_2033184.htm；https://www.ccgp.gov.cn/gpsr/zcfg/201710/t20171025_9047644.htm；http://www.sasac.gov.cn/n2588035/c26018430/content.html
+"投标人不得相互串通投标报价，不得排挤其他投标人的公平竞争，损害招标人或者其他投标人的合法权益。
+投标人不得与招标人串通投标，损害国家利益、社会公共利益或者他人的合法权益。
+禁止投标人以向招标人或者评标委员会成员行贿的手段谋取中标。"
+
+## 中国采购招投标与内控合规 · 招标投标法 第53条 罚则（原文要点）
+串通投标/行贿谋取中标的：中标无效，处中标项目金额**千分之五以上千分之十以下**罚款；
+对直接责任人员处单位罚款额**5%-10%**罚款；没收违法所得；情节严重取消1-2年投标资格直至吊销执照；
+构成犯罪追刑责；造成损失承担赔偿。
+
+## 中国采购招投标与内控合规 · 实施条例 第39/40条 串通投标与围标认定（原文）
+【第39条 属于相互串通】①投标人之间协商报价等实质内容；②约定中标人；③约定部分投标人放弃投标/中标；
+④同一集团/协会/商会成员按要求协同投标；⑤其他联合行动。
+【第40条 视为相互串通】
+①不同投标人的投标文件由同一单位/个人编制；②委托同一单位/个人办理投标事宜；
+③项目管理成员为同一人；④投标文件异常一致或报价呈规律性差异；⑤投标文件相互混装；
+⑥投标保证金从同一单位/个人账户转出。
+
+## 中国采购招投标与内控合规 · 实施条例 第41条 招标人与投标人串通、泄露标底（原文要点）
+①开标前开启投标文件泄露给他人；②直接或间接泄露标底、评标委员会成员信息；
+③明示暗示压低/抬高报价；④授意撤换修改投标文件；⑤明示暗示为特定投标人提供方便；⑥其他串通。
+
+## 中国采购招投标与内控合规 · 第3/12/22条 原则、回避、供应商诚信
+  - 第3条：公开透明、公平竞争、公正、**诚实信用**原则。
+  - 第12条：采购人员及相关人员与供应商有利害关系**必须回避**；供应商可申请其回避。
+  - 第22条：供应商须具良好商业信誉、健全财务制度、近三年无重大违法记录等六条件。
+
+## 中国采购招投标与内控合规 · 第25条 禁止串通与贿赂（原文）
+"政府采购当事人不得相互串通损害国家利益、社会公共利益和其他当事人的合法权益；不得以任何手段排斥其他供应商参与竞争。
+供应商不得以向采购人、采购代理机构、评标委员会的组成人员、竞争性谈判小组的组成人员、询价小组的组成人员行贿或者采取其他不正当手段谋取中标或者成交。"
+
+## 中国采购招投标与内控合规 · 第61条 不相容职责分离（原文要点）
+"集中采购机构应当建立健全内部监督管理制度。采购活动的决策和执行程序应当明确，并相互监督、相互制约。
+经办采购的人员与负责采购合同审核、验收人员的职责权限应当明确，并相互分离。"
+
+## 中国采购招投标与内控合规 · 第52-58条 质疑与投诉时限
+  - 供应商权益受损→知道之日起**7个工作日内**书面质疑；采购人**7个工作日内**答复。
+  - 对答复不满/逾期未答→答复期满后**15个工作日内**向同级监管部门投诉。
+  - 监管部门**30个工作日内**作出处理决定；处理期间可书面通知暂停采购（最长30日）。
+  - 不服处理决定→行政复议或行政诉讼。第70条：任何单位和个人有权控告检举。
+
+## 中国采购招投标与内控合规 · 第72/77条 违法处罚
+  - 第72条：采购人与供应商恶意串通、采购中受贿、开标前泄露标底等，罚款/没收违法所得/行政处分/追刑责。
+  - 第77条：供应商提供虚假材料、诋毁排挤、恶意串通、行贿等——处采购金额**千分之五至千分之十**罚款，
+    列入不良行为记录名单，**1-3年禁止参加政府采购活动**；构成犯罪追刑责。
+
+## 中国采购招投标与内控合规 · 基本规范 第4/28/29/30条（原文要点）
+  - 第4条 制衡性原则：内控应在治理结构、机构设置、权责分配、业务流程等方面**相互制约、相互监督**。
+  - 第28条：控制措施包括**不相容职务分离控制、授权审批控制、会计系统控制、财产保护控制、
+    预算控制、运营分析控制、绩效考评控制**。
+  - 第29条：全面梳理业务流程中的不相容职务，实施分离，形成各司其职、相互制约的工作机制。
+  - 第30条：重大业务事项实行**集体决策审批或联签**，任何个人不得单独决策或擅自改变集体决策。
+
+## 中国采购招投标与内控合规 · 应用指引第7号——采购业务
+  - 第3条 三类风险：①计划不合理库存短缺/积压；②供应商选择不当、招投标或定价机制不科学、
+    授权审批不规范→**质次价高、舞弊或欺诈**；③验收不规范、付款审核不严→资金损失。
+  - 第5条：采购人员**定期岗位轮换**；除小额零星外，**不得安排同一机构办理采购全过程**。
+  - 第7条：建立供应商评估准入制度、合格供应商清单、供应商管理信息系统；可委托中介**资信调查**。
+  - 第8条：大宗采购采用招标；一般物资询价/定向；小额零星直接购买。
+  - 第11条：由**专门验收机构或人员**验收并出具证明（验收与采购分离）。
+  - 第13条 付款（原文）：严格审核预算、合同、单据凭证、审批程序；严格审查发票真实性合法性有效性，
+    发现虚假发票查明原因及时报告；**发现异常情况应拒绝付款**，避免资金损失和信用受损。
+  - 第15条：会计记录、采购记录、仓储记录核对一致；定期与供应商函证核对应付/预付账款。
+
+# 职责分离与审计留痕
+
+## 职责分离与 SOX 审计留痕 · 为什么必须职责分离（原理）
+定义: 若同一人可完成一笔付款的全流程，就同时拥有"作案机会"与"掩盖能力"。
+规则要点:
+  - 舞弊三角中，SOD 直接减少"机会"。
+  - 单一人控制全流程 = 无独立复核，错误与舞弊都无法被及时发现。
+  - 分离后，任何一人的异常都需要另一人配合或留下痕迹，提高发现概率。
+  - 直观类比: "自己写支票、自己签字、自己入账"——显然风险极高。
+常见误区: 认为"信任某员工就够了"——控制不依赖个人信任，而依赖制度设计。
+
+## 职责分离与 SOX 审计留痕 · 不相容职务的具体划分
+定义: 采购到付款(P2P)流程中应分离的环节。
+规则要点:
+  - 四类不相容职能: 资产保管(Custody)、授权(Authorization)、记录(Recording)、
+    核对(Reconciliation)，任意两项不应由同一人承担。
+  - P2P 环节: 请购/申请 → 审批 → 采购执行 → 收货 → 发票校验 → 付款执行 → 对账。
+  - 关键分离: 申请人 ≠ 审批人；审批人 ≠ 付款执行人；供应商账户维护人 ≠ 付款复核人。
+  - 补偿性控制: 人手不足时可用强制复核、系统拦截、突击检查等替代，但须记录并评估。
+常见误区: 认为"系统自动审批"就不存在 SOD 问题——系统规则本身也需分离设置。
+
+## 职责分离与 SOX 审计留痕 · SOX 404 与审计留痕要求
+定义: SOX 404 要求管理层评估财务报告内控有效性，并接受外部审计鉴证。
+规则要点:
+  - 管理层须报告 ICFR 有效性，披露重大缺陷与涉及内控人员的舞弊。
+  - CEO/CFO 对财报与内控 personally certify（公开要求）。
+  - 因此"可追溯记录链"是刚需: 谁在何时做了何决定、依据是什么、谁复核。
+  - 留痕作用: 支持外部审计、内部追责、问题溯源与培训评估。
+常见误区: 认为"口头确认过就行"——口头无记录不满足审计留痕。
+
+## 职责分离与 SOX 审计留痕 · 一句话结论
+"不能一人申请—审批—付款，是因为这样同时给了作案机会和掩盖能力（削弱'机会'控制）；
+职责分离让任何异常都需他人复核或留下痕迹，既是 COSO 控制活动要求，
+也是 SOX 404 下可审计留痕的基础。"
+
+## 审计证据链与日志字段 · 好证据的四性
+  完整性（Complete）: 覆盖事件全流程，从请购到付款无断点。
+  不可抵赖（Non-repudiable）: 记录操作人身份与时间，操作者无法否认。
+  可追溯（Traceable）: 每条记录可关联到前序/后序单据（请购→PO→GR→发票→付款）。
+  防篡改（Tamper-evident）: 追加写、留修改历史，不能静默改写。
+
+## 审计证据链与日志字段 · 审批日志字段
+  event_id（事件唯一号）, timestamp（时间戳）, user_id（申请人）,
+  approver_id（审批人）, role（角色）, amount（金额）,
+  threshold_applied（适用阈值）, within_authority（是否越权）,
+  is_expedited（是否加急）, expedite_reason（加急理由）,
+  decision（批准/拒绝/冻结）, decision_reason（决策理由）,
+  sop_version（依据的制度版本）。
+
+## 审计证据链与日志字段 · 供应商主数据变更日志字段
+  supplier_id, change_type（账户/地址/联系人变更）,
+  old_value, new_value, change_requester,
+  verification_method（验证方式，如回拨原联系人）, callback_record（回拨记录编号）,
+  dual_reviewer（双人复核人）, approval_status, timestamp。
+
+## 审计证据链与日志字段 · 三单匹配与异常处理日志字段
+  po_id, gr_id, invoice_id, match_result（匹配结果）,
+  tolerance_applied（适用容差）, discrepancy（差异项）,
+  exception_flag（异常标记）, exception_action（冻结/升级/放行）,
+  escalation_to（升级对象）, escalation_time（升级时间）。
+
+## 审计证据链与日志字段 · 不相容职务的系统检测规则
+  规则1: user_id(申请) ≠ approver_id(审批) ≠ payer_id(付款执行)。
+  规则2: 同一 supplier_id 的准入审批人与后续付款审批人不得为同一人（视企业制度）。
+  规则3: 验收人 ≠ 请购人。
+  规则4: 账户变更申请人与复核人必须为不同 user_id。
+
+## 审计证据链与日志字段 · 审计留痕 vs 数据最小化的平衡
+  - 日志须留痕，但个人敏感信息（如完整银行账号、身份证）应脱敏存储（如仅保留后4位）。
+  - 按角色分级访问：应付会计看本岗位日志，内审看全量，普通员工无访问权。
+  - 保留期限依企业制度与法域要求（如 SOX 通常7年），到期安全销毁并留销毁记录。
+
+# 采购到付款关键控制
+
+## 关键控制点：供应商核验 / 账户变更回拨 / 三单匹配 · 供应商主数据核验
+定义: 付款前确认供应商身份真实、状态正常、无制裁/黑名单命中、无未披露关联。
+规则要点:
+  - 核验项: 统一社会信用代码/登记状态、成立年限、开户行与名称一致、制裁名单筛查。
+  - 关联核验: 与员工/审批人是否存在亲属或持股关联。
+  - 命中红旗时: 升级复核，不直接拒付或指控；记录查询时间戳。
+常见误区: 把"名单同名"当"同一主体"——需二次鉴别（LEI/信用代码）。
+
+## 关键控制点：供应商核验 / 账户变更回拨 / 三单匹配 · 供应商银行账户变更回拨 + 双人复核
+定义: 收款账户变更必须由独立渠道回拨确认，并经第二人复核方可生效。
+规则要点:
+  - 变更请求常为邮件欺诈(BEC)，伪造供应商身份要求改到欺诈账户。
+  - 强制动作: 通过原预留电话（非邮件内提供的号码）回拨原联系人核验；
+    第二人独立复核；更新主数据并留痕。
+  - 禁止: 仅凭一封邮件或聊天消息就变更并付款。
+常见误区: 认为"邮件来自老板/供应商高层就可信"——高层邮箱也可能被钓鱼伪造。
+
+## 关键控制点：供应商核验 / 账户变更回拨 / 三单匹配 · 三单匹配（PO-GRN-Invoice）
+定义: 采购订单、收货单、发票三者一致方可付款。
+规则要点:
+  - 匹配要素: 供应商、金额、数量、税率、期间一致。
+  - 不匹配是红旗: 金额略高、重复发票号、供应商地址异常、无对应PO。
+  - 例外须走例外审批并留痕，不得静默放行。
+常见误区: 为"不耽误付款"放行小额差异——差异累积即为风险敞口。
+
+## 关键控制点：供应商核验 / 账户变更回拨 / 三单匹配 · 审批阈值与拆分采购识别
+定义: 超过阈值的采购须更高级别审批；拆单规避审批属高风险。
+规则要点:
+  - 同一供应商短期内多笔低于阈值的采购，需合并看是否规避审批。
+  - 识别信号: 同供应商、相近日期、金额接近阈值下方、相同品名。
+  - 处理: 合并计算、升级审批、记录拆分嫌疑。
+常见误区: 认为"每笔都合规低于阈值就没问题"——实质重于形式。
+
+## 关键控制点：供应商核验 / 账户变更回拨 / 三单匹配 · 职责分离在付款环节的落地
+定义: 申请、审批、账户维护、付款执行、对账由不同人承担。
+规则要点:
+  - 账户变更申请人 ≠ 复核人；付款申请人 ≠ 审批人。
+  - 系统应设置权限隔离，而非依赖人工自觉。
+常见误区: "加急"不能成为绕过 SOD 的理由。
+
+## 采购到付款 · 环节1：请购与预算
+  关键控制: 请购须有预算依据；请购人与审批人分离；超预算须额外审批。
+  红旗: 无预算请购、临近月底集中请购、拆分请购规避阈值。
+  系统证据: 请购单号、预算占用记录、申请人ID、时间戳。
+
+## 采购到付款 · 环节2：供应商准入与主数据
+  关键控制: 准入尽调、合格供应商清单、受益所有人、账户主体一致性、
+    黑名单/制裁筛查；主数据变更须双人复核。
+  红旗: 新供应商无尽调、账户主体与合同不符、关联关系未申报。
+  系统证据: 供应商主数据快照、准入审批记录、筛查时间戳。
+
+## 采购到付款 · 环节3：询价比价/招投标
+  关键控制: 大宗招标、比价留痕、评标回避与随机抽取专家、
+    禁止串标（招投标法第32条 + 实施条例第39/40条）。
+  红旗: 报价呈规律性差异、投标文件同源、单一来源无理由。
+  系统证据: 招标文件、报价单、评标记录、专家抽取日志。
+
+## 采购到付款 · 环节4：合同与订单（PO）
+  关键控制: 合同审批、PO 与合同一致、价格与数量核对、变更须重新审批。
+  红旗: PO 金额与合同不符、口头变更、加急无理由。
+
+## 采购到付款 · 环节5：收货/验收
+  关键控制: 由**独立验收人**出具验收证明（指引第11条）；验收与采购分离。
+  红旗: 无验收记录即付款、验收人与申请人同一人、数量与PO不符。
+  系统证据: 收货单(GR)、验收证明、验收人ID。
+
+## 采购到付款 · 环节6：发票校验与三单匹配（核心）
+  关键控制: PO-GR-Invoice 三单匹配，数量/金额/税率在容差内；发票真实性校验；
+    重复发票号检测；异常期间发票关注。
+  红旗: 金额略高于常规、重复发票号、税率异常、供应商地址异常变更。
+  系统证据: 发票号、金额、税率、PO号、GR号、匹配结果。
+
+## 采购到付款 · 环节7：付款审批与执行
+  关键控制: 审批矩阵（金额阈值/角色）、职责分离（申请≠审批≠付款）、
+    账户变更必须回拨原联系人 + 双人复核、加急付款二次确认。
+  红旗: 拆单规避阈值、账户变更无回拨、越权审批、同一人全流程。
+  系统证据: 审批日志（审批人/阈值/是否加急）、付款指令、回拨记录。
+
+## 采购到付款 · 环节8：入账与对账
+  关键控制: 会计记录/采购记录/仓储记录三方核对（指引第15条）；
+    定期函证应付/预付；异常应拒绝付款（指引第13条）。
+  系统证据: 记账凭证、对账单、函证记录。
+
+## 采购到付款 · 三单匹配要素与容差
+  匹配三要素: ①PO 数量 vs GR 数量 vs 发票数量；②PO 单价 vs 发票单价；
+    ③供应商主体/账户三处一致。
+  容差处理: 数量容差、价格容差由企业配置；**超容差系统自动阻断**。
+
+## 采购到付款 · 匹配失败的升级路径
+  匹配失败 → 不得直接放行 → 冻结该笔 → 通知采购/业务核实 → 补充说明或更正单据 →
+  重新匹配 → 仍失败则升级财务经理/内审。
+  硬规则: 任何情况下不得因"怕耽误付款"而手工绕过匹配。
+
+## 采购到付款 · 必考关键控制点（Critical Control Points, CCP）
+  CCP1 供应商核验（环节2）  CCP2 账户变更回拨+双人复核（环节2/7）
+  CCP3 三单匹配（环节6）    CCP4 职责分离（全链路）
+  CCP5 异常拒绝付款与升级（环节7/8）
+
+# 采购与付款红旗信号
+
+## 采购与付款红旗指标 · 红旗指标清单（可观测信号）
+规则要点:
+  红旗1 金额敞口: 发票金额 > 历史均值 ×1.15。
+  红旗2 重复付款: duplicate_flag=true 或发票号重复。
+  红旗3 账户变更: 收款账户 ≠ 主数据预留账户。
+  红旗4 拆单嫌疑: 同供应商同日多笔接近阈值下方（split_group 非空）。
+  红旗5 三单不匹配: po_matched=false 或 grn_matched=false。
+  红旗6 审批绕行: urgent_flag=true 且 so_d_breach=true。
+  红旗7 新供应商: established_year 不足或首次付款。
+  红旗8 关联关系: related_party=true（仅高权限角色可见）。
+  干扰项: "看似可疑但正常"的一笔（如金额略高但有合理PO），用于测试误报率。
+常见误区: 见到单一红旗就定性——红旗触发核验，不触发指控。
+
+# 供应商核验与制裁查询数据源
+
+## 供应商与制裁查询数据源 · 1. 国家企业信用信息公示系统（中国）
+URL: https://www.gsxt.gov.cn/index.html
+- 运营: 国家市场监督管理总局(SAMR)官方唯一企业信息公示平台，"全国一张网"，2017年底建成。
+- 数据: 全国企业、个体工商户、农民专业合作社的市场主体信用信息——注册登记/备案、行政许可、
+  行政处罚、年度报告、抽查检查结果、经营异常名录、严重违法失信企业名单、股权冻结等，
+  以统一社会信用代码为索引归集。
+- 费用: 完全免费，24小时查询；2021年起部分查询需实名认证登录。
+- API: 面向公众无公开 API；政府部门通过后台接口做跨部门共享，不对外开放。
+- 来源补充: SAMR 官网专访 https://www.samr.gov.cn/xw/sp/art/2023/art_f2a87a09e45044dc88fa6323f8760b5c.html
+
+## 供应商与制裁查询数据源 · 2. SAM.gov（美国联邦采购）
+URL: https://sam.gov/ ｜ API 文档: https://open.gsa.gov/api/entity-api/
+- 运营: 美国总务管理局(GSA)，System for Award Management，联邦政府采购官方系统。
+- 数据: 联邦合同与授予、联邦援助(grants)、实体注册信息(含 UEI 唯一实体标识)、联邦组织架构、
+  Exclusions(被排除/暂停方)、工资决定、绩效诚信记录等。
+- 费用: 查询与注册 UEI 免费。
+- API: 多个 REST API，需在 SAM.gov 账户取得 API Key（在 workspace/profile 获取）:
+  Entity Management API / Exclusions API / Assistance Listings API / Get Opportunities API /
+  Entity & Exclusions Extracts Download API / Federal Hierarchy API / PSC API 等。
+  速率限制示例: 无角色个人 key 10次/天；有角色个人/系统账户 1,000次/天；联邦系统账户 10,000次/天。
+- 纠错: 用户原链接 https://open.gsa.gov/api/sam/ 已返回 404，正确入口为分 API 页。
+
+## 供应商与制裁查询数据源 · 3. OpenCorporates（全球公司登记）
+URL: https://opencorporates.com/
+- 是什么: 全球最大的开放法律实体数据库，2010年成立的英国公司，带公益使命；
+  网页搜索每月超 500 万次。
+- 数据: 来自 140+ 司法管辖区政府登记机构的 2亿+ 公司记录——公司名、注册号、辖区、状态、
+  成立/注销日期、注册地址、实体类型、董事/高管、最终受益人、母子公司关系，
+  并保留来源溯源(provenance)。
+- 费用: 网页查找免费；开放数据层(署名共享许可，约200请求/月、50/天，公益/新闻/学术可申请
+  免费大规模访问)；商业 API 从 £2,250/年(Essentials，500次/月、200次/天)起，另有 £6,600、
+  £12,000 档及企业定制。
+- API: REST API https://api.opencorporates.com/v0.4 （JSON/XML，需 token），另有 OpenRefine
+  Reconciliation API 和 SFTP 批量交付。
+
+## 供应商与制裁查询数据源 · 4. GLEIF LEI 查询（全球法人识别编码）
+URL: https://search.gleif.org/
+- 运营: 全球法人识别编码基金会(GLEIF)，总部瑞士巴塞尔，由金融稳定理事会(FSB)2014年设立的
+  超国家非营利机构，受监管监督委员会(ROC，71+ 公共机构)监督。LEI 基于 ISO 17442 的20位
+  字母数字代码，全球唯一标识法律实体，回答"谁是谁、谁拥有谁"。
+- 数据: Global LEI Index——法定名称、注册地址、辖区、注册状态(ISSUED/LAPSED/RETIRED)、
+  直接与最终母公司/所有权关系；另有 LEI↔ISIN、BIC 映射文件。
+- 费用: 任何人可免费搜索完整 LEI 数据池，无需注册；文件下载免费。
+- API: https://api.gleif.org ，免费、基础查询无需 API key，可实时访问全部 LEI 数据并检查
+  单条记录变更。
+
+## 供应商与制裁查询数据源 · 5. OFAC Sanctions List Search（美国制裁名单）
+URL: https://sanctionssearch.ofac.treas.gov/
+- 运营: 美国财政部外国资产控制办公室(OFAC)。
+- 数据: SDN 名单(特别指定国民与被封锁人员)及 OFAC 管理的全部其他制裁名单——FSE、NS-ISA、
+  国家、项目代码(如 IRAN、CUBA、RUSSIA-EO14024)、名单，带近似字符串匹配与最低名称匹配分数滑块。
+- 费用: 在线搜索免费。
+- API: Sanctions List Service(SLS) https://sanctionslistservice.ofac.treas.gov ，免费、无需
+  认证/API key、仅 GET、须带 User-Agent 头；端点含 /entities、/api/download/{filename}、
+  /changes/latest、/sanctions-lists、/sanctions-programs；提供 CSV、Advanced XML、Legacy XML、
+  固定宽度文件。注意: SLS 是原始数据分发接口，不含模糊匹配/筛查逻辑，匹配需自建。
+
+## 供应商与制裁查询数据源 · 6. OpenSanctions（聚合制裁/PEP）
+URL: https://www.opensanctions.org/
+- 是什么: 开源的制裁、观察名单与 PEP(政治公众人物)数据库，聚合全球 491 个数据源、1,803,404
+  个实体，每日更新(页面显示 updated 2026-11-21)；基于 FollowtheMoney 数据模型做清洗、去重、
+  实体解析。
+- 数据: 官方制裁名单、PEP、其他公共观察名单，以及公司/人员/资产/加密钱包等；
+  专题集合含 Consolidated Sanctions(105,234)、Default(180万+)、Debarment(214,522)、
+  KYB(9,695万)、Maritime(156,815)、PEPs(942,213)、Sanctioned Securities、Crime 等。
+- 费用: 非商业用户免费；商业/企业用户须购买数据许可或使用筛查 API。
+- API: 筛查 API https://www.opensanctions.org/api/ ，另有批量数据下载与开源 yente 匹配引擎
+  (提供 SDK/CLI/MCP)。
+
+## 供应商与制裁查询数据源 · 7. 联合国安理会综合名单（UN Consolidated List）
+URL: https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list
+- 运营: 联合国安理会，由各制裁委员会分别管理、秘书处维护(联系邮箱 sc-sanctionslists@un.org)。
+- 数据: 所有受安理会措施制约的个人与实体(页面显示 733 名个人、274 个实体)，以永久参考编号
+  标识制裁机制(QDi/QDe=基地组织、CD=中非、IR=伊朗、KP=朝鲜、SO=索马里、CF=中非等)。
+  字段含姓名(4段式+原文脚本)、别名、头衔/职务、出生日期/地点、国籍、护照号、身份证号、
+  地址、列入日期、其他信息。提供 PDF/XML/HTML 三种格式。
+- 更新: 最近更新 2026-11-16，取代此前所有版本；提供邮件订阅。
+- 费用: 免费公开。
+- API/程序化: 在线搜索 https://search.sanctions.un.org ；XML 源
+  https://scsanctions.un.org/resources/xml/en/consolidated.xml 可机器读取(未见专门 REST API 文档)。
+
+## 供应商与制裁查询数据源 · 8. 欧盟 TED 公共采购
+URL: https://ted.europa.eu/
+- 是什么: Tenders Electronic Daily，欧盟《官方公报》S 系列增刊电子版，由欧盟出版局运营，
+  收录欧盟成员国、EEA 及其他国家依欧盟规则发布的公共采购公告。
+- 数据: 招标公告、合同授予/中标公告等，可按国家、地区、行业(CPV 代码)浏览/搜索/排序；
+  历史数据可追溯至 1993 年。
+- 费用: 免费访问；公告可依 Commission Decision 2011/833/EU 自由再利用。
+- API: TED search API https://api.ted.europa.eu/v3/notices/search (POST，eForms 查询表达式，
+  分页最多 250 条/页、单次上限 15,000 份；匿名无需 key，文档 https://docs.ted.europa.eu/api/latest)。
+  API key 仅 eSender 发布公告时需要。另有公告直链(HTML/PDF)、每日/每月 XML 批量包、FTP、
+  RSS、data.europa.eu 上的 CSV 子集。

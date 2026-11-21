@@ -14,8 +14,9 @@ import { dataColor, duration, int, pct, seconds } from "@/lib/format";
 import type { EdgeRow, MapData, NodeRow, Range, Summary } from "@/lib/types";
 import { StoryFlow, TrendLine } from "./Charts";
 import { DataTable, Delta, InlineBar, Ledger, NoPlays } from "./Parts";
+import { TrainingReport } from "./TrainingReport";
 
-type Tab = "overview" | "edges" | "nodes" | "paths" | "compare";
+type Tab = "overview" | "edges" | "nodes" | "training" | "paths" | "compare";
 const RANGES: { value: Range; label: string; long: string }[] = [
   { value: "today", label: "今天", long: "今天" }, { value: "7d", label: "7 天", long: "上一个 7 天" },
   { value: "30d", label: "30 天", long: "上一个 30 天" }, { value: "all", label: "全部", long: "" },
@@ -107,7 +108,8 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
   const s = summary.data;
   const g = map.data?.graph as any;
   const sceneCount = g?.nodes?.length ?? 0;
-  const endingCount = g?.nodes?.filter((n: any) => n.is_ending).length ?? 0;
+  const endingCount = g?.nodes?.filter((n: any) => n.is_ending && !n.is_gameover).length ?? 0;
+  const hasKnowledge = !!g?.knowledge;
   const noPlays = map.data && map.data.plays === 0 && (tab !== "overview" || (s && s.plays === 0 && s.playing === 0));
   const vOpts = [
     ...(versions.data ?? []).map((v) => ({ value: v.id, label: `v${v.version_no}${v.is_current ? "（当前）" : ""}` })),
@@ -167,7 +169,8 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
       {/* —— 分页 —— */}
       <div className="flex items-center justify-between gap-6 border-b border-line px-16">
         <div role="tablist" aria-label="分页" className="flex gap-10">
-          {([["overview", "概览"], ["edges", "选择流量"], ["nodes", "场景"], ["paths", "路线 · 下一期"], ["compare", "版本对比 · 下一期"]] as [Tab, string][]).map(([v, label]) => {
+          {([["overview", "概览"], ["edges", "选择流量"], ["nodes", "场景"], ...(hasKnowledge ? [["training", "培训报告"]] : []),
+            ["paths", "路线 · 下一期"], ["compare", "版本对比 · 下一期"]] as [Tab, string][]).map(([v, label]) => {
             const disabled = v === "paths" || v === "compare";
             const on = tab === v;
             return (
@@ -184,7 +187,7 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
       </div>
 
       <main className="px-16 pb-24">
-        {noPlays ? <div className="py-20"><NoPlays storyId={storyId} /></div> : (
+        {tab === "training" ? <TrainingReport storyId={storyId} title={title} version={mapVersion} range={range} map={map.data} /> : noPlays ? <div className="py-20"><NoPlays storyId={storyId} /></div> : (
           <>
             {tab === "overview" && (
               !s || !map.data ? <Skeleton className="mt-10 h-40" /> : (

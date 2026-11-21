@@ -16,6 +16,7 @@ import uuid
 from inplay_engine.contracts import BULK_SYSTEMS, JobDone, JobError
 from inplay_engine.deps import EngineDeps
 from inplay_engine.llm import LLMRouter, StructuredCaller
+from inplay_engine.llm.embed import Embedder
 from inplay_engine.orchestrator.runs import RUNS
 from inplay_engine.ports import JobCancelled
 from inplay_engine.errors import QUOTA_MESSAGE, QuotaExceeded
@@ -28,10 +29,22 @@ from ..adapters.pg_asset_store import PgAssetStore
 from ..adapters.redis_event_sink import RedisEventSink, events_key
 from ..adapters.sql_story_store import SqlStoryStore
 from ..core.config import get_settings
+from ..services import knowledge as kb_svc
 
 log = logging.getLogger("inplay.worker")
 
 TIMEOUTS = {"bulk": 12 * 60, "fast": 170}
+
+
+async def _run_report(deps, params):
+    """培训报告的 AI 文字（ToB 技术设计 9.3）：统计在 API 里算，只把白名单字段交给模型。"""
+    from ..services import report as report_svc
+
+    await report_svc.run_job(deps, params)
+
+
+# 不在引擎里的任务（需要读统计数据）
+API_RUNS = {"report": _run_report}
 LOCK_TTL_MS = {"bulk": 10 * 60 * 1000, "fast": 3 * 60 * 1000}
 
 
@@ -73,6 +86,11 @@ async def run_job(pool, redis, arq, job_id: str) -> None:
         flags=settings.flags, settings=llm_settings, job_id=job_id, story_id=sid,
         image_sem=asyncio.Semaphore(llm_settings.image_concurrency), generation=generation,
     )
+    # 知识库模式：这个故事引入了知识库时，读出选中的知识点和来源段落（ToB 技术设计 5.1）；没有就是普通故事
+    if job["system"] in ("intent_characters", "storyline", "fill_node", "treatment"):
+        deps.knowledge = await kb_svc.load_story_knowledge(pool, sid)
+        if deps.knowledge:
+            deps.embedder = Embedder(llm_settings, record=store.record_call, job_id=job_id, story_id=sid)
 
     async def heartbeat():
         while True:
@@ -87,7 +105,8 @@ async def run_job(pool, redis, arq, job_id: str) -> None:
     hb = asyncio.create_task(heartbeat())
     status, error = "done", None
     try:
-        await asyncio.wait_for(RUNS[job["system"]](deps, dict(job["params"] or {})), TIMEOUTS[kind])
+        run = API_RUNS.get(job["system"]) or RUNS[job["system"]]
+        await asyncio.wait_for(run(deps, dict(job["params"] or {})), TIMEOUTS[kind])
     except JobCancelled:
         status = "cancelled"
     except QuotaExceeded:

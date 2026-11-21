@@ -70,7 +70,7 @@ async def my_plays(request: Request, player: Player = UserDep):
 # —— stories ——
 @router.post("/stories", status_code=201)
 async def create_story(body: StoryIn, request: Request, player: Player = UserDep):
-    return await story_svc.create(P(request), A(request), player.id, body.idea, body.settings)
+    return await story_svc.create(P(request), A(request), player.id, body.idea, body.settings, body.knowledge)
 
 
 @router.put("/stories/{sid}/settings")

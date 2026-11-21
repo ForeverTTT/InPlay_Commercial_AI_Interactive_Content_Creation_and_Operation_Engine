@@ -158,6 +158,16 @@ def _ts(v: str | None):
         return None
 
 
+def clean_meta(e) -> dict | None:
+    """填写题的判分结果：只保留 passed（布尔）和 hits（命中的要点词，最多 8 个、每个 20 字内）；其他字段一律丢弃，
+    玩家写的原文不入库（ToB 技术设计 7.2）。"""
+    m = e.meta
+    if e.type != "choice" or not isinstance(m, dict) or not isinstance(m.get("passed"), bool):
+        return None
+    hits = [h[:20] for h in (m.get("hits") or []) if isinstance(h, str) and h.strip()][:8]
+    return {"passed": m["passed"], "hits": hits}
+
+
 async def ingest(pool: asyncpg.Pool, sid: str, raw_player_id: str, events) -> dict:
     player_id = parse_player_id(raw_player_id)
     s = await _session(pool, sid, player_id)
@@ -172,14 +182,15 @@ async def ingest(pool: asyncpg.Pool, sid: str, raw_player_id: str, events) -> di
         keep.append(e)
     stored = [e for e in keep if e.type != "heartbeat"]
     rows = [{"event_id": e.event_id, "type": e.type, "node_id": e.node_id, "edge_id": e.edge_id, "seq": e.seq,
-             "dwell_ms": e.dwell_ms, "client_ts": e.client_ts} for e in stored]
+             "dwell_ms": e.dwell_ms, "client_ts": e.client_ts, "meta": clean_meta(e)} for e in stored]
     inserted: set[str] = set()
     if rows:
         ins = await pool.fetch("""
-          insert into play_events (event_id, session_id, story_version_id, type, node_id, edge_id, seq, dwell_ms, client_ts)
-          select x.event_id, $1, $2, x.type, x.node_id, x.edge_id, x.seq, x.dwell_ms, x.client_ts
+          insert into play_events (event_id, session_id, story_version_id, type, node_id, edge_id, seq, dwell_ms, client_ts,
+                                   meta)
+          select x.event_id, $1, $2, x.type, x.node_id, x.edge_id, x.seq, x.dwell_ms, x.client_ts, x.meta
           from jsonb_to_recordset($3::jsonb) as x(event_id uuid, type event_type, node_id uuid, edge_id uuid, seq integer,
-                                                   dwell_ms integer, client_ts timestamptz)
+                                                   dwell_ms integer, client_ts timestamptz, meta jsonb)
           on conflict (event_id) do nothing returning event_id""", sid, vid, rows)
         inserted = {str(r["event_id"]) for r in ins}
     # 只用这次真正写入的事件更新会话（重复上报的事件不能把路线再追加一遍）

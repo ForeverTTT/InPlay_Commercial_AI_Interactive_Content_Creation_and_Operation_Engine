@@ -7,7 +7,7 @@ import type {
 export type { CharacterProfile, GenerationSettings, GraphEdge, GraphNode, Issue, PublishedGraph, StoryBrief, ValidationReport };
 export type Stage = "idea" | "characters" | "characters_locked" | "storyline" | "storyline_confirmed" | "rendered" | "published";
 export type Visibility = "public" | "unlisted" | "delisted";
-export type JobSystem = "intent_characters" | "storyline" | "visual" | "complete_character" | "avatar" | "fill_node" | "render_node" | "treatment";
+export type JobSystem = "intent_characters" | "storyline" | "visual" | "complete_character" | "avatar" | "fill_node" | "render_node" | "treatment" | "report";
 
 export interface JobOut {
   id: string;
@@ -201,4 +201,65 @@ export interface PlayProgress {
   visited_edges: string[];
   sessions: { id: string; started_at: string; status: "playing" | "completed" | "abandoned" | "dropped";
     ending_node: string | null; nodes: number; duration_ms: number | null; rewind: boolean }[];
+}
+
+// —— 知识库（ToB）——
+export type Verdict = "compliant" | "risky" | "violation" | "neutral";
+export interface Citation { chunk_id: string; quote: string; span: number[] | null }
+export interface Assessment { verdict: Verdict; point_id: string | null; rationale: string; chunk_id: string | null; violates_rule?: boolean; locked_by_author?: boolean }
+export interface AnswerRule { match: "keywords" | "exact"; must_include: string[][]; must_not: string[]; exact: string | null }
+export interface Interaction { kind: "input"; prompt: string; answer_rule: AnswerRule; locked_by_author?: boolean }
+
+export interface KnowledgeBase {
+  id: string; name: string; domain: string; status: "empty" | "indexing" | "ready" | "failed";
+  progress: { step?: string; label?: string; done?: number; total?: number }; error: string | null;
+  updated_at: string; documents: number; points: number; used_by: number;
+}
+export interface KbSource { chunk_id: string; doc: string; path: string; lines: [number, number] }
+export interface KbPoint { id: string; title: string; summary: string; kind: string; must_rule: string | null; edited_by_author: boolean; stale: boolean; sources: KbSource[] }
+export interface KbCategory { id: string | null; name: string; description: string; points: KbPoint[] }
+export interface KbDocument { id: string; title: string; lines: number; chars: number; status: string; error: string | null; sections: number; created_at: string }
+export interface KbOutline { kb: KnowledgeBase; documents: KbDocument[]; categories: KbCategory[]; used_by: { story_id: string; title: string; stage: Stage }[] }
+export interface KbChunk { doc: string; path: string; lines: [number, number]; text: string; section_text: string; section_start: number; char_start: number }
+export interface StoryKnowledgeItem { kb_id: string; name?: string; domain?: string; point_ids: string[]; points?: { id: string; title: string; category: string | null }[] }
+
+/** 发布快照里的知识库部分（短编号，不含内部 id） */
+export interface SnapshotKnowledge {
+  domain: string;
+  /** no：知识点编号（如 04·02，和知识库页一致）；summary：白话说明。旧版本发布的故事没有这两项 */
+  points: Record<string, { title: string; category: string; must_rule: string | null; summary?: string; no?: string }>;
+  sources: Record<string, { kb: string; doc: string; path: string; lines: [number, number]; text: string }>;
+}
+export interface SnapshotCite { source: string; quote: string; span: number[] | null }
+export interface SnapshotAssessment { verdict: Verdict; point: string | null; rationale: string; source: string | null }
+
+export interface TrainingPoint {
+  ref: string; title: string; category: string; must_rule: string | null; seen: number; choices: number;
+  correct_rate: number | null; violation_rate: number | null; risky_rate: number | null; avg_think_s: number | null;
+}
+export interface TrainingStats {
+  domain: string;
+  sample: { plays: number; finished: number; completed: number; completion_rate: number | null; gameover_rate: number | null; avg_duration_s: number | null; enough: boolean };
+  categories: { category: string; mastery: number | null; points: TrainingPoint[] }[];
+  verdicts: Record<Verdict, number>;
+  input: { attempts: number; pass_rate: number | null };
+  retry_fix_rate: number | null; retries: number; recovery_rate: number | null; escalations: number;
+  top_mistakes: { option: string; scene: string; rate: number; count: number; verdict: Verdict; rationale: string }[];
+  gameover_reasons: { reason: string; share: number }[];
+  input_misses: { point: string; missing: string; share: number }[];
+  endings: { title: string; type: string | null; share: number }[];
+}
+export interface ReportTextOut {
+  overview: string;
+  weaknesses: { category: string; point: string; evidence: string; diagnosis: string; recommendation: string }[];
+  strengths: string[]; actions: string[];
+}
+export interface TrainingReportOut { stats: TrainingStats | null; text: ReportTextOut | null; fingerprint: string | null; stale: boolean; generated_at: string | null }
+
+/** 试玩草稿的知识库部分：结构和发布快照一样（knowledge + 每个节点、每条边的字段） */
+export interface KnowledgePreview {
+  knowledge: SnapshotKnowledge | null;
+  nodes: Record<string, { points: string[]; citations: SnapshotCite[]; interaction: Interaction | null; is_gameover: boolean;
+    ending_reason: string | null; ending_citation: SnapshotCite | null }>;
+  edges: Record<string, { assessment: SnapshotAssessment | null; quote_source: SnapshotCite | null; condition: "pass" | "fail" | null }>;
 }

@@ -176,6 +176,18 @@ export type ImageUrl = string | null;
 export type Source = "ai" | "user";
 export type X = number;
 export type Y = number;
+export type PointIds = string[];
+export type Citations = {
+  [k: string]: unknown;
+}[];
+export type Interaction = {
+  [k: string]: unknown;
+} | null;
+export type IsGameover = boolean;
+export type EndingReason = string | null;
+export type EndingCitation = {
+  [k: string]: unknown;
+} | null;
 export type Id2 = string;
 export type Key5 = string;
 export type FromNode = string;
@@ -183,6 +195,13 @@ export type ToNode = string;
 export type Label = string;
 export type SortOrder1 = number;
 export type Source1 = "ai" | "user";
+export type Assessment = {
+  [k: string]: unknown;
+} | null;
+export type QuoteRef = {
+  [k: string]: unknown;
+} | null;
+export type Condition = ("pass" | "fail") | null;
 export type StoryId = string;
 export type Revision = number;
 export type Nodes = GraphNode[];
@@ -219,6 +238,13 @@ export type Code =
   | "missing_image"
   | "image_dirty"
   | "moderation_blocked"
+  | "violation_to_good"
+  | "escalation_no_recovery"
+  | "no_compliant_route"
+  | "gameover_no_reason"
+  | "point_uncovered"
+  | "input_edges"
+  | "gameover_count"
   | "node_count_range"
   | "ending_count_range"
   | "depth_range";
@@ -251,13 +277,35 @@ export type CharacterIds1 = string[];
 export type ImageUrl1 = string | null;
 export type IsEnding1 = boolean;
 export type EndingType2 = ("good" | "neutral" | "bad") | null;
+export type Points = string[];
+export type Citations1 = {
+  [k: string]: unknown;
+}[];
+export type Interaction1 = {
+  [k: string]: unknown;
+} | null;
+export type IsGameover1 = boolean;
+export type EndingReason1 = string | null;
+export type EndingCitation1 = {
+  [k: string]: unknown;
+} | null;
 export type Nodes1 = PublishedNode[];
 export type Id5 = string;
 export type From = string;
 export type To = string;
 export type Label1 = string;
 export type SortOrder2 = number;
+export type Assessment1 = {
+  [k: string]: unknown;
+} | null;
+export type QuoteSource = {
+  [k: string]: unknown;
+} | null;
+export type Condition1 = ("pass" | "fail") | null;
 export type Edges1 = PublishedEdge[];
+export type Knowledge = {
+  [k: string]: unknown;
+} | null;
 export type JobId = string;
 export type Revision1 = number | null;
 export type Type = "brief_ready";
@@ -565,6 +613,12 @@ export interface GraphNode {
   image_url?: ImageUrl;
   source?: Source;
   pos?: Point | null;
+  point_ids?: PointIds;
+  citations?: Citations;
+  interaction?: Interaction;
+  is_gameover?: IsGameover;
+  ending_reason?: EndingReason;
+  ending_citation?: EndingCitation;
 }
 /**
  * This interface was referenced by `InPlayContracts`'s JSON-Schema
@@ -605,6 +659,9 @@ export interface GraphEdge {
   label: Label;
   sort_order?: SortOrder1;
   source?: Source1;
+  assessment?: Assessment;
+  quote_ref?: QuoteRef;
+  condition?: Condition;
 }
 /**
  * This interface was referenced by `InPlayContracts`'s JSON-Schema
@@ -657,6 +714,7 @@ export interface PublishedGraph {
   start_node: StartNode;
   nodes: Nodes1;
   edges: Edges1;
+  knowledge?: Knowledge;
 }
 /**
  * This interface was referenced by `InPlayContracts`'s JSON-Schema
@@ -697,6 +755,12 @@ export interface PublishedNode {
   is_ending?: IsEnding1;
   ending_type?: EndingType2;
   pos: Point;
+  points?: Points;
+  citations?: Citations1;
+  interaction?: Interaction1;
+  is_gameover?: IsGameover1;
+  ending_reason?: EndingReason1;
+  ending_citation?: EndingCitation1;
 }
 /**
  * This interface was referenced by `InPlayContracts`'s JSON-Schema
@@ -708,6 +772,9 @@ export interface PublishedEdge {
   to: To;
   label: Label1;
   sort_order?: SortOrder2;
+  assessment?: Assessment1;
+  quote_source?: QuoteSource;
+  condition?: Condition1;
 }
 /**
  * This interface was referenced by `InPlayContracts`'s JSON-Schema

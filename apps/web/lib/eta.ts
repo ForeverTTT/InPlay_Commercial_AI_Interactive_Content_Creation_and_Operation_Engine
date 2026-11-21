@@ -13,7 +13,7 @@ export type Ctx = { acts: number; scenes: number; characters: number; avatarsRea
 const IMAGE_PARALLEL = 10; // 和后端 OpenAI 默认的生图并发一致（IMAGE_MAX_CONCURRENCY）
 const SCENE_PARALLEL = 6;
 /** 单项任务的经验耗时（秒） */
-export const FAST_SECS: Record<string, number> = { avatar: 18, render_node: 22, fill_node: 15, complete_character: 6, treatment: 30 };
+export const FAST_SECS: Record<string, number> = { avatar: 18, render_node: 22, fill_node: 15, complete_character: 6, treatment: 30, report: 18 };
 
 const sec = (ms: number) => Math.max(0, ms / 1000);
 

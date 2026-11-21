@@ -127,11 +127,14 @@ def depth_range(graph: StoryGraph) -> tuple[int, int] | None:
 
 
 def validate(graph: StoryGraph, characters: Iterable[str], mode: Mode,
-             settings: GenerationSettings | None = None, strict_scale: bool = False) -> ValidationReport:
+             settings: GenerationSettings | None = None, strict_scale: bool = False,
+             knowledge: Iterable[str] | None = None) -> ValidationReport:
     """settings：作者的生成参数，规模类警告（节点数、结局数、步数）按它的范围；不给就用默认值。错误类规则不变。
 
     strict_scale：AI 生成故事线时用。节点数、结局数超过上限算错误（会触发修复和硬裁剪）；
-    作者手动编辑时不传，超出只是警告，不拦作者。"""
+    作者手动编辑时不传，超出只是警告，不拦作者。
+
+    knowledge：知识库模式下这个故事选中的知识点 id，加上第 6.3 节的结构规则；出局结局不占结局名额（但计入场景数）。"""
     chars = set(characters)
     nodes = {n.id: n for n in graph.nodes}
     issues: list[Issue] = []
@@ -170,6 +173,7 @@ def validate(graph: StoryGraph, characters: Iterable[str], mode: Mode,
         for e in _valid_edges(graph):
             out_deg[e.from_node] += 1
         endings = [n for n in graph.nodes if n.is_ending]
+        story_endings = [n for n in endings if not n.is_gameover]  # 出局结局不占作者设定的结局名额
         for n in graph.nodes:
             od = out_deg.get(n.id, 0)
             if n.is_ending:
@@ -197,10 +201,13 @@ def validate(graph: StoryGraph, characters: Iterable[str], mode: Mode,
         elif not lo <= len(graph.nodes) <= hi:
             add("node_count_range", None, f"建议 {lo}–{hi} 个节点，现在有 {len(graph.nodes)} 个", "warn")
         lo, hi = g.endings
-        if strict_scale and len(endings) > hi:
-            add("ending_count_range", None, f"结局最多 {hi} 个，现在有 {len(endings)} 个，需要合并 {len(endings) - hi} 个")
-        elif not lo <= len(endings) <= hi:
-            add("ending_count_range", None, f"建议 {lo}–{hi} 个结局，现在有 {len(endings)} 个", "warn")
+        if strict_scale and len(story_endings) > hi:
+            add("ending_count_range", None,
+                f"结局最多 {hi} 个，现在有 {len(story_endings)} 个，需要合并 {len(story_endings) - hi} 个")
+        elif not lo <= len(story_endings) <= hi:
+            add("ending_count_range", None, f"建议 {lo}–{hi} 个结局，现在有 {len(story_endings)} 个", "warn")
+        if knowledge is not None:
+            issues += knowledge_issues(graph, list(knowledge))
         dr = depth_range(graph)
         lo, hi = g.depth
         if dr is not None and (dr[0] < lo or dr[1] > hi):
@@ -218,3 +225,65 @@ def validate(graph: StoryGraph, characters: Iterable[str], mode: Mode,
                 add("missing_image", n.id, f"「{n.title}」还没有画面")
 
     return ValidationReport(ok=not any(i.severity == "error" for i in issues), issues=issues)
+
+
+def _no_violation_reach(graph: StoryGraph, start: str, good) -> bool:
+    """从 start 出发、不走任何违规选项，能不能走到满足 good 的节点。"""
+    nodes = {n.id: n for n in graph.nodes}
+    succ: dict[str, list[str]] = defaultdict(list)
+    for e in _valid_edges(graph):
+        if (e.assessment or {}).get("verdict") != "violation":
+            succ[e.from_node].append(e.to_node)
+    seen, q = {start}, deque([start])
+    while q:
+        u = q.popleft()
+        if u in nodes and good(nodes[u]):
+            return True
+        for v in succ.get(u, []):
+            if v not in seen:
+                seen.add(v)
+                q.append(v)
+    return False
+
+
+def knowledge_issues(graph: StoryGraph, point_ids: list[str]) -> list[Issue]:
+    """知识库模式的结构规则（ToB 技术设计 6.3）。"""
+    nodes = {n.id: n for n in graph.nodes}
+    issues: list[Issue] = []
+
+    def add(code, target, message, severity="error"):
+        issues.append(Issue(code=code, severity=severity, target=target, message=message))
+
+    edges = _valid_edges(graph)
+    for e in edges:
+        a = e.assessment or {}
+        to = nodes.get(e.to_node)
+        if to is None or a.get("verdict") != "violation":
+            continue
+        if to.is_ending and to.ending_type == "good":
+            add("violation_to_good", e.id, f"违规选项「{e.label}」直接通向好结局「{to.title}」")
+        elif not to.is_ending and not _no_violation_reach(graph, to.id, lambda n: n.is_ending and not n.is_gameover):
+            add("escalation_no_recovery", e.id, f"选了违规的「{e.label}」之后没有任何补救的路线")
+    starts = [n for n in graph.nodes if n.is_start]
+    if starts and any(n.is_ending and n.ending_type == "good" for n in graph.nodes) and             not _no_violation_reach(graph, starts[0].id, lambda n: n.is_ending and n.ending_type == "good"):
+        add("no_compliant_route", None, "没有一条全程合规的路线能走到好结局")
+    for n in graph.nodes:
+        if n.is_gameover and n.content_status == "ready" and (not n.ending_reason or not n.ending_citation):
+            add("gameover_no_reason", n.id, f"出局结局「{n.title}」缺少出局原因或原文出处")
+    covered = {p for n in graph.nodes for p in n.point_ids}
+    assessed = {(e.assessment or {}).get("point_id") for e in edges} |                {p for n in graph.nodes if n.interaction for p in n.point_ids}
+    missing = [pid for pid in point_ids if pid not in covered or pid not in assessed]
+    if missing:
+        add("point_uncovered", None, f"有 {len(missing)} 个选中的知识点没有在故事里被考查到")
+    out_by: dict[str, list] = defaultdict(list)
+    for e in edges:
+        out_by[e.from_node].append(e)
+    for n in graph.nodes:
+        if n.interaction and not n.is_ending:
+            conds = sorted(e.condition or "" for e in out_by.get(n.id, []))
+            if conds != ["fail", "pass"]:
+                add("input_edges", n.id, f"填写题「{n.title}」需要恰好两条出边：答对、答错")
+    gameovers = sum(1 for n in graph.nodes if n.is_gameover)
+    if gameovers > max(1, len(assessed - {None})):
+        add("gameover_count", None, f"出局结局有 {gameovers} 个，比被考查的知识点还多", "warn")
+    return issues

@@ -39,6 +39,31 @@ from .events import (
     TreatmentReady,
 )
 from .graph import GraphChunk, GraphEdge, GraphNode, GraphPatch, PatchOp, Point, SkeletonEdge, SkeletonNode, StoryGraph
+from .knowledge import (
+    AnswerRule,
+    Assessment,
+    CandidatePoint,
+    CandidatePoints,
+    Citation,
+    Interaction,
+    KAssessmentOut,
+    KChunk,
+    KCitationOut,
+    KGraphChunk,
+    KInteractionOut,
+    KnowledgePlanItem,
+    KPlotOutline,
+    KPoint,
+    KSceneContent,
+    KSkeletonEdge,
+    KSkeletonNode,
+    PointGroup,
+    PointGroups,
+    ReportText,
+    StoryKnowledge,
+    Verdict,
+    Weakness,
+)
 from .limits import Limits
 from .plot import Act, Beat, BranchPoint, EndingPlan, PlotOutline
 from .published import PublishedCharacter, PublishedEdge, PublishedGraph, PublishedNode, PublishedStory

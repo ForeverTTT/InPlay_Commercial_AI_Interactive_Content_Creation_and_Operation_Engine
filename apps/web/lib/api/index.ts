@@ -2,6 +2,7 @@
 import type {
   CharacterProfile, CommunityCard, DraftSnapshot, EdgeRow, GenerationSettings, GraphEdge, GraphNode, JobOut, MapData, MyJob, MyPlay, MyStory,
   NodeRow, Overview, Playable, PlayProgress, PublishCheck, Range, StoryDetail, Summary, ValidationReport, VersionOut, Visibility,
+  Interaction, KbChunk, KbDocument, KbOutline, KnowledgeBase, KnowledgePreview, StoryKnowledgeItem, TrainingReportOut, Verdict,
 } from "../types";
 import { api, beacon } from "./client";
 
@@ -35,8 +36,9 @@ export const me = {
 };
 
 export const stories = {
-  create: (idea: string, settings?: GenerationSettings) =>
-    api<{ story: { id: string; idea: string }; job: JobOut }>("/stories", { method: "POST", json: { idea, settings } }),
+  create: (idea: string, settings?: GenerationSettings, knowledge?: StoryKnowledgeItem[]) =>
+    api<{ story: { id: string; idea: string }; job: JobOut }>("/stories", {
+      method: "POST", json: { idea, settings, knowledge: knowledge?.length ? { items: knowledge.map(({ kb_id, point_ids }) => ({ kb_id, point_ids })) } : undefined } }),
   /** 生成参数：随时可改，从下一次生成开始生效 */
   putSettings: (id: string, settings: GenerationSettings) => api<StoryDetail>(`/stories/${id}/settings`, { method: "PUT", json: { settings } }),
   /** 文字版故事：作者修改 / 按当前角色重写 */
@@ -135,4 +137,34 @@ export const analytics = {
   edgeTrend: (sid: string, eid: string, f: F) => api<{ days: { date: string; choices: number }[] }>(`/analytics/stories/${sid}/edges/${eid}/trend${q(f)}`),
   nodes: (sid: string, f: F) => api<NodeRow[]>(`/analytics/stories/${sid}/nodes${q(f)}`),
   map: (sid: string, f: F) => api<MapData>(`/analytics/stories/${sid}/map${q(f)}`),
+};
+
+/** 私有知识库（ToB）：挂在作者账号下，制作故事时作者自己选引入哪些 */
+export const kb = {
+  list: () => api<KnowledgeBase[]>("/kb"),
+  create: (name: string, domain: string) => api<KnowledgeBase>("/kb", { method: "POST", json: { name, domain } }),
+  get: (id: string) => api<KnowledgeBase>(`/kb/${id}`),
+  patch: (id: string, body: { name?: string; domain?: string }) => api<KnowledgeBase>(`/kb/${id}`, { method: "PATCH", json: body }),
+  remove: (id: string, force = false) => api<void>(`/kb/${id}${q({ force: force ? "true" : undefined })}`, { method: "DELETE" }),
+  upload: (id: string, filename: string, data: string) =>
+    api<{ document: KbDocument; duplicate: boolean; kb: KnowledgeBase }>(`/kb/${id}/documents`, { method: "POST", json: { filename, data } }),
+  removeDocument: (did: string) => api<{ kb: KnowledgeBase }>(`/kb/documents/${did}`, { method: "DELETE" }),
+  reindex: (id: string) => api<KnowledgeBase>(`/kb/${id}/reindex`, { method: "POST" }),
+  outline: (id: string) => api<KbOutline>(`/kb/${id}/outline`),
+  patchCategory: (cid: string, body: { name?: string; description?: string; sort?: number }) =>
+    api<{ id: string; name: string }>(`/kb/categories/${cid}`, { method: "PATCH", json: body }),
+  patchPoint: (pid: string, body: { title?: string; summary?: string; kind?: string; must_rule?: string; category_id?: string; merge_into?: string }) =>
+    api<{ id: string }>(`/kb/points/${pid}`, { method: "PATCH", json: body }),
+  chunk: (cid: string) => api<KbChunk>(`/kb/chunks/${cid}`),
+  story: (sid: string) => api<{ items: StoryKnowledgeItem[] }>(`/stories/${sid}/knowledge`),
+  /** 试玩草稿：和发布快照同样的知识库部分 */
+  preview: (sid: string) => api<KnowledgePreview>(`/stories/${sid}/knowledge/preview`),
+  putStory: (sid: string, items: StoryKnowledgeItem[]) =>
+    api<{ items: StoryKnowledgeItem[] }>(`/stories/${sid}/knowledge`, { method: "PUT", json: { items: items.map(({ kb_id, point_ids }) => ({ kb_id, point_ids })) } }),
+  assessment: (eid: string, body: { verdict: Verdict; rationale?: string; lock?: boolean }) =>
+    api<{ edge: GraphEdge; revision: number }>(`/edges/${eid}/assessment`, { method: "PATCH", json: body }),
+  interaction: (nid: string, interaction: Interaction | null, lock = true) =>
+    api<{ node: GraphNode; revision: number }>(`/nodes/${nid}/interaction`, { method: "PATCH", json: { interaction, lock } }),
+  report: (sid: string, f: F) => api<TrainingReportOut>(`/analytics/stories/${sid}/report${q(f)}`),
+  regenerateReport: (sid: string, f: F) => api<{ job: JobOut }>(`/analytics/stories/${sid}/report/regenerate${q(f)}`, { method: "POST" }),
 };

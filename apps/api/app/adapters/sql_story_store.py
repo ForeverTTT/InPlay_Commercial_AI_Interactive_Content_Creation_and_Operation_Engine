@@ -23,7 +23,7 @@ from inplay_engine.contracts import (
 from inplay_engine.ports import CallRecord
 from inplay_engine.tools.patch import apply_patch, skeleton_to_node, unique_key
 
-from ..db.models import CHAR_JSON, NODE_JSON, character_from, node_from
+from ..db.models import CHAR_JSON, EDGE_JSON, NODE_JSON, character_from, edge_from, node_from
 from ..db.repos import graph as graph_repo
 from ..db.repos.graph import BUMP, diff_sql, edge_payload, new_uuid, node_payload
 
@@ -162,6 +162,29 @@ class SqlStoryStore:
                                          removed_node_ids=res.removed_node_ids, removed_edge_ids=res.removed_edge_ids,
                                          updated_nodes=res.updated_nodes)
         return res
+
+    async def set_knowledge(self, story_id, nodes: list[dict], edges: list[dict]):
+        """知识库模式：更新节点的知识点、引文、填写题、出局原因，和出边的判定、原话出处、条件（只改给出的键）。"""
+        row = await self.pool.fetchrow(f"""
+          with un as (update nodes n set
+              point_ids = case when x.d ? 'point_ids'
+                               then array(select jsonb_array_elements_text(x.d->'point_ids'))::uuid[] else n.point_ids end,
+              citations = case when x.d ? 'citations' then x.d->'citations' else n.citations end,
+              interaction = case when x.d ? 'interaction' then nullif(x.d->'interaction', 'null'::jsonb) else n.interaction end,
+              ending_reason = case when x.d ? 'ending_reason' then x.d->>'ending_reason' else n.ending_reason end,
+              ending_citation = case when x.d ? 'ending_citation' then nullif(x.d->'ending_citation', 'null'::jsonb)
+                                     else n.ending_citation end
+            from jsonb_array_elements($2::jsonb) as x(d) where n.id = (x.d->>'id')::uuid and n.story_id = $1 returning n.*),
+          ue as (update edges e set
+              assessment = case when x.d ? 'assessment' then nullif(x.d->'assessment', 'null'::jsonb) else e.assessment end,
+              quote_ref = case when x.d ? 'quote_ref' then nullif(x.d->'quote_ref', 'null'::jsonb) else e.quote_ref end,
+              condition = case when x.d ? 'condition' then x.d->>'condition' else e.condition end
+            from jsonb_array_elements($3::jsonb) as x(d) where e.id = (x.d->>'id')::uuid and e.story_id = $1 returning e.*),
+          b as (update stories set revision = revision + 1 where id = $1 returning revision)
+          select (select revision from b) as revision,
+            coalesce((select json_agg({NODE_JSON}) from un n), '[]') as nodes,
+            coalesce((select json_agg({EDGE_JSON}) from ue e), '[]') as edges""", story_id, nodes, edges)
+        return [node_from(n) for n in row["nodes"]], [edge_from(e) for e in row["edges"]], row["revision"]
 
     async def save_outline(self, story_id, outline: PlotOutline, brief_version):
         return await self.pool.fetchval("""

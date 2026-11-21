@@ -76,6 +76,77 @@ def _fallback_positions(graph: StoryGraph) -> dict[str, tuple[float, float]]:
     return pos
 
 
+async def knowledge_snapshot(pool, graph: StoryGraph, story_id: str) -> tuple[dict | None, dict, dict]:
+    """快照里的知识库部分（ToB 技术设计 8.1）：只存被引用段落的原文，用短编号（p1 / s1），不暴露知识库内部 id。
+    返回 (knowledge, 节点字段, 出边字段)；没有用到知识库时 knowledge 为 None。"""
+    pids = list(dict.fromkeys([p for n in graph.nodes for p in n.point_ids] +
+                              [(e.assessment or {}).get("point_id") for e in graph.edges if (e.assessment or {}).get("point_id")]))
+    cids: list[str] = []
+    for n in graph.nodes:
+        cids += [c["chunk_id"] for c in n.citations if c.get("chunk_id")]
+        if n.ending_citation and n.ending_citation.get("chunk_id"):
+            cids.append(n.ending_citation["chunk_id"])
+    for e in graph.edges:
+        for c in ((e.assessment or {}).get("chunk_id"), (e.quote_ref or {}).get("chunk_id")):
+            if c:
+                cids.append(c)
+    cids = list(dict.fromkeys(cids))
+    if not pids and not cids:
+        return None, {}, {}
+    # 知识点编号（如 04·02）和知识库页一致：分类按 sort、name 排第几个（未分类排最后），分类内按创建时间排第几个
+    prow = await pool.fetch("""
+      with kbs as (select distinct kb_id from kb_points where id = any($1::uuid[])),
+      cats as (select c.id, c.kb_id, c.name, row_number() over (partition by c.kb_id order by c.sort, c.name) as ci
+               from kb_categories c where c.kb_id in (select kb_id from kbs)),
+      ncat as (select kb_id, count(*) as n from cats group by kb_id),
+      pts as (select p.*, row_number() over (partition by p.kb_id, p.category_id order by p.created_at, p.id) as pi
+              from kb_points p where p.kb_id in (select kb_id from kbs))
+      select p.id, p.title, p.summary, p.must_rule, coalesce(c.name, '') as category,
+             coalesce(c.ci, coalesce(n.n, 0) + 1) as ci, p.pi
+      from pts p left join cats c on c.id = p.category_id left join ncat n on n.kb_id = p.kb_id
+      where p.id = any($1::uuid[])""", pids)
+    crow = await pool.fetch("""select c.id, c.text, c.line_start, c.line_end, c.char_start, s.heading_path, d.title as doc,
+                                 k.name as kb from kb_chunks c join kb_sections s on s.id = c.section_id
+                               join kb_documents d on d.id = s.doc_id join knowledge_bases k on k.id = d.kb_id
+                               where c.id = any($1::uuid[])""", cids)
+    pref = {str(r["id"]): f"p{i}" for i, r in enumerate(prow, 1)}
+    cref = {str(r["id"]): f"s{i}" for i, r in enumerate(crow, 1)}
+    cstart = {str(r["id"]): r["char_start"] for r in crow}
+    domain = await pool.fetchval("""select string_agg(distinct coalesce(nullif(k.domain, ''), k.name), '、')
+                                    from story_kbs sk join knowledge_bases k on k.id = sk.kb_id where sk.story_id = $1""",
+                                 story_id) or ""
+    knowledge = {
+        "domain": domain,
+        "points": {pref[str(r["id"])]: {"title": r["title"], "category": r["category"], "must_rule": r["must_rule"],
+                                        "summary": r["summary"], "no": f"{r['ci']:02d}·{r['pi']:02d}"}
+                   for r in prow},
+        "sources": {cref[str(r["id"])]: {"kb": r["kb"], "doc": r["doc"], "path": r["heading_path"],
+                                          "lines": [r["line_start"], r["line_end"]], "text": r["text"]} for r in crow},
+    }
+
+    def cite(c: dict | None) -> dict | None:
+        if not c or c.get("chunk_id") not in cref:
+            return None
+        base = cstart[c["chunk_id"]]
+        span = [c["span"][0] - base, c["span"][1] - base] if c.get("span") else None  # 快照里是段落内的位置
+        return {"source": cref[c["chunk_id"]], "quote": c.get("quote", ""), "span": span}
+
+    node_fields = {n.id: {"points": [pref[p] for p in n.point_ids if p in pref],
+                          "citations": [x for x in (cite(c) for c in n.citations) if x],
+                          "interaction": n.interaction, "is_gameover": n.is_gameover,
+                          "ending_reason": n.ending_reason, "ending_citation": cite(n.ending_citation)}
+                   for n in graph.nodes}
+    edge_fields = {}
+    for e in graph.edges:
+        a = e.assessment or {}
+        edge_fields[e.id] = {
+            "assessment": {"verdict": a["verdict"], "point": pref.get(a.get("point_id") or ""),
+                           "rationale": a.get("rationale") or "", "source": cref.get(a.get("chunk_id") or "")}
+            if a.get("verdict") else None,
+            "quote_source": cite(e.quote_ref), "condition": e.condition}
+    return knowledge, node_fields, edge_fields
+
+
 async def publish(pool, story, req, public_origin: str, *, skip_moderation: bool = False) -> dict:
     sid = str(story["id"])
     store, graph, bible, brief = await _load(pool, sid)
@@ -108,6 +179,7 @@ async def publish(pool, story, req, public_origin: str, *, skip_moderation: bool
     start = next(n for n in graph.nodes if n.is_start)
     dr = graph_rules.depth_range(graph) or (4, 4)
     minutes = max(3, round((dr[0] + dr[1]) / 2 * 0.9 + 1))
+    knowledge, kn_nodes, kn_edges = await knowledge_snapshot(pool, graph, sid)
     snapshot = PublishedGraph(
         story=PublishedStory(title=req.title.strip(), logline=req.logline.strip(), tone=brief.tone if brief else "",
                              genre=brief.genre if brief else "", tagline=brief.tagline_en if brief else "",
@@ -120,10 +192,13 @@ async def publish(pool, story, req, public_origin: str, *, skip_moderation: bool
                              character_ids=n.character_ids, image_url=n.image_url, is_ending=n.is_ending,
                              ending_type=n.ending_type,
                              pos={"x": n.pos.x, "y": n.pos.y} if n.pos else
-                             dict(zip(("x", "y"), given.get(n.id) or fallback.get(n.id, (0.0, 0.0)))))
+                             dict(zip(("x", "y"), given.get(n.id) or fallback.get(n.id, (0.0, 0.0)))),
+                             **kn_nodes.get(n.id, {}))
                for n in graph.nodes],
-        edges=[PublishedEdge(id=e.id, **{"from": e.from_node}, to=e.to_node, label=e.label, sort_order=e.sort_order)
+        edges=[PublishedEdge(id=e.id, **{"from": e.from_node}, to=e.to_node, label=e.label, sort_order=e.sort_order,
+                             **kn_edges.get(e.id, {}))
                for e in graph.edges],
+        knowledge=knowledge,
     )
     checks = {"report": report.model_dump(mode="json"), "moderation": {"ok": mod.ok, "reasons": mod.reasons},
               "stats": {"depth_min": dr[0], "depth_max": dr[1], "minutes": minutes}}
@@ -150,12 +225,13 @@ async def publish(pool, story, req, public_origin: str, *, skip_moderation: bool
                       where id = $1)
               select * from nv""",
                 sid, snapshot.model_dump(mode="json", by_alias=True), req.title.strip(), req.logline.strip(), cover_asset,
-                cover.image_url, rev, checks, len(graph.nodes), sum(1 for n in graph.nodes if n.is_ending),
+                cover.image_url, rev, checks, len(graph.nodes), sum(1 for n in graph.nodes if n.is_ending and not n.is_gameover),
                 req.visibility)
     # 发布成功页（首映）直接用：封面、片名、规模，不用再查一次版本列表
     return {"id": str(row["id"]), "version_no": row["version_no"], "published_at": row["published_at"].isoformat(),
             "share_url": f"{public_origin}/play/{sid}?src=link", "title": req.title.strip(), "cover_url": cover.image_url,
-            "node_count": len(graph.nodes), "ending_count": sum(1 for n in graph.nodes if n.is_ending), "is_current": True}
+            "node_count": len(graph.nodes), "ending_count": sum(1 for n in graph.nodes if n.is_ending and not n.is_gameover),
+            "is_current": True}
 
 
 async def versions(pool, story_id: str) -> list[dict]:

@@ -36,10 +36,30 @@ def unique_key(key: str, used: set[str]) -> str:
 
 
 def skeleton_to_node(s: SkeletonNode, node_id: str, key: str, chars: set[str]) -> GraphNode:
+    # 知识库模式的骨架（KSkeletonNode）：point_refs 在插入前已经换成知识点 id（见 systems/knowledge/story.py）
+    gameover = bool(getattr(s, "is_gameover", False))
+    is_input = getattr(s, "interaction_kind", "choice") == "input" and not s.is_ending and not gameover
     return GraphNode(id=node_id, key=key, title=s.title[:30], summary=s.summary, act_ref=s.act_ref,
                      beat_ref=s.beat_ref or None, character_ids=[c for c in s.character_ids if c in chars],
-                     is_ending=s.is_ending, ending_type=(s.ending_type or "neutral") if s.is_ending else None,
-                     content_status="empty", image_status="none", source="ai")
+                     is_ending=s.is_ending or gameover,
+                     ending_type=("bad" if gameover else (s.ending_type or "neutral")) if (s.is_ending or gameover) else None,
+                     content_status="empty", image_status="none", source="ai",
+                     point_ids=list(getattr(s, "point_refs", []) or []), is_gameover=gameover,
+                     interaction={"kind": "input", "prompt": "", "answer_rule": {"match": "keywords", "must_include": [],
+                                                                                 "must_not": [], "exact": None},
+                                  "locked_by_author": False} if is_input else None)
+
+
+def edge_extra(e) -> dict:
+    """知识库模式的骨架边（KSkeletonEdge）带的判定提示和填写题条件。"""
+    out: dict = {}
+    hint = getattr(e, "verdict_hint", None)
+    if hint:
+        out["assessment"] = {"verdict": hint, "point_id": getattr(e, "point_ref", None), "rationale": "",
+                             "chunk_id": None, "violates_rule": False, "locked_by_author": False}
+    if getattr(e, "condition", None) in ("pass", "fail"):
+        out["condition"] = e.condition
+    return out
 
 
 def apply_patch(graph: StoryGraph, patch: GraphPatch, key_map: dict[str, str], new_id: Callable[[], str],
@@ -71,7 +91,7 @@ def apply_patch(graph: StoryGraph, patch: GraphPatch, key_map: dict[str, str], n
         else:
             res.removed_edge_ids.append(e.id)
 
-    def add_edge(a: str, b: str, label: str) -> None:
+    def add_edge(a: str, b: str, label: str, extra: dict | None = None) -> None:
         if not a or not b or a == b:
             return
         if any(e.from_node == a and e.to_node == b for e in g.edges):
@@ -84,7 +104,7 @@ def apply_patch(graph: StoryGraph, patch: GraphPatch, key_map: dict[str, str], n
         k = unique_key(f"x{len(used_edge_keys) + 1}", used_edge_keys)
         used_edge_keys.add(k)
         e = GraphEdge(id=new_id(), key=k, from_node=a, to_node=b, label=label[:40] or "继续",
-                      sort_order=sum(1 for x in g.edges if x.from_node == a))
+                      sort_order=sum(1 for x in g.edges if x.from_node == a), **(extra or {}))
         g.edges.append(e)
         res.added_edges.append(e)
 
@@ -97,7 +117,8 @@ def apply_patch(graph: StoryGraph, patch: GraphPatch, key_map: dict[str, str], n
             g.nodes.append(n)
             res.added_nodes.append(n)
         elif op.op == "add_edge" and op.edge:
-            add_edge(_resolve(op.edge.from_key, key_map, g), _resolve(op.edge.to_key, key_map, g), op.edge.label)
+            add_edge(_resolve(op.edge.from_key, key_map, g), _resolve(op.edge.to_key, key_map, g), op.edge.label,
+                     edge_extra(op.edge))
         elif op.op == "remove_edge":
             e = find_edge(op.target_key) or (find_edge(f"{op.edge.from_key}->{op.edge.to_key}") if op.edge else None)
             if e:
@@ -110,8 +131,9 @@ def apply_patch(graph: StoryGraph, patch: GraphPatch, key_map: dict[str, str], n
                 rest = StoryGraph(story_id=g.story_id, nodes=g.nodes, edges=[x for x in g.edges if x is not e])
                 if not graph_rules.would_create_cycle(rest, e.from_node, nb):
                     a, label = e.from_node, e.label
+                    extra = {k: getattr(e, k) for k in ("assessment", "quote_ref", "condition") if getattr(e, k)}
                     remove_edge(e)
-                    add_edge(a, nb, label)
+                    add_edge(a, nb, label, extra)
         elif op.op == "set_ending":
             nid = _resolve(op.target_key, key_map, g)
             n = next((x for x in g.nodes if x.id == nid), None)

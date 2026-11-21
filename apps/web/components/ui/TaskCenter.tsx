@@ -11,11 +11,11 @@ import type { MyJob } from "@/lib/types";
 
 export const JOB_LABEL: Record<string, string> = {
   intent_characters: "角色和文字版故事", storyline: "故事线", visual: "画面", treatment: "文字版故事", fill_node: "续写一段",
-  render_node: "重绘一张图", avatar: "重画头像", complete_character: "补全角色",
+  render_node: "重绘一张图", avatar: "重画头像", complete_character: "补全角色", report: "培训报告分析",
 };
 const DONE_TEXT: Record<string, string> = {
   intent_characters: "角色和文字版故事已就绪，去看看", storyline: "故事线已生成，可以试玩和确认了", visual: "画面全部完成，可以发布了",
-  treatment: "文字版故事已重写",
+  treatment: "文字版故事已重写", report: "培训报告的分析文字已生成",
 };
 const ACTIVE = ["queued", "running"];
 

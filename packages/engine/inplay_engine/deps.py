@@ -8,8 +8,9 @@ from typing import Any
 
 from langchain_core.runnables import RunnableConfig
 
-from .contracts import GenerationSettings, Progress
+from .contracts import GenerationSettings, Progress, StoryKnowledge
 from .llm import CostLedger, LLMSettings, StructuredCaller
+from .llm.embed import Embedder
 from .orchestrator.flags import FeatureFlags
 from .ports import AssetStore, Clock, EventSink, JobCancelled, StoryStore, SystemClock
 from .tools.image import ImageClient
@@ -39,6 +40,12 @@ class EngineDeps:
     on_act_built: Callable[[int], Awaitable[None]] | None = None
     # 参考头像的缓存（asset_id → (类型, 数据)）：同一个任务里每张头像只从数据库读一次
     ref_cache: dict[str, tuple[str, bytes]] = field(default_factory=dict)
+    # 知识库模式（ToB）：worker 从 story_kbs 读出这个故事选中的知识点和来源段落；None = 普通故事，所有新增逻辑都不执行
+    knowledge: StoryKnowledge | None = None
+    embedder: Embedder | None = None
+
+    def kb_text(self, level: str) -> str:
+        return self.knowledge.text(level) if self.knowledge else ""
 
     def event(self, cls, **kw) -> Any:
         return cls(job_id=self.job_id, **kw)

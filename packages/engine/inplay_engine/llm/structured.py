@@ -180,10 +180,14 @@ class StructuredCaller:
         schema_text = json.dumps(js, ensure_ascii=False)
         msgs = [dict(m) for m in messages]
         hint = ("\n\n只输出一个 JSON 对象，不要输出任何解释或 Markdown。JSON 必须符合下面的 JSON Schema：\n" + schema_text)
-        if msgs and msgs[0]["role"] == "system":
-            msgs[0]["content"] += hint
-        else:
-            msgs.insert(0, {"role": "system", "content": hint.strip()})
+
+        def add_schema_hint() -> None:
+            # 结构化输出（json_schema）可用时 schema 已经随 response_format 发送，不再重复拼进提示词（省 token，
+            # ToB 技术设计 12.2 第 8 条）；服务商不支持 json_schema、退回 json_object 时才拼
+            if msgs and msgs[0]["role"] == "system":
+                msgs[0]["content"] += hint
+            else:
+                msgs.insert(0, {"role": "system", "content": hint.strip()})
         response_format: dict[str, Any] = {
             "type": "json_schema",
             "json_schema": {"name": schema.__name__, "schema": js, "strict": False},
@@ -218,6 +222,7 @@ class StructuredCaller:
                 if response_format["type"] == "json_schema":
                     log.warning("%s: json_schema rejected (%s), fall back to json_object", agent_node, e)
                     response_format = {"type": "json_object"}
+                    add_schema_hint()
                     continue
                 await self._record(agent_node, role, 0, 0, 0, t0, False, str(e)[:500])
                 raise StructuredOutputError(f"模型请求被拒绝：{e}") from e

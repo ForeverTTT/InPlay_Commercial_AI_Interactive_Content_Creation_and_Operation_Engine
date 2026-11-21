@@ -437,3 +437,11 @@ html.theme-switching *::after {
 .publish-sheen { background: linear-gradient(90deg, transparent, rgba(255, 236, 190, 0.55), transparent); animation: publish-sheen 1.4s ease-in-out infinite; }
 @keyframes publish-sheen { from { left: -6rem; } to { left: 100%; } }
 @media (prefers-reduced-motion: reduce) { .publish-sheen { animation: none; display: none; } }
+
+/* 培训报告打印（ToB）：只打印报告正文，隐藏顶栏、横幅、分页和按钮 */
+@media print {
+  header.sticky, header.fixed, [role="tablist"], .print\:hidden { display: none !important; }
+  body:has(.print-report) header.relative { display: none !important; }
+  .print-report { color: #111; }
+  .break-inside-avoid { break-inside: avoid; }
+}

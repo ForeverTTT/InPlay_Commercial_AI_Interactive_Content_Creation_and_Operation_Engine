@@ -1,5 +1,5 @@
 """发布快照，即 story_versions.graph_json（工程架构设计 5.7）。"""
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -37,6 +37,13 @@ class PublishedNode(BaseModel):
     is_ending: bool = False
     ending_type: EndingType | None = None
     pos: Point
+    # 知识库模式：快照里只用短编号（p1 / s1），不暴露知识库内部 id
+    points: list[str] = Field(default_factory=list)
+    citations: list[dict[str, Any]] = Field(default_factory=list)  # [{source, quote, span}]
+    interaction: dict[str, Any] | None = None
+    is_gameover: bool = False
+    ending_reason: str | None = None
+    ending_citation: dict[str, Any] | None = None
 
 
 class PublishedEdge(BaseModel):
@@ -47,6 +54,9 @@ class PublishedEdge(BaseModel):
     to: str
     label: str
     sort_order: int = 0
+    assessment: dict[str, Any] | None = None  # {verdict, point, rationale, source}
+    quote_source: dict[str, Any] | None = None  # {source, quote}
+    condition: Literal["pass", "fail"] | None = None
 
 
 class PublishedGraph(BaseModel):
@@ -56,3 +66,4 @@ class PublishedGraph(BaseModel):
     start_node: str
     nodes: list[PublishedNode]
     edges: list[PublishedEdge]
+    knowledge: dict[str, Any] | None = None  # {domain, points: {p1: {...}}, sources: {s1: {...}}}

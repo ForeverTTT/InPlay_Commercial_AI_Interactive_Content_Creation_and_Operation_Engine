@@ -50,6 +50,7 @@ export function TopBar({ overlay = false }: { overlay?: boolean; solid?: boolean
   }, [overlay]);
   const floating = overlay && !scrolled;
   const onDash = path?.startsWith("/dashboard") ?? false;
+  const onKb = path?.startsWith("/knowledge") ?? false;
   const onHome = path === "/";
   // 首页滚动位置：创作台占住屏幕中线时高亮"创作"
   const [section, setSection] = useState<"discover" | "create">("discover");
@@ -84,6 +85,7 @@ export function TopBar({ overlay = false }: { overlay?: boolean; solid?: boolean
           <NavLink href="/" active={onHome && section === "discover"} onClick={glide("top")}>发现</NavLink>
           <NavLink href="/#create" active={onHome && section === "create"} onClick={glide("create")}>创作</NavLink>
           <NavLink href={user ? "/dashboard" : "/login?next=%2Fdashboard"} active={onDash}>看板</NavLink>
+          {user && <NavLink href="/knowledge" active={onKb}>知识库</NavLink>}
           <button type="button" aria-haspopup="dialog" aria-expanded={about} onClick={() => setAbout(true)}
             className={navClass(about)} style={navStyle}>
             关于

@@ -11,6 +11,15 @@ export type Example = {
 
 export const EXAMPLE_GROUPS: { name: string; items: Example[] }[] = [
   {
+    name: "培训",
+    items: [
+      { label: "企业合规与商业道德", idea: "跨国银行采购部的新人入职第三周就陷入四面夹击：评审前夜供应商送来贵重礼物和高档晚宴邀约，带你的资深同事说“大家都这么收”，你又发现投标名单里有一家是亲戚开的公司，而客户经理正托你把一份客户名单“顺手”发到他的私人邮箱", purpose: "educate", art_style: "电影感写实插画" },
+      { label: "采购与财务合规", idea: "月底关账前 48 小时，刚上岗的应付会计同时被三件事推着走：老板在群里催付一张金额略高于订单的发票，合作多年的供应商突然发邮件要求更换收款账户，另一笔采购被拆成两张刚好低于审批线的单子，而系统还提示这几笔的申请人和审批人是同一个人", purpose: "educate", art_style: "电影感写实插画" },
+      { label: "柜面反诈", idea: "一个新入职的银行柜员，第一次独自接待一位情绪激动、坚持要大额转账的老人", purpose: "educate", art_style: "电影感写实插画" },
+      { label: "数据合规", idea: "同事请你帮忙把客户名单导出来发到他的私人邮箱，说是领导急着要", purpose: "educate", art_style: "电影感写实插画" },
+    ],
+  },
+  {
     name: "留学",
     items: [
       { label: "租房陷阱", idea: "一个刚到德国的留学生，开学第一周差点遇到租房诈骗，必须在几天内找到真实的住处", purpose: "educate", art_style: "电影感写实插画" },
@@ -24,15 +33,6 @@ export const EXAMPLE_GROUPS: { name: string; items: Example[] }[] = [
       { label: "老城茶铺", idea: "在泉州老城迷路的游客，跟着一张旧明信片找到了一家百年茶铺", purpose: "promote", art_style: "水彩绘本" },
       { label: "断桥夜雨", idea: "西湖边避雨的游客，遇到一位讲白娘子故事的老船工，故事和眼前的景色渐渐重合", purpose: "promote", art_style: "水彩绘本" },
       { label: "古镇最后一班船", idea: "错过末班船的游客在古镇留宿一夜，被民宿老板带去看只有本地人知道的灯会", purpose: "promote", art_style: "复古胶片摄影" },
-    ],
-  },
-  {
-    name: "培训",
-    items: [
-      { label: "柜面反诈", idea: "一个新入职的银行柜员，第一次独自接待一位情绪激动、坚持要大额转账的老人", purpose: "educate", art_style: "电影感写实插画" },
-      { label: "第一次客诉", idea: "客服新人接到一通愤怒的投诉电话，客户坚持要退一件已经拆封的商品", purpose: "educate", art_style: "电影感写实插画" },
-      { label: "深夜实验室", idea: "研究生深夜独自做实验时，发现通风柜里的试剂在泄漏", purpose: "educate", art_style: "黑白漫画分镜" },
-      { label: "数据合规", idea: "同事请你帮忙把客户名单导出来发到他的私人邮箱，说是领导急着要", purpose: "educate", art_style: "电影感写实插画" },
     ],
   },
   {

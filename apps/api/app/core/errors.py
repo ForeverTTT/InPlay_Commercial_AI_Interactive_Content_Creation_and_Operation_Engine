@@ -12,7 +12,7 @@ log = logging.getLogger("inplay.api")
 
 STATUS = {
     "unauthorized": 401, "not_found": 404, "validation_error": 422, "revision_conflict": 409,
-    "characters_locked": 409, "stage_not_allowed": 409, "graph_rule_violation": 409, "confirm_blocked": 409,
+    "characters_locked": 409, "stage_not_allowed": 409, "kb_in_use": 409, "graph_rule_violation": 409, "confirm_blocked": 409,
     "generation_in_progress": 423, "job_already_running": 409, "session_mismatch": 403, "rate_limited": 429,
     "upstream_error": 502, "service_unavailable": 503,
     "invalid_credentials": 400, "code_invalid": 400, "username_taken": 409, "email_taken": 409, "forbidden": 403,

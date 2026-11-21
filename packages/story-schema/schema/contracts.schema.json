@@ -747,6 +747,48 @@
           ],
           "title": "Source",
           "type": "string"
+        },
+        "assessment": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assessment"
+        },
+        "quote_ref": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote Ref"
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "enum": [
+                "pass",
+                "fail"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
         }
       },
       "required": [
@@ -951,6 +993,64 @@
             }
           ],
           "default": null
+        },
+        "point_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Point Ids",
+          "type": "array"
+        },
+        "citations": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "interaction": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interaction"
+        },
+        "is_gameover": {
+          "default": false,
+          "title": "Is Gameover",
+          "type": "boolean"
+        },
+        "ending_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ending Reason"
+        },
+        "ending_citation": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ending Citation"
         }
       },
       "required": [
@@ -1023,6 +1123,13 @@
             "missing_image",
             "image_dirty",
             "moderation_blocked",
+            "violation_to_good",
+            "escalation_no_recovery",
+            "no_compliant_route",
+            "gameover_no_reason",
+            "point_uncovered",
+            "input_edges",
+            "gameover_count",
             "node_count_range",
             "ending_count_range",
             "depth_range"
@@ -1439,6 +1546,48 @@
           "default": 0,
           "title": "Sort Order",
           "type": "integer"
+        },
+        "assessment": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assessment"
+        },
+        "quote_source": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote Source"
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "enum": [
+                "pass",
+                "fail"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
         }
       },
       "required": [
@@ -1485,6 +1634,19 @@
           },
           "title": "Edges",
           "type": "array"
+        },
+        "knowledge": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Knowledge"
         }
       },
       "required": [
@@ -1572,6 +1734,64 @@
         },
         "pos": {
           "$ref": "#/$defs/Point"
+        },
+        "points": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "citations": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "interaction": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interaction"
+        },
+        "is_gameover": {
+          "default": false,
+          "title": "Is Gameover",
+          "type": "boolean"
+        },
+        "ending_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ending Reason"
+        },
+        "ending_citation": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ending Citation"
         }
       },
       "required": [

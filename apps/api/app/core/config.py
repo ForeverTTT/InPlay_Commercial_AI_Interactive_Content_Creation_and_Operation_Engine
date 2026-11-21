@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     feature_flags: str = "{}"
     db_pool_size: int = 5
+    # API 连哪个 pooler：session（5432，默认，更快）/ transaction（6543，没有 15 个客户端的上限）。
+    # session pooler 被残留连接占满（EMAXCONNSESSION）时，在 .env 设 API_DB_MODE=transaction 临时绕开
+    api_db_mode: str = "session"
 
     # 登录（cookie 会话）和验证码邮件
     cookie_secure: bool = False          # 公网 HTTPS 部署时设为 true
@@ -39,6 +42,8 @@ class Settings(BaseSettings):
     def db_dsn(self) -> str:
         # 实测：session pooler（5432）+ 语句缓存每个查询约 270ms，transaction pooler（6543）约 720ms，
         # 所以 API 用 session pooler（见工程架构设计 17.6）。
+        if self.api_db_mode == "transaction" and self.database_url:
+            return self.database_url
         return self.database_url_direct or self.database_url
 
     @property

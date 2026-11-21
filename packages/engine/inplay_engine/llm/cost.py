@@ -20,6 +20,11 @@ OPENAI_TEXT_PRICES: dict[str, tuple[float, float, float]] = {
     "gpt-5-nano": (0.05, 0.005, 0.4),
     "gpt-5.5": (1.25, 0.125, 10.0),  # 未核实：按 gpt-5 估算
 }
+# 向量化：每百万输入 token 的价格（没有输出）
+OPENAI_EMBEDDING_PRICES: dict[str, float] = {
+    "text-embedding-3-small": 0.02,
+    "text-embedding-3-large": 0.13,
+}
 # 生图：(文字输入, 图片输入, 图片输出)
 OPENAI_IMAGE_PRICES: dict[str, tuple[float, float, float]] = {
     "gpt-image-1": (5.0, 10.0, 40.0),

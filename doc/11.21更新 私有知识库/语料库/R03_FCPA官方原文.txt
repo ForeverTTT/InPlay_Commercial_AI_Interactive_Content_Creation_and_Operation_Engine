@@ -1,0 +1,327 @@
+================================================================================
+文档编号: R03
+文档标题: 美国 FCPA《反海外腐败法》官方原文与资源指南摘录
+所属分类: 05_官方原文语料 / 法规原文
+文档版本: v1.0
+最后更新: 2026-11-21
+适用角色: all
+法域: US
+可信度等级: 权威官方原文（DOJ/SEC/国务院一手来源；二手来源已标注）
+来源:
+  - DOJ FCPA Unit: https://www.justice.gov/criminal-fraud/foreign-corrupt-practices-act
+  - DOJ FCPA Resource Guide 页: https://www.justice.gov/criminal/criminal-fraud/fcpa-resource-guide (Updated December 16, 2024)
+  - Resource Guide 第二版 PDF: https://www.justice.gov/d9/pages/attachments/2020/08/20/fcpa-guide-2020_print-full-downloadable.pdf
+  - 法条英文本: https://www.justice.gov/criminal/fraud/fcpa/docs/fcpa-english.pdf
+  - SEC 投资者公告: https://www.sec.gov/investor/alerts/fcpa
+  - 抓取方式: DOJ/SEC 网页 WebFetch 抓取成功；PDF 正文经 WebSearch 索引逐字段落获取(2026-11-21)
+教学边界: 一手官方来源的原文摘录；PDF 全文未能连续抓取，片段间可能有缺失。
+           标注"【二手】"的数字来自国务院页面或法律科普站，勿当作 DOJ Guide 原文。
+           本文件不构成法律意见。
+关键词: FCPA, 反海外腐败法, anti-bribery, accounting provisions, foreign official, facilitation payment,
+         anything of value, third party, books and records, internal controls, FEPA, 罚款
+关联文档: A02, C04, R04
+================================================================================
+
+【抓取说明】"【原文】"=官方原文；"【二手】"=非一手来源转述，已标注出处。
+
+--------------------------------------------------------------------------------
+一、FCPA 概述（DOJ 官方主页原文）
+--------------------------------------------------------------------------------
+【原文 / An Overview — Foreign Corrupt Practices Act】
+"The Foreign Corrupt Practices Act of 1977, as amended, 15 U.S.C. §§ 78dd-1, et seq. ('FCPA'), was
+enacted for the purpose of making it unlawful for certain classes of persons and entities to make
+payments to foreign government officials to assist in obtaining or retaining business."
+"Specifically, the anti-bribery provisions of the FCPA prohibit the willful use of the mails or any
+means of instrumentality of interstate commerce corruptly in furtherance of any offer, payment,
+promise to pay, or authorization of the payment of money or anything of value to any person, while
+knowing that all or a portion of such money or thing of value will be offered, given or promised,
+directly or indirectly, to a foreign official to influence the foreign official in his or her
+official capacity, induce the foreign official to do or omit to do an act in violation of his or
+her lawful duty, or to secure any improper advantage in order to assist in obtaining or retaining
+business for or with, or directing business to, any person."
+"Since 1977, the anti-bribery provisions of the FCPA have applied to all U.S. persons and certain
+foreign issuers of securities. With the enactment of certain amendments in 1998, the anti-bribery
+provisions of the FCPA now also apply to foreign firms and persons who cause, directly or through
+agents, an act in furtherance of such a corrupt payment to take place within the territory of the
+United States."
+"The FCPA also requires companies whose securities are listed in the United States to meet its
+accounting provisions. See 15 U.S.C. § 78m. These accounting provisions... require corporations
+covered by the provisions to (a) make and keep books and records that accurately and fairly
+reflect the transactions of the corporation and (b) devise and maintain an adequate system of
+internal accounting controls."
+
+【原文 / Foreign Extortion Prevention Act, FEPA, 18 U.S.C. § 1352】
+"The Foreign Extortion Prevention Technical Corrections Act, 18 U.S.C. § 1352 ('FEPA'), was
+enacted in July 2024 and criminalizes the 'demand side' of foreign bribery. FEPA complements the
+Foreign Corrupt Practices Act by making it a crime for any foreign official... to corruptly demand,
+seek, receive, accept, or agree to receive or accept, directly or indirectly, payments... in return
+for taking certain actions and in connection with obtaining or retaining business."
+"A violation of FEPA is punishable by up to 15 years' imprisonment and a maximum fine of $250,000
+or three times the monetary equivalent of the thing of value demanded by the foreign official."
+
+--------------------------------------------------------------------------------
+二、DOJ/SEC《FCPA 资源指南》第二版（页面原文）
+--------------------------------------------------------------------------------
+【原文 / A Resource Guide to the U.S. Foreign Corrupt Practices Act, Second Edition】
+"Released by the Department of Justice and the Securities and Exchange Commission, A Resource
+Guide to the U.S. Foreign Corrupt Practices Act, Second Edition, is a detailed compilation of
+information and analysis regarding the FCPA and related enforcement."
+"The Guide addresses a wide variety of topics, including who and what is covered by the FCPA's
+anti-bribery and accounting provisions; the definition of a 'foreign official'; the jurisdictional
+reach of the FCPA; types of proper and improper payments; application of successor liability in
+the mergers and acquisitions context; the hallmarks of an effective corporate compliance program;
+and the different types of civil and criminal resolutions available in the FCPA context."
+"The Guide also sets out the factors considered by DOJ and SEC when deciding to open an
+investigation or bring charges, such as... voluntary self-disclosure, full cooperation, and timely
+and appropriate remediation, including implementation of an effective compliance and ethics
+program."
+"On July 30, 2024, the Foreign Extortion Prevention Technical Amendments Act ('FEPA'), was
+enacted into law. On December 13, 2024, the DOJ released an addendum to the Guide which addresses
+the passage of FEPA."
+
+【原文 / 前言 Foreword, Brian A. Benczkowski, Assistant Attorney General】
+"Foreign bribery is a scourge that must be eradicated. It undermines the rule of law, empowers
+authoritarian rulers, distorts free and fair markets, disadvantages honest and ethical companies,
+and threatens national security and sustainable development."
+
+--------------------------------------------------------------------------------
+三、适用主体（三条管辖，含法条编号）
+--------------------------------------------------------------------------------
+【原文 / Issuers — 15 U.S.C. § 78dd-1】
+"A company is an 'issuer' under the FCPA if it has a class of securities registered under Section
+12 of the Exchange Act or is required to file periodic and other reports with SEC under Section
+15(d)... any company with a class of securities listed on a national securities exchange in the
+United States... A company thus need not be a U.S. company to be an issuer. Foreign companies with
+American Depository Receipts that are listed on a U.S. exchange are also issuers. Officers,
+directors, employees, agents, or stockholders acting on behalf of an issuer (whether U.S. or
+foreign nationals) also can be prosecuted."
+
+【原文 / Domestic Concerns — 15 U.S.C. § 78dd-2】
+"A domestic concern is any individual who is a citizen, national, or resident of the United States,
+or any corporation, partnership, association, joint-stock company, business trust, unincorporated
+organization, or sole proprietorship... organized under the laws of the United States... or that has
+its principal place of business in the United States."
+
+【原文 / Territorial Jurisdiction — 15 U.S.C. § 78dd-3】
+"Since 1998, the FCPA's anti-bribery provisions have applied to foreign persons and foreign
+non-issuer entities that, either directly or through an agent, engage in any act in furtherance of
+a corrupt payment... while in the territory of the United States."
+
+【原文 / 触发管辖的 "interstate commerce"】
+"Thus, placing a telephone call or sending an e-mail, text message, or fax from, to, or through the
+United States involves interstate commerce—as does sending a wire transfer from or to a U.S. bank
+or otherwise using the U.S. banking system, or traveling across state borders or internationally
+to or from the United States."
+
+--------------------------------------------------------------------------------
+四、"Foreign official"（外国公职人员）定义
+--------------------------------------------------------------------------------
+【原文】
+"The FCPA's anti-bribery provisions apply to corrupt payments made to (1) 'any foreign official';
+(2) 'any foreign political party or official thereof'; (3) 'any candidate for foreign political
+office'; or (4) any person, while knowing that all or a portion of the payment will be offered,
+given, or promised to an individual falling within one of these three categories."
+"The FCPA defines 'foreign official' to include: any officer or employee of a foreign government
+or any department, agency, or instrumentality thereof, or of a public international organization,
+or any person acting in an official capacity for or on behalf of any such government..."
+"The FCPA thus covers corrupt payments to low-ranking employees and high-level officials alike."
+
+【原文 / instrumentality 的 Esquenazi 案判定因素】
+法院 (United States v. Esquenazi) 认定 instrumentality 是 "an entity controlled by the government
+of a foreign country that performs a function the controlling government treats as its own."
+判断"政府控制"的因素包括:
+- "the foreign government's formal designation of that entity"
+- "whether the government has a majority interest in the entity"
+- "the government's ability to hire and fire the entity's principals"
+- "the extent to which the entity's profits... go directly into the governmental fiscal accounts"
+- "the length of time these indicia have existed"
+判断"政府视为自身职能"的因素包括:
+- "whether the entity has a monopoly over the function it exists to carry out"
+- "whether the government subsidizes the costs associated with the entity providing services"
+- "whether the entity provides services to the public at large in the foreign country"
+- "whether the public and the government... generally perceive the entity to be performing a
+  governmental function"
+
+--------------------------------------------------------------------------------
+五、主观意图："corruptly" 与 "knowing"
+--------------------------------------------------------------------------------
+【二手 / 国会研究处 CRS, IF11588】"A defendant must act 'corruptly' to violate the Act, that is,
+with an intent to wrongfully influence the recipient. Corrupt intent may include willful blindness
+or conscious avoidance. A defendant need not have actually completed a bribe to violate the Act,
+so long as they offered, promised, or authorized it."
+
+【原文 / "knowing" 的定义（防止通过第三方规避）】
+"Because Congress anticipated the use of third-party agents in bribery schemes... it defined the
+term 'knowing' in a way that prevents individuals and businesses from avoiding liability by
+putting 'any person' between themselves and the foreign officials."
+"a person's state of mind is 'knowing' with respect to conduct, a circumstance, or a result if the
+person: is aware that [he] is engaging in such conduct... or has a firm belief that such
+circumstance exists or that such result is substantially certain to occur."
+"the so-called 'head-in-the-sand' problem—variously described as 'conscious disregard,' 'willful
+blindness' or 'deliberate ignorance'—should be covered so that management officials could not take
+refuge from the Act's prohibitions by their unwarranted obliviousness..."
+
+--------------------------------------------------------------------------------
+六、"Anything of value"（有价物）范围
+--------------------------------------------------------------------------------
+【原文】
+"the statute prohibits the corrupt 'offer, payment, promise to pay, or authorization of the
+payment of any money, or offer, gift, promise to give, or authorization of the giving of anything
+of value to' a foreign official."
+"An improper benefit can take many forms. While cases often involve payments of cash (sometimes
+in the guise of 'consulting fees' or 'commissions' given through intermediaries), others have
+involved travel expenses and expensive gifts. Like the domestic bribery statute, the FCPA does not
+contain a minimum threshold amount for corrupt gifts or payments."
+"it is difficult to envision any scenario in which the provision of cups of coffee, taxi fare, or
+company promotional items of nominal value would ever evidence corrupt intent, and neither DOJ nor
+SEC has ever pursued an investigation on the basis of such conduct... enforcement actions have
+focused on small payments and gifts only when they comprise part of a systemic or long-standing
+course of conduct that evidences a scheme to corruptly pay foreign officials."
+【原文 / SEC 投资者公告举例】"The term 'anything of value' may include, among other things, cash,
+computer equipment, medical supplies, and vehicles."
+
+--------------------------------------------------------------------------------
+七、第三方 / 代理人责任与"红旗"（Red Flags）
+--------------------------------------------------------------------------------
+【原文 / Common red flags associated with third parties】
+- "excessive commissions to third-party agents or consultants"
+- "unreasonably large discounts to third-party distributors"
+- "third-party 'consulting agreements' that include only vaguely described services"
+- "the third-party consultant is in a different line of business than that for which it has been
+  engaged"
+- "the third party is related to or closely associated with the foreign official"
+- "the third party became part of the transaction at the express request or insistence of the
+  foreign official"
+- "the third party is merely a shell company incorporated in an offshore jurisdiction"
+- "the third party requests payment to offshore bank accounts"
+"Businesses may reduce the FCPA risks associated with third-party agents by implementing an
+effective compliance program, which includes due diligence of any prospective foreign agents."
+【原文 / 案例】"a four-company joint venture used two agents—a British lawyer and a Japanese
+trading company—to bribe Nigerian government officials... the four multi-national corporations and
+the Japanese trading company paid a combined $1.7 billion in civil and criminal sanctions."
+
+--------------------------------------------------------------------------------
+八、Facilitation / grease payments（通融费例外）
+--------------------------------------------------------------------------------
+【原文 / SEC 投资者公告】
+"The FCPA does not apply to any 'facilitating or expediting payment,' the purpose of which is to
+expedite or secure the performance of a 'routine governmental action.'"
+"Routine governmental action encompasses those actions which ordinarily and commonly are performed
+by a foreign official in: (a) obtaining permits, licenses, or other official documents...;
+(b) processing governmental papers, such as visas and work orders; (c) providing police
+protection, mail pick-up and delivery...; (d) providing telephone service, power and water supply,
+loading and unloading cargo...; or (e) actions of a similar nature."
+"Routine governmental action does not include... any decision by a foreign official whether, or on
+what terms, to award new business to or to continue business with a company..."
+"It is critical for those issuers that permit facilitation payments to have appropriate internal
+controls and compliance procedures..."
+【教学提示】FCPA 有此狭窄例外；但 UK Bribery Act 不豁免通融费（见 R04）。教学按"原则上禁止并升级"处理。
+
+--------------------------------------------------------------------------------
+九、两项 Affirmative Defenses（积极抗辩）
+--------------------------------------------------------------------------------
+【原文 / SEC 投资者公告】
+"There are two circumstances under which a payment, gift, offer, or promise of anything of value
+to a foreign official may qualify as an 'affirmative defense' under the FCPA:
+(1) the payment... is lawful under the written laws and regulations of the foreign official's...
+country; or (2) the payment... is a reasonable and bona fide expenditure, such as travel and
+lodging expenses, directly related to the promotion, demonstration, or explanation of products or
+services, or the execution or performance of a contract with a foreign government..."
+"the law or regulation being relied upon, at the time of the conduct, must be 'written.' Local
+practice, custom, or other unwritten policies do not qualify as an affirmative defense."
+
+--------------------------------------------------------------------------------
+十、礼品、招待、差旅（含指南假设案例）
+--------------------------------------------------------------------------------
+【原文】
+"A small gift or token of esteem or gratitude is often an appropriate way for business people to
+display respect for each other. Some hallmarks of appropriate gift-giving are when the gift is
+given openly and transparently, properly recorded in the giver's books and records, provided only
+to reflect esteem or gratitude, and permitted under local law."
+"Items of nominal value, such as cab fare, reasonable meals and entertainment expenses, or company
+promotional items, are unlikely to improperly influence an official... The larger or more
+extravagant the gift, however, the more likely it was given with an improper purpose... enforcement
+cases thus have involved single instances of large, extravagant gift-giving (such as sports cars,
+fur coats, and other luxury items)..."
+"In one case... a defendant gave a government official a country club membership fee and a
+generator, as well as household maintenance expenses, payment of cell phone bills, an automobile
+worth $20,000, and limousine services. The same official also received $250,000 through a
+third-party agent."
+"a California-based telecommunications company... spent nearly $7 million on approximately 225
+trips for its customers in order to obtain systems contracts in China, including for employees of
+Chinese state-owned companies to travel to popular tourist destinations in the United States."
+
+【原文 / 指南假设案例 Company A】
+- 展会提供免费笔、帽子、T恤、咖啡零食给包括外国官员的访客 → "No. These are legitimate, bona
+  fide expenditures made in connection with the promotion, demonstration, or explanation of
+  Company A's products or services."
+- 请客户喝 moderate 酒水、付 moderate bar tab → "No. ...the FCPA was not designed to prohibit all
+  forms of hospitality to foreign officials."
+- 送中等价位的结婚水晶花瓶作为 token of esteem → "No. It is appropriate to provide reasonable
+  gifts... openly and transparently, properly recorded... and reasonable for the occasion."
+- 付官员来公司考察设施的经济舱、酒店、中等价位晚餐、棒球赛 → "No... Reasonable and bona fide
+  promotional expenditures do not violate the FCPA."
+- 但该官员改为头等舱+配偶+全费拉斯维加斯一周游(公司无设施) → "Yes. This conduct almost certainly
+  violates the FCPA because it evinces a corrupt intent... if the trip were booked as a legitimate
+  business expense... Company A would also be in violation of the FCPA's accounting provisions."
+
+--------------------------------------------------------------------------------
+十一、会计条款（Books & Records / Internal Controls，法条原文）
+--------------------------------------------------------------------------------
+【原文 / 15 U.S.C. § 78m(b)(2)】
+"(A) make and keep books, records, and accounts, which, in reasonable detail, accurately and
+fairly reflect the transactions and dispositions of the assets of the issuer; and
+(B) devise and maintain a system of internal accounting controls sufficient to provide reasonable
+assurances that--
+(i) transactions are executed in accordance with management's general or specific authorization;
+(ii) transactions are recorded as necessary (I) to permit preparation of financial statements in
+conformity with generally accepted accounting principles... and (II) to maintain accountability
+for assets;
+(iii) access to assets is permitted only in accordance with management's general or specific
+authorization; and
+(iv) the recorded accountability for assets is compared with the existing assets at reasonable
+intervals and appropriate action is taken with respect to any differences."
+"(5) No person shall knowingly circumvent or knowingly fail to implement a system of internal
+accounting controls or knowingly falsify any book, record, or account..."
+【原文 / "reasonable detail" 定义】"such level of detail and degree of assurance as would satisfy
+prudent officials in the conduct of their own affairs."
+
+--------------------------------------------------------------------------------
+十二、罚款与刑罚（注意来源分级）
+--------------------------------------------------------------------------------
+【一手 / 美国国务院页面 1997-2001.state.gov】
+"Criminal: corporations and other business entities are subject to a fine of up to $2,000,000;
+officers, directors, stockholders, employees, and agents are subject to a fine of up to $100,000
+and imprisonment for up to five years... under the Alternative Fines Act, the actual fine may be
+up to twice the benefit that the defendant sought to obtain by making the corrupt payment."
+"Civil: ...a civil action for a fine of up to $10,000 against any firm as well as any officer,
+director, employee, or agent... SEC enforcement... an additional fine not to exceed the greater of
+(i) the gross amount of the pecuniary gain... or (ii) a specified dollar limitation... ranging from
+$5,000 to $100,000 for a natural person and $50,000 to $500,000 for any other person."
+"Other Governmental Action: a person or firm found in violation of the FCPA may be barred from
+doing business with the Federal government... may be ruled ineligible to receive export licenses."
+【二手 / legalclarity.org 援引 15 U.S.C. § 78ff】"Accounting-provision violations carry steeper
+penalties... Corporations face fines of up to $25 million, while individuals face fines of up to
+$5 million, up to 20 years in prison, or both."
+【二手 / 援引 SEC 通胀调整】反贿赂民事罚款法定 $10,000/项，SEC 已通过通胀调整至 $26,262（2025年1月口径）。
+【一手 / DOJ FEPA】up to 15 years' imprisonment and a maximum fine of $250,000 or three times the
+monetary equivalent（见第一节）。
+
+--------------------------------------------------------------------------------
+十三、有效合规计划的要素（【二手】律所对 Guide 的转述）
+--------------------------------------------------------------------------------
+【二手 / fklaw.com, Thomson Reuters 对 Guide 的转述】
+Guide 认为没有 "one-size-fits-all" 合规方案；有效合规计划特征包括:
+- 承诺与高层明确反贿赂政策；行为准则与合规政策程序；
+- 监督、自主性与资源；风险评估；培训与持续建议；
+- 激励与纪律措施；第三方尽职调查与付款；保密举报与内部调查；
+- 通过定期测试与审查持续改进。
+DOJ/SEC 对自愿披露(voluntary self-disclosure)、全面配合(full cooperation)、及时适当补救
+(timely and appropriate remediation，含实施有效合规伦理计划)的公司作出有利考量。
+争议解决类型: criminal complaints, plea agreements, deferred prosecution agreements,
+non-prosecution agreements, declinations, civil injunctive actions and remedies, civil
+administrative actions and remedies, termination letters。
+
+================================================================================
+本文件结束 | 抓取日期 2026-11-21 | 后续: R04_英国反贿赂法官方原文.txt
+================================================================================

@@ -6,7 +6,7 @@
 import { play } from "../api";
 import { newEventId } from "../identity/identity";
 
-type Ev = { event_id: string; type: string; node_id?: string; edge_id?: string; seq: number; dwell_ms?: number; client_ts: string };
+type Ev = { event_id: string; type: string; node_id?: string; edge_id?: string; seq: number; dwell_ms?: number; client_ts: string; meta?: { passed: boolean; hits: string[] } };
 interface Saved { sid: string; seq: number; path: string[]; at: number; ended?: boolean }
 
 const RESUME_MS = 30 * 24 * 60 * 60 * 1000;
@@ -99,9 +99,10 @@ export class Tracker {
     this.push({ type: "node_enter", node_id: nodeId });
   }
 
-  choose(nodeId: string, edgeId: string) {
+  /** meta：填写题的判分结果 {passed, hits}（不含玩家写的原文） */
+  choose(nodeId: string, edgeId: string, meta?: { passed: boolean; hits: string[] }) {
     this.push({ type: "node_exit", node_id: nodeId, dwell_ms: Math.round(performance.now() - this.enteredAt) });
-    this.push({ type: "choice", node_id: nodeId, edge_id: edgeId });
+    this.push({ type: "choice", node_id: nodeId, edge_id: edgeId, ...(meta ? { meta } : {}) });
   }
 
   reachEnding(nodeId: string) {

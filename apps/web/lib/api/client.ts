@@ -29,6 +29,7 @@ const FALLBACK: Record<string, string> = {
   confirm_blocked: "还有需要处理的地方",
   generation_in_progress: "故事正在成形，稍等片刻",
   job_already_running: "这一步正在进行中",
+  kb_in_use: "还有故事引用了这个知识库",
   session_mismatch: "游玩身份不一致",
   upstream_error: "外部服务暂时不可用，再试一次",
   service_unavailable: "连接不太顺畅，再试一次",

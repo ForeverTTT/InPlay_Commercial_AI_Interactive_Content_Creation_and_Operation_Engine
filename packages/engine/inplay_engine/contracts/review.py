@@ -9,6 +9,9 @@ IssueCode = Literal[
     "ending_has_out_edges", "too_few_endings", "unreachable", "dead_end",
     "duplicate_edge", "self_loop", "unknown_speaker", "unknown_character",
     "empty_content", "missing_image", "image_dirty", "moderation_blocked",
+    # 知识库模式（ToB 技术设计 6.3）
+    "violation_to_good", "escalation_no_recovery", "no_compliant_route", "gameover_no_reason",
+    "point_uncovered", "input_edges", "gameover_count",
     # 警告
     "node_count_range", "ending_count_range", "depth_range",
 ]

@@ -16,6 +16,7 @@ import type { GraphNode } from "@/lib/types";
 import { LIMITS } from "@inplay/story-schema";
 import { nodeTags } from "../map/StoryMap";
 import { useJobEta } from "../WaitingStage";
+import { KnowledgeSection } from "./KnowledgeSection";
 
 const NARRATOR = "__narrator__";
 const LOCK_HINT = "故事线成形后就可以编辑";
@@ -113,6 +114,8 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
             <span className="tag">{tags[node.id]}</span>
             {node.is_start && <span className="border border-gold px-1.5 text-[11px] text-goldtext">起点</span>}
             {node.is_ending && <span className="border border-line px-1.5 text-[11px] text-t2">结局 · {ENDING_LABEL[node.ending_type ?? "neutral"]}</span>}
+            {node.is_gameover && <span className="border border-ember px-1.5 text-[11px] text-bad">出局</span>}
+            {node.interaction && <span className="border border-line px-1.5 text-[11px] text-t2">填写题</span>}
             {generating && <span className="ml-auto text-xs text-t3">{LOCK_HINT}</span>}
           </div>
 
@@ -194,6 +197,8 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
               )}
             </div>
           </div>
+
+          <KnowledgeSection node={node} readOnly={readOnly} />
 
           <div>
             <span className="tag mb-3 block">选项</span>

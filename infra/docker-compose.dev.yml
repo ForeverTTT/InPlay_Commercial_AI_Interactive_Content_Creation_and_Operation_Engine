@@ -18,8 +18,8 @@ services:
     restart: unless-stopped
 
   testdb:
-    # Docker Hub 连不上时在 .env 里设 TESTDB_IMAGE=docker.m.daocloud.io/library/postgres:17-alpine
-    image: ${TESTDB_IMAGE:-postgres:17-alpine}
+    # Docker Hub 连不上时在 .env 里设 TESTDB_IMAGE=docker.m.daocloud.io/pgvector/pgvector:pg17（知识库需要 pgvector）
+    image: ${TESTDB_IMAGE:-pgvector/pgvector:pg17}
     profiles: ["test"]
     environment:
       POSTGRES_PASSWORD: inplay

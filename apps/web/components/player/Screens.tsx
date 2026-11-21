@@ -7,7 +7,9 @@ import { FitTitle } from "@/components/ui/Brand";
 import { ArtPlaceholder } from "@/components/ui/Decor";
 import { roman } from "@/lib/format";
 import { layout, NODE_H, NODE_W } from "@/lib/graph/layout";
-import type { PChar, PEdge, PlayableGraph, PNode, Segment } from "@/lib/player/engine";
+import type { PChar, PEdge, PlayableGraph, PNode, RecapItem, Segment } from "@/lib/player/engine";
+import type { SnapshotKnowledge } from "@/lib/types";
+import { GameoverCard, QuoteNote, RecapList } from "./Knowledge";
 
 export const AI_NOTE = "本故事由 AI 辅助生成";
 const TRACK_NOTE = "我们会匿名记录你的选择，用于帮助作者改进故事。";
@@ -114,7 +116,7 @@ export function Dialogue({ seg, chars, typing, onTyped }: { seg: Segment; chars:
   );
 }
 
-export function ChoiceList({ choices, chosen, onChoose }: { choices: PEdge[]; chosen: string | null; onChoose: (id: string) => void }) {
+export function ChoiceList({ choices, chosen, onChoose, knowledge }: { choices: PEdge[]; chosen: string | null; onChoose: (id: string) => void; knowledge?: SnapshotKnowledge | null }) {
   return (
     <ol className="flex flex-col items-end gap-3">
       {choices.map((e, i) => (
@@ -125,7 +127,7 @@ export function ChoiceList({ choices, chosen, onChoose }: { choices: PEdge[]; ch
             <span className={clsx("absolute left-0 top-1/2 h-3 w-3 -translate-y-1/2 border-l border-t border-gold transition-opacity duration-fast",
               chosen === e.id ? "opacity-100" : "opacity-0 group-hover:opacity-100")} />
             <span className="num text-sm text-goldtext">{i + 1}</span>
-            <span>{e.label}</span>
+            <span>{e.label}{e.quote_source && <QuoteNote k={knowledge} cite={e.quote_source} />}</span>
           </button>
         </li>
       ))}
@@ -137,6 +139,7 @@ const ENDING_TONE: Record<string, { label: string; txt: string; c: string }> = {
   good: { label: "GOOD ENDING · 好结局", txt: "text-good", c: "var(--moss)" },
   neutral: { label: "OPEN ENDING · 中性结局", txt: "text-t2", c: "var(--text-3)" },
   bad: { label: "BAD ENDING · 坏结局", txt: "text-bad", c: "var(--ember)" },
+  gameover: { label: "GAME OVER · 出局", txt: "text-bad", c: "var(--ember)" },
 };
 const ENDING_EN: Record<string, string> = { good: "GOOD", neutral: "OPEN", bad: "BAD" };
 
@@ -149,13 +152,17 @@ export interface EndingInfo {
   elapsedMs: number;
   /** 走到这个结局的玩家占已完成局的比例；样本太少或拿不到时为 null */
   share: number | null;
+  /** 知识库模式：快照里的知识、本局复盘、出局时违反的规定 */
+  knowledge?: SnapshotKnowledge | null;
+  recap?: RecapItem[];
+  rule?: string | null;
 }
 
 /** 结局画面（界面设计 7.3）：宽银幕遮幅、THE END、单行结局名、你的路线、结局图鉴、回到上一个分岔点 */
 export function EndingScreen({ node, palette, isAuthor, preview, info, untracked, onRewind, onReplay, onShare, onLobby, onData, onEdit }:
   { node: PNode; palette?: string[]; isAuthor: boolean; preview: boolean; info: EndingInfo; untracked: boolean;
     onRewind: () => void; onReplay: () => void; onShare: () => void; onLobby: () => void; onData: () => void; onEdit: () => void }) {
-  const t = ENDING_TONE[node.ending_type ?? "neutral"] ?? ENDING_TONE.neutral;
+  const t = node.is_gameover ? ENDING_TONE.gameover : ENDING_TONE[node.ending_type ?? "neutral"] ?? ENDING_TONE.neutral;
   const mins = Math.floor(info.elapsedMs / 60000), secs = Math.floor((info.elapsedMs % 60000) / 1000);
   const time = `${mins}:${String(secs).padStart(2, "0")}`;
   return (
@@ -168,7 +175,7 @@ export function EndingScreen({ node, palette, isAuthor, preview, info, untracked
       <span className="slate absolute left-10 top-5 z-10">FIN · {time}</span>
       <span className="slate absolute right-10 top-5 z-10">2.39 : 1</span>
 
-      <div className="relative mx-auto flex h-full max-w-[1200px] flex-col items-center px-12 pb-[76px] pt-[104px]">
+      <div className="relative mx-auto flex h-full max-w-[1200px] flex-col items-center overflow-y-auto px-12 pb-[76px] pt-[104px]">
         <span className="font-display text-xs text-goldtext rise" style={{ fontWeight: 600, letterSpacing: "0.5em" }}>THE END · {roman(info.index)} / {roman(info.total)}</span>
         <div className="mt-[18px] w-full max-w-[900px] text-center rise" style={{ animationDelay: "160ms" }}>
           <FitTitle as="h2" text={node.title} max={80} min={44} className="text-center" style={{ letterSpacing: "0.1em" }} />
@@ -181,6 +188,9 @@ export function EndingScreen({ node, palette, isAuthor, preview, info, untracked
           {info.share === null && <> · 经过 <span className="font-display text-t1" style={{ fontWeight: 700 }}>{info.route.length}</span> 个场景</>}
           {untracked && <span className="ml-3 font-mono text-[11px] text-t3">这一局没有记录</span>}
         </p>
+
+        {node.is_gameover && <GameoverCard reason={node.ending_reason} cite={node.ending_citation} rule={info.rule ?? null} k={info.knowledge} />}
+        <RecapList items={info.recap ?? []} k={info.knowledge} />
 
         <section aria-label="你的路线" className="mt-12 w-full rise" style={{ animationDelay: "480ms" }}>
           <h3 className="m-0 mb-[18px] text-center font-display text-[11px] text-t3" style={{ fontWeight: 600, letterSpacing: "0.45em" }}>YOUR CUT · 你的路线</h3>

@@ -17,6 +17,8 @@ from langgraph.types import Send
 from ....contracts import (
     CharacterBible,
     DialogueLine,
+    EdgeAdded,
+    KSceneContent,
     GraphNode,
     JobError,
     Limits,
@@ -28,6 +30,7 @@ from ....contracts import (
 from ....deps import EngineDeps, deps_of
 from ....errors import QuotaExceeded
 from ...common import brief_context, character_card, dumps, out_degree
+from ...knowledge import story as kstory
 
 log = logging.getLogger("inplay.story")
 
@@ -112,19 +115,35 @@ async def write_scene(deps: EngineDeps, brief: StoryBrief, bible: CharacterBible
     node_info = {"id": node.id, "title": node.title, "summary": node.summary, "act": node.act_ref,
                  "is_start": node.is_start, "is_ending": node.is_ending, "ending_type": node.ending_type}
     lines_lo, lines_hi = deps.generation.lines_range()
+    kb = deps.knowledge
+    kvars: dict = {"knowledge": False}
+    fake_kb: dict = {}
+    if kb:  # 知识库模式：只在本节点知识点的来源段落里检索原文（ToB 技术设计第 4 节）
+        query = f"{node.title} {node.summary or ''} {out_labels}"
+        vec = (await deps.embedder.embed([query], node="story.scene_query"))[0] if deps.embedder else None
+        points, evidence = kstory.evidence_for(kb, graph, node, vec, query)
+        kvars = kstory.scene_vars(kb, graph, node, evidence, points)
+        fake_kb = kstory.fake_scene_ctx(graph, node, evidence, points)
     # 提示词前半段（规则、设定、全部角色卡、写作要求）对同一个故事的每个场景一字不差，服务商可以命中缓存；
     # 只有"本节点"之后的部分每次不同
     msgs, v = deps.prompts.render(
         "story.scene_writer", brief=brief_context(brief),
         characters=dumps([character_card(c, True) for c in bible.characters]), lines_lo=lines_lo, lines_hi=lines_hi,
         node=dumps(node_info), present=dumps([c.id for c in present]), predecessors=preds_text,
-        out_labels=out_labels if not node.is_ending else "（结局，没有选项）", instruction=instruction or "",
+        out_labels=out_labels if not node.is_ending else "（结局，没有选项）", instruction=instruction or "", **kvars,
     )
     scene = await deps.llm.call(
-        "mid", SceneContent, msgs, node="story.scene_writer", prompt_version=v, temperature=0.85,
-        fake_ctx={"node": node_info, "characters": [{"id": c.id, "name": c.name} for c in present]},
+        "mid", KSceneContent if kb else SceneContent, msgs, node="story.scene_writer", prompt_version=v, temperature=0.85,
+        fake_ctx={"node": node_info, "characters": [{"id": c.id, "name": c.name} for c in present], **fake_kb},
     )
-    return _sanitize(scene, node, set(chars))
+    scene = _sanitize(scene, node, set(chars))
+    if kb:  # 判定、填写题、出局原因在同一次调用里产出；这里只做确定性校验，然后写库
+        upd, edge_upd = kstory.apply_scene(kb, graph, node, scene, evidence, points)
+        # 只更新还存在的节点和边（生成过程中被删掉的会被跳过）
+        _, edges, rev = await deps.store.set_knowledge(deps.story_id, [upd], edge_upd)
+        for e in edges:
+            await deps.emit(EdgeAdded, edge=e, revision=rev)
+    return scene
 
 
 async def scene_writer(state: dict, config: RunnableConfig) -> dict:
@@ -252,7 +271,7 @@ class ScenePipeline:
         n = next(x for x in graph.nodes if x.id == nid)
         ins = tuple(sorted((e.from_node, e.label) for e in graph.edges if e.to_node == nid))
         outs = tuple(sorted(e.label for e in graph.edges if e.from_node == nid))
-        return (n.title, n.summary, n.is_ending, n.ending_type, ins, outs)
+        return (n.title, n.summary, n.is_ending, n.ending_type, ins, outs, tuple(n.point_ids))
 
     def _sealed(self, graph: StoryGraph) -> set[str]:
         """入边和选项都已经确定、可以开写的节点。"""

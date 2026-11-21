@@ -47,3 +47,60 @@ describe("player engine", () => {
     expect(E.upcomingImages(g, "s")).toEqual(["/b"]);
   });
 });
+
+describe("knowledge in player", () => {
+  const kg: E.PlayableGraph = {
+    story: { title: "K" }, characters: [], start_node: "q",
+    knowledge: { domain: "合规", points: { p1: { title: "礼品申报", category: "礼品", must_rule: "须申报" } }, sources: {} },
+    nodes: [
+      { id: "q", title: "回复", narration: "x", lines: [], character_ids: [], image_url: null, is_ending: false,
+        interaction: { kind: "input", prompt: "写", answer_rule: { match: "keywords", must_include: [["申报"]], must_not: [], exact: null } } },
+      { id: "ok", title: "好", narration: "x", lines: [], character_ids: [], image_url: null, is_ending: true, ending_type: "good" },
+      { id: "go", title: "出局", narration: "x", lines: [], character_ids: [], image_url: null, is_ending: true, ending_type: "bad", is_gameover: true },
+    ],
+    edges: [
+      { id: "a", from: "q", to: "ok", label: "申报", sort_order: 0, condition: "pass", assessment: { verdict: "compliant", point: "p1", rationale: "对", source: null } },
+      { id: "b", from: "q", to: "go", label: "瞒报", sort_order: 1, condition: "fail", assessment: { verdict: "violation", point: "p1", rationale: "违反", source: null } },
+    ],
+  };
+  it("填写题按判分结果走 pass / fail 出边", () => {
+    expect(E.inputEdge(kg, "q", true)?.id).toBe("a");
+    expect(E.inputEdge(kg, "q", false)?.id).toBe("b");
+  });
+  it("复盘列出本局走过的考查点", () => {
+    const r = E.recap(kg, ["q", "go"]);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ verdict: "violation", point: "礼品申报", option: "瞒报" });
+  });
+});
+
+describe("verdict note", () => {
+  const vg: E.PlayableGraph = {
+    story: { title: "V" }, characters: [], start_node: "s",
+    knowledge: {
+      domain: "合规",
+      points: { p1: { title: "礼品限额", category: "礼品", must_rule: "现金、购物卡一律不得接受。" }, p2: { title: "回拨核实", category: "付款", must_rule: null } },
+      sources: { s1: { kb: "K", doc: "a.txt", path: "付款 › 账户变更", lines: [87, 89], text: "供应商要求变更收款账户时，必须回拨核实。" } },
+    },
+    nodes: [
+      { id: "s", title: "起", narration: "x", lines: [], character_ids: [], image_url: null, is_ending: false },
+      { id: "a", title: "甲", narration: "x", lines: [], character_ids: [], image_url: null, is_ending: true, ending_type: "good" },
+    ],
+    edges: [
+      { id: "r", from: "s", to: "a", label: "收下购物卡", sort_order: 0, assessment: { verdict: "violation", point: "p1", rationale: "x", source: "s1" } },
+      { id: "c", from: "s", to: "a", label: "回拨核实", sort_order: 1, assessment: { verdict: "compliant", point: "p2", rationale: "x", source: "s1" } },
+      { id: "n", from: "s", to: "a", label: "先吃饭", sort_order: 2, assessment: { verdict: "neutral", point: null, rationale: "", source: null } },
+      { id: "q", from: "s", to: "a", label: "答案", sort_order: 3, condition: "pass", assessment: { verdict: "compliant", point: "p2", rationale: "x", source: "s1" } },
+    ],
+  };
+  it("有硬性规定时用规定原文，否则用依据段落原文，并给出出处", () => {
+    expect(E.verdictNote(vg, "r")).toMatchObject({ verdict: "violation", quote: "现金、购物卡一律不得接受。" });
+    const c = E.verdictNote(vg, "c")!;
+    expect(c.quote).toBe("供应商要求变更收款账户时，必须回拨核实。");
+    expect(c.where).toBe("a.txt · 付款 › 账户变更 · 第 87–89 行");
+  });
+  it("中性选项不提示；填写题按判分结果给判定", () => {
+    expect(E.verdictNote(vg, "n")).toBeNull();
+    expect(E.verdictNote(vg, "q", false)?.verdict).toBe("violation");
+  });
+});

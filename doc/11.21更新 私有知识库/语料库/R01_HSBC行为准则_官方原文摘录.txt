@@ -1,0 +1,190 @@
+================================================================================
+文档编号: R01
+文档标题: HSBC《商业原则声明与行为准则》官方原文摘录（Statement of Business Principles and Code of Conduct）
+所属分类: 05_官方原文语料 / 企业制度原文
+文档版本: v1.0
+最后更新: 2026-11-21
+适用角色: all
+法域: GLOBAL（HSBC 集团）
+可信度等级: 公开发布制度原文（要点与原文摘录）
+来源:
+  - 正文: https://www.hsbc.com/-/files/hsbc/our-approach/risk-and-responsibility/pdfs/241014-statement-of-business-principles-and-code-of-conduct.pdf
+  - Our Conduct 网页: https://www.hsbc.com/who-we-are/esg-and-responsible-business/our-conduct
+  - 抓取方式: 网页正文经 WebFetch 抓取成功(2026-11-21)；PDF 正文经 WebSearch 索引片段获取
+教学边界: 这是 HSBC 公开发布文件的原文摘录与整理，可引用；但 PDF 全文未能连续抓取，
+           片段之间可能有缺失。不得声称覆盖 HSBC 内部完整政策或官方培训系统。
+关键词: HSBC, 行为准则, 商业原则, 价值观, Conduct Approach, 五成果, Speak up, 利益冲突
+关联文档: A01, A04, R02
+================================================================================
+
+【抓取说明 / 给 AI 的可信度提示】
+- 本文档含两类内容: (1) 标记"【原文】"的是来自官方 PDF 或官网的原文英文/中译；
+  (2) 标记"【摘录整理】"的是基于原文的结构化整理。
+- PDF 全文受抓取工具限制未能连续获取，片段间可能有缺失；引用时请以段落为最小单位。
+
+--------------------------------------------------------------------------------
+一、文件结构（来自公开 Group Code 目录）
+--------------------------------------------------------------------------------
+Summary / Introduction from our CEO / HSBC Group Values and Principles /
+Managing conduct / Managing risk / Respect for the law / Respect for all /
+Protecting company assets / Conflicts of interest / We take responsibility for Our Customers /
+Supporting sustainability / Compliance, reporting violations and asking questions
+
+【原文】适用范围:
+"Our Statement of Business Principles and Code of Conduct (referred to as 'the Group Code')
+applies to the directors of HSBC Holdings plc ('Directors'), its officers and employees of
+the HSBC Group."
+"Regional and country requirements may also apply and members of the HSBC Group are required
+to establish Codes of Conduct that apply to their executive directors and employees. Such Codes
+must be aligned to the Group Code to the extent permitted by local law and regulation."
+
+【原文】CEO 引言（Georges Elhedery, Group Chief Executive）:
+"Our purpose – Opening up a world of opportunity – explains why we exist: to open up new kinds
+of opportunity for our customers, our people, our investors and our communities."
+"To achieve our purpose, we seek to build strong relationships with all our stakeholders,
+including customers, colleagues, suppliers and the communities we operate in."
+"Our success as a leading international bank serving customers and society is guided by a set
+of principles. Our Global Values and Principles set an overarching standard for all our policies
+and procedures, and are fundamental to the HSBC Group's risk management structure."
+
+--------------------------------------------------------------------------------
+二、HSBC Group Values and Principles（集团价值观）
+--------------------------------------------------------------------------------
+【原文】We value difference — Seeking out different perspectives
+"We were born speaking different languages. We were founded on the strength of different
+experiences, attributes and voices; they are integral to who we are and how we work.
+The greater our empathy and diversity, the better we reflect the worlds of our customers and
+communities – and the better we can serve them.
+So we champion inclusivity. We listen. We remove barriers. And we seek out views different
+from our own."
+
+【原文】We succeed together — Collaborating across boundaries
+"We offer our customers a unique breadth of opportunity. And we can only deliver the full
+promise of this by being truly connected - across boundaries. With our customers and partners.
+Together as colleagues and as an organisation.
+So, we collaborate across boundaries. We break down silos. We trust and support each other.
+And, when necessary, get out of each other's way. Together, we make possible what we cannot do
+alone."
+
+【原文】We take responsibility — Holding ourselves accountable and taking the long view
+"What we do has a real impact on people's lives, communities and the planet. We take this
+responsibility seriously. We set ourselves high standards and are each accountable for our
+actions. We always use good judgement. And if something doesn't feel right, as colleagues we
+speak up and act. We build for tomorrow, today. We succeed only by taking the long view, by
+focusing on the sustainable interests of our customers, investors, and the planet we all share."
+
+【原文】We get it done — Moving at pace and making things happen
+"We create value for our customers and investors by always moving forward and making things
+happen. We're entrepreneurial: we try new things, we learn and improve, and we take smart
+risks. We're dynamic: we reject mediocrity. We move at pace. We're decisive: we make clear
+choices and take bold actions. And we keep our word: we always do what we promise."
+
+【原文】All our values help us deliver on our purpose:
+"By valuing difference, we actively take a broader perspective, and so are alert to more
+opportunities for our customers across our network. By succeeding together, we make the
+connections that allow us to realise the full potential of those opportunities. By taking
+responsibility, we ensure we leverage those opportunities with integrity. By getting it done,
+we commit to tenaciously following through on the actions that make those opportunities a
+reality."
+
+--------------------------------------------------------------------------------
+三、Managing conduct — The Conduct Approach（行为管理五成果）
+--------------------------------------------------------------------------------
+【原文 / 来自 Our Conduct 网页, Content last updated: 21 July 2026】
+"At HSBC our Conduct Approach guides us to do the right thing and to focus on the impact we
+have for our customers and the financial markets in which we operate."
+"The Statement of Business Principles and Code of Conduct sets out our purpose and values and
+the high standards of conduct that we expect."
+"Our Conduct Approach sets five outcomes to be achieved for customers and markets. It
+recognises cultural and behavioural drivers of good conduct outcomes, and it applies across all
+risk disciplines, operational processes and technologies."
+
+【原文 / 每个 Global Business, Global Function and Group Infrastructure 的责任】
+"Is responsible for conduct within the scope of their activities; and
+Must develop, maintain, and be able to evidence their approaches to conduct, tailored to their
+risks, markets and operations"
+
+【原文 / We will assess our success against five outcomes as follows:】
+"1. We understand our customers' needs …and design, market and sell products and services that
+recognise the long-term interests of customers.
+2. We provide products and services that offer a fair exchange of value …which balance customer
+and HSBC interests and do not undermine market competition.
+3. We service customers' ongoing needs, and put it right if we make a mistake …ensuring products
+and standards of service continue to have a positive impact.
+4. We act with integrity in the financial markets we operate in …acting in our customers'
+interests and not in ways which manipulate or undermine markets.
+5. We operate resiliently and securely to avoid harm to customers and markets …across digital,
+physical and operational arrangements to support customer needs and wider financial system
+stability."
+
+【原文 / 监督】
+"The Board maintains oversight of conduct matters through the Group Risk Committee."
+
+--------------------------------------------------------------------------------
+四、Speaking up（发声与举报）
+--------------------------------------------------------------------------------
+【原文】
+"HSBC continues to create a speak-up culture. In line with our Global Principles, HSBC promotes
+open and honest communication, providing support and protection for people raising concerns.
+HSBC does not condone or tolerate any acts of retaliation against those who speak up."
+"HSBC encourages individuals to raise concerns through usual escalation channels, including via
+Line Managers, HR or Compliance. However, we understand there are times individuals may not feel
+comfortable speaking up through these channels. HSBC's global whistleblowing channel, HSBC
+Confidential, allows colleagues and other stakeholders to raise concerns confidentially, and if
+preferred, anonymously (subject to local laws). Concerns are investigated proportionately and
+independently, with action taken where appropriate."
+
+--------------------------------------------------------------------------------
+五、Responsible Use of Data & AI（数据与 AI 的道德使用，Our Conduct 网页）
+--------------------------------------------------------------------------------
+【原文】
+"Data technologies and artificial intelligence (AI) give us the ability to process and analyse a
+depth and breadth of data which was never previously possible. These new opportunities come
+with new responsibilities: we must ensure that data and AI are used ethically."
+"HSBC's Principles for the Ethical Use of Data and AI seek to:
+- Increase awareness of the ethical implications of data and AI
+- Bring uniformity and predictability to how we make decisions about the use of data and AI
+  across the bank globally
+- Encourage colleagues to question and challenge before new uses of data and AI are adopted"
+
+--------------------------------------------------------------------------------
+六、Global Code of Conduct (US Version) — 员工责任（来自 US Version PDF）
+--------------------------------------------------------------------------------
+来源: https://www.about.us.hsbc.com/-/media/us/en/investor-relations/hsbc-usa/250124-us-version-of-the-global-code-of-conduct.pdf
+
+【原文】Why have a Global Code of Conduct?
+"Everyone involved in doing business with or on behalf of HSBC is expected to act with high
+standards of personal integrity at all times. All colleagues are required to comply with this
+GCoC, as well as contractors, consultants, service providers and interns, where applicable."
+"Wherever our colleagues work and whatever role they play, we are all individually responsible
+for understanding the GCoC, meeting its requirements and speaking up if we see or suspect
+wrongdoing."
+"This GCoC provides general requirements rather than a complete set of rules and regulations for
+all situations. Local policies may also provide further guidance."
+"The GCoC is critical to the success and sustainability of HSBC, therefore disciplinary action
+(up to and including dismissal/termination) may be the outcome if its requirements are not met."
+
+【原文】Everyone's responsibilities — colleagues are required to act in a way that:
+"Demonstrates high personal integrity and honesty in all of their personal and business dealings;
+Maintains the brand reputation of HSBC; and Upholds the trust and confidence that HSBC holds in
+its colleagues."
+"This means: Reading, understanding and complying with the content set out in this GCoC and
+following it at all times; Asking questions when the content of this GCoC or any other policy,
+procedure, law or regulation is not understood; Meeting the requirements within all codes,
+notices, circular letters, rules, laws, regulations, policies and procedures; Protecting HSBC
+from risk and always acting in its best interests; Speaking-up when there is wrong-doing."
+"Line managers have the additional responsibility to monitor and take appropriate action if
+these requirements are not met."
+
+--------------------------------------------------------------------------------
+七、给 RAG 使用者的提示
+--------------------------------------------------------------------------------
+- 本文件是"原文层"，A01 是"知识块层"。AI 生成反馈时：
+  先用 A01 的知识块做结构化判断，需要引用原话时到本文件取【原文】段落。
+- 引用英文原文时，可用 A01 的中文释义辅助，但须注明出自 HSBC 公开文件。
+- 涉及"利益冲突/保护资产/尊重法律"等章节，公开 PDF 索引片段未逐字拿到完整段落，
+  以 A01 的知识块为准，并注明"要点整理"。
+
+================================================================================
+本文件结束 | 抓取日期 2026-11-21 | 后续: R02_HSBC供应商行为准则.txt
+================================================================================

@@ -52,13 +52,19 @@ def _detail(row) -> dict:
     }
 
 
-async def create(pool: asyncpg.Pool, arq, player_id: str, idea: str, settings: GenerationSettings | None = None) -> dict:
+async def create(pool: asyncpg.Pool, arq, player_id: str, idea: str, settings: GenerationSettings | None = None,
+                 knowledge=None) -> dict:
     idea = idea.strip()
     gs = (settings or GenerationSettings()).model_dump()
-    sid = await pool.fetchval("""
-      with s as (insert into stories (owner_id, idea, generation_settings) values ($1, $2, $3) returning id),
-      m as (insert into story_messages (story_id, role, kind, content) select id, 'user', 'idea', $2 from s)
-      select id from s""", player_id, idea, gs)
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            sid = await conn.fetchval("""
+              with s as (insert into stories (owner_id, idea, generation_settings) values ($1, $2, $3) returning id),
+              m as (insert into story_messages (story_id, role, kind, content) select id, 'user', 'idea', $2 from s)
+              select id from s""", player_id, idea, gs)
+            if knowledge and knowledge.items:  # 作者在首页选了知识库：创建时一并写入 story_kbs（ToB 技术设计第 10 节）
+                from . import knowledge as kb_svc
+                await kb_svc.set_story_knowledge(pool, sid, player_id, knowledge.items, conn=conn)
     job = await jobs.enqueue(pool, arq, str(sid), "intent_characters", created_by=player_id)
     return {"story": {"id": str(sid), "idea": idea}, "job": job}
 
@@ -81,6 +87,10 @@ async def snapshot(pool: asyncpg.Pool, story_id: str) -> dict:
                        edges=[edge_from(e) for e in row["edges"]])
     gs = GenerationSettings.model_validate(row["generation_settings"] or {})
     report = graph_rules.validate(graph, [c.id for c in chars], "full", settings=gs) if graph.nodes else None
+    pids = await pool.fetchval("select array_agg(p) from story_kbs, unnest(point_ids) p where story_id = $1", story_id)
+    if report is not None and pids:  # 知识库模式：结构规则作为提醒给作者看（不拦确认和发布）
+        report.issues += [i.model_copy(update={"severity": "warn"})
+                          for i in graph_rules.knowledge_issues(graph, [str(p) for p in pids])]
     d["characters"] = [c.model_dump(mode="json") for c in chars]
     d["graph"] = graph.model_dump(mode="json")
     d["report"] = report.model_dump(mode="json") if report else {"ok": True, "issues": []}

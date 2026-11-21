@@ -1,5 +1,5 @@
 """故事地图：LLM 输出的骨架、修复补丁、草稿图（工程架构设计 5.4）。"""
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -72,6 +72,13 @@ class GraphNode(BaseModel):
     image_url: str | None = None
     source: ItemSource = "ai"
     pos: Point | None = None
+    # 知识库模式（ToB）：不挂知识库的故事全是默认值
+    point_ids: list[str] = Field(default_factory=list)
+    citations: list[dict[str, Any]] = Field(default_factory=list)  # [Citation]
+    interaction: dict[str, Any] | None = None  # Interaction；None = 普通选项
+    is_gameover: bool = False
+    ending_reason: str | None = None
+    ending_citation: dict[str, Any] | None = None
 
 
 class GraphEdge(BaseModel):
@@ -82,6 +89,9 @@ class GraphEdge(BaseModel):
     label: str
     sort_order: int = 0
     source: ItemSource = "ai"
+    assessment: dict[str, Any] | None = None  # Assessment
+    quote_ref: dict[str, Any] | None = None  # Citation：选项文字就是知识库原文
+    condition: Literal["pass", "fail"] | None = None  # 填写题节点的两条出边
 
 
 class StoryGraph(BaseModel):

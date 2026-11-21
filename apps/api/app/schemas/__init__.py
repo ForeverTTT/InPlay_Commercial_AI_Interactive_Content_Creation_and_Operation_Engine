@@ -15,10 +15,62 @@ from inplay_engine.contracts import (
 from pydantic import BaseModel, Field
 
 
+class KnowledgeItem(BaseModel):
+    kb_id: str
+    point_ids: list[str] = Field(default_factory=list, max_length=200)  # 空 = 该知识库的全部知识点
+
+
+class KnowledgeIn(BaseModel):
+    items: list[KnowledgeItem] = Field(default_factory=list, max_length=5)
+
+
 class StoryIn(BaseModel):
     idea: str = Field(min_length=Limits.IDEA_MIN, max_length=Limits.IDEA_MAX)
     # 首页高级设置里的生成参数；不给 = 全部用默认值
     settings: GenerationSettings | None = None
+    # 引入的知识库（ToB）：作者自己选，不给 = 普通故事
+    knowledge: KnowledgeIn | None = None
+
+
+class KbIn(BaseModel):
+    name: str = Field(min_length=1, max_length=40)
+    domain: str = Field(default="", max_length=40)
+
+
+class KbPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=40)
+    domain: str | None = Field(default=None, max_length=40)
+
+
+class KbDocumentIn(BaseModel):
+    filename: str = Field(min_length=1, max_length=200)
+    data: str = Field(description="文件内容的 base64（UTF-8 或 GB18030 的 TXT）", max_length=7_200_000)
+
+
+class KbCategoryPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=40)
+    description: str | None = Field(default=None, max_length=200)
+    sort: int | None = None
+
+
+class KbPointPatch(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=40)
+    summary: str | None = Field(default=None, max_length=400)
+    kind: Literal["rule", "procedure", "definition", "red_flag", "example"] | None = None
+    must_rule: str | None = Field(default=None, max_length=400)  # "" = 清空
+    category_id: str | None = None
+    merge_into: str | None = None
+
+
+class AssessmentPatch(BaseModel):
+    verdict: Literal["compliant", "risky", "violation", "neutral"]
+    rationale: str | None = Field(default=None, max_length=200)
+    lock: bool = True
+
+
+class InteractionPatch(BaseModel):
+    interaction: dict | None  # None = 改回普通选项
+    lock: bool = True
 
 
 class SettingsIn(BaseModel):
@@ -149,6 +201,7 @@ class PlayEventIn(BaseModel):
     seq: int
     dwell_ms: int | None = None
     client_ts: str | None = None
+    meta: dict | None = None  # 填写题：{passed, hits}；后端只保留白名单字段（不存玩家原文）
 
 
 class EventsIn(BaseModel):

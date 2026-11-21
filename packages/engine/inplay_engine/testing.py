@@ -137,6 +137,24 @@ class MemoryStoryStore:
         res.revision = self._bump()
         return res
 
+    async def set_knowledge(self, story_id, nodes: list[dict], edges: list[dict]):
+        out_n, out_e = [], []
+        for d in nodes:
+            n = next((x for x in self.graph.nodes if x.id == d["id"]), None)
+            if n is not None:
+                for k, v in d.items():
+                    if k != "id":
+                        setattr(n, k, v)
+                out_n.append(n.model_copy(deep=True))
+        for d in edges:
+            e = next((x for x in self.graph.edges if x.id == d["id"]), None)
+            if e is not None:
+                for k, v in d.items():
+                    if k != "id":
+                        setattr(e, k, v)
+                out_e.append(e.model_copy(deep=True))
+        return out_n, out_e, self._bump()
+
     async def save_outline(self, story_id, outline, brief_version):
         self.outlines.append(outline)
         return len(self.outlines)

@@ -35,6 +35,7 @@ class PromptLibrary:
         source = env.loader.get_source(env, f"{node}.j2")[0]
         m = _VERSION.search(source)
         version = m.group(1) if m else "v1"
+        vars.setdefault("knowledge", "")  # 知识库模式的段落用 {% if knowledge %} 包住；普通故事不传
         text = env.get_template(f"{node}.j2").render(GUARD=GUARD, **vars)
         if "<<<USER>>>" not in text:
             raise ValueError(f"prompt {name} 缺少 <<<USER>>>")

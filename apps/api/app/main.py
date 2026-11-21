@@ -15,7 +15,7 @@ from .core import errors, watchdog
 from .core.config import get_settings
 from .core.logging import setup_logging
 from .db.session import RetryingPool, create_pool, keep_warm
-from .routes import auth, creation, public
+from .routes import auth, creation, knowledge, public
 
 log = logging.getLogger("inplay.api")
 
@@ -81,4 +81,5 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(creation.router)
     app.include_router(public.router)
+    app.include_router(knowledge.router)
     return app

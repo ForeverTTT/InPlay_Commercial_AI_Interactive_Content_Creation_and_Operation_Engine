@@ -306,9 +306,11 @@ function CreateSection({ still }: { still: string | null }) {
   const steps = ["设定与角色", "分支故事线", "场景画面", "发布与数据"];
   return (
     <div className="relative overflow-hidden border-y border-line bg-bg1">
-      <div aria-hidden className="absolute bottom-0 right-0 top-0 w-[58%]">
+      {/* 背景剧照固定高度：创作台内容变高（预览、高级设置展开）时图片不跟着缩放，只在底部淡出 */}
+      <div aria-hidden className="absolute right-0 top-0 h-[860px] w-[58%]">
         <Photo src={still} className="absolute inset-0" position="60% 40%" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(to right, var(--bg-1) 0%, rgba(var(--scrim-rgb),0.55) 45%, rgba(var(--scrim-rgb),0.25) 100%)" }} />
+        <div className="absolute inset-x-0 bottom-0 h-40" style={{ background: "linear-gradient(to bottom, transparent, var(--bg-1))" }} />
       </div>
       <section id="create" aria-labelledby="create-title" className="relative mx-auto grid max-w-[1440px] scroll-mt-20 items-start gap-x-24 gap-y-16 px-16 pb-28 pt-[120px]"
         style={{ gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))" }}>

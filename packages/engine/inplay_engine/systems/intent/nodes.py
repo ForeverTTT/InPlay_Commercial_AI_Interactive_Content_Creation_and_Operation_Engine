@@ -63,11 +63,16 @@ async def brief_composer(state: dict, config: RunnableConfig) -> dict:
     deps = deps_of(config)
     await deps.check_cancelled()
     await deps.progress("intent", "故事设定正在成形")
-    msgs, v = deps.prompts.render("intent.composer", idea=state["idea"], draft=dumps(state["draft"]),
-                                  settings=settings_text(deps.generation))
+    settings = settings_text(deps.generation)
+    if deps.knowledge:  # 知识库模式：只给分类和知识点标题（ToB 技术设计 5.2）
+        settings += ("\n- 这是企业培训故事，故事要让玩家在情境里运用下面的知识点；must_include 必须包含全部知识点标题：\n"
+                     + deps.kb_text("titles"))
+    msgs, v = deps.prompts.render("intent.composer", idea=state["idea"], draft=dumps(state["draft"]), settings=settings)
     brief = await deps.llm.call("strong", StoryBrief, msgs, node="intent.composer", prompt_version=v, temperature=0.6,
                                 fake_ctx={"idea": state["idea"]})
     brief = _clean(brief, deps.generation)
+    if deps.knowledge:
+        brief.must_include = list(dict.fromkeys([*brief.must_include, *[p.title for p in deps.knowledge.points]]))
     version = await deps.store.save_brief(deps.story_id, brief, "ai")
     await deps.emit(BriefReady, brief=brief)
     return {"brief": brief, "brief_version": version}

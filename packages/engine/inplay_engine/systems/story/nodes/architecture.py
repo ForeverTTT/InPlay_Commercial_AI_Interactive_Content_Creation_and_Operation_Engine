@@ -19,6 +19,8 @@ from ....contracts import (
     NodeAdded,
     NodeContent,
     NodeRemoved,
+    KGraphChunk,
+    KPlotOutline,
     PatchOp,
     PlotOutline,
     SkeletonEdge,
@@ -29,6 +31,7 @@ from ....deps import EngineDeps, deps_of
 from ....ports import PatchResult
 from ....tools import graph_rules
 from ...common import brief_context, character_card, dumps, in_degree, out_degree
+from ...knowledge import story as kstory
 
 log = logging.getLogger("inplay.story")
 
@@ -53,19 +56,23 @@ async def plot_planner(state: dict, config: RunnableConfig) -> dict:
     ctx = state["context"]
     g = deps.generation
     plan = g.planned_per_act()
+    kb = deps.knowledge
     msgs, v = deps.prompts.render(
         "story.plot_planner", brief=ctx["brief"], characters=ctx["characters"], treatment=ctx.get("treatment", ""),
         acts=g.acts, plan_text="、".join(f"act{i + 1} = {n}" for i, n in enumerate(plan)),
         scenes_lo=g.scenes[0], scenes_hi=g.scenes[1], endings_lo=g.endings[0], endings_hi=g.endings[1],
-        depth_lo=g.depth[0], depth_hi=g.depth[1])
-    outline = await deps.llm.call("strong", PlotOutline, msgs, node="story.plot_planner", prompt_version=v,
-                                  temperature=0.7, fake_ctx={})
+        depth_lo=g.depth[0], depth_hi=g.depth[1], knowledge=deps.kb_text("full"))
+    outline = await deps.llm.call("strong", KPlotOutline if kb else PlotOutline, msgs, node="story.plot_planner",
+                                  prompt_version=v, temperature=0.7,
+                                  fake_ctx={"points": [p.ref for p in kb.points] if kb else []})
     acts = outline.acts[: g.acts] or outline.acts
     for i, a in enumerate(acts):
         a.key = f"act{i + 1}"
         # 节点数按作者的场景总数分配到各幕（模型给的数只作参考），保证总规模可控
         a.planned_nodes = plan[i] if len(acts) == len(plan) else max(2, min(10, a.planned_nodes or 4))
     outline.acts = acts
+    if kb:  # 每个选中的知识点都要被安排（缺的由代码补上，不再调用模型）
+        outline = kstory.fix_plan(outline, kb)
     await deps.store.save_outline(deps.story_id, outline, state.get("brief_version") or 1)
     return {"outline": outline, "act_index": 0, "key_map": {}, "repair_round": 0}
 
@@ -205,20 +212,27 @@ async def graph_builder(state: dict, config: RunnableConfig) -> dict:
         is_last=is_last, is_first=(i == 0), endings_min=g.endings[0], endings_max=g.endings[1],
         max_depth=depth_cap(i, len(outline.acts), g.depth[1]), depth_min=g.depth[0],
         depth_max=g.depth[1], choices_lo=g.choices[0], choices_hi=g.choices[1],
+        knowledge=bool(deps.knowledge),
+        kb_plan=kstory.act_plan_text(outline, act.key, deps.knowledge) if deps.knowledge else "",
     )
-    fake_ctx = {"act_index": i, "act_key": act.key, "characters": ctx["char_ids"]}
-    chunk = await deps.llm.call("strong", GraphChunk, msgs, node="story.graph_builder", prompt_version=v,
+    kb = deps.knowledge
+    schema = KGraphChunk if kb else GraphChunk
+    fake_ctx = {"act_index": i, "act_key": act.key, "characters": ctx["char_ids"],
+                "plan": kstory.act_plan_ctx(outline, act.key) if kb else []}
+    chunk = await deps.llm.call("strong", schema, msgs, node="story.graph_builder", prompt_version=v,
                                 temperature=0.6, fake_ctx=fake_ctx)
     if len(chunk.nodes) < need:
         # 场景太少：带着"还差几个"重做这一幕一次；还少就保留（不硬凑），最后只给警告
         log.info("story %s act %s: %s scenes < %s, retry once", deps.story_id, i + 1, len(chunk.nodes), need)
         retry = msgs + [{"role": "user", "content": f"你只给了 {len(chunk.nodes)} 个节点，这一幕需要 {need}–{cap} 个。"
                                                      "请重新输出这一幕完整的 GraphChunk，其他要求不变。"}]
-        again = await deps.llm.call("strong", GraphChunk, retry, node="story.graph_builder", prompt_version=v,
+        again = await deps.llm.call("strong", schema, retry, node="story.graph_builder", prompt_version=v,
                                     temperature=0.6, fake_ctx=fake_ctx)
         if len(again.nodes) > len(chunk.nodes):
             chunk = again
     chunk = normalize_chunk(chunk, act.key, is_last, graph, key_map, ctx["char_ids"])
+    if kb:
+        chunk = kstory.normalize_chunk(chunk, kb, graph)
     make_start = chunk.nodes[0].key if (i == 0 and chunk.nodes and not any(n.is_start for n in graph.nodes)) else None
     nodes, edges, rev = await deps.store.insert_chunk(deps.story_id, chunk.nodes, chunk.edges, key_map,
                                                       make_start=make_start)
@@ -240,10 +254,37 @@ def after_builder(state: dict) -> str:
     return "graph_builder" if state["act_index"] < len(state["outline"].acts) else "graph_validator"
 
 
+def kb_ids(deps: EngineDeps) -> list[str] | None:
+    return [p.id for p in deps.knowledge.points] if deps.knowledge else None
+
+
+async def apply_knowledge_fixes(deps: EngineDeps, key_map: dict[str, str]) -> StoryGraph:
+    """知识库结构规则的代码兜底（不调用模型）：违规指向好结局、填写题出边、没被考查的知识点。"""
+    graph = await deps.store.load_graph(deps.story_id)
+    ops, node_upd, edge_upd = kstory.fix_structure(graph, deps.knowledge)
+    if ops:
+        res = await deps.store.apply_patch(deps.story_id, GraphPatch(ops=ops), key_map)
+        await emit_patch(deps, res)
+    if node_upd or edge_upd:
+        live = await deps.store.load_graph(deps.story_id)
+        ids_n, ids_e = {n.id for n in live.nodes}, {e.id for e in live.edges}
+        nodes, edges, rev = await deps.store.set_knowledge(deps.story_id, [d for d in node_upd if d["id"] in ids_n],
+                                                           [d for d in edge_upd if d["id"] in ids_e])
+        for n in nodes:
+            await deps.emit(NodeContent, node=n, revision=rev)
+        for e in edges:
+            await deps.emit(EdgeAdded, edge=e, revision=rev)
+    return await deps.store.load_graph(deps.story_id) if (ops or node_upd or edge_upd) else graph
+
+
 async def graph_validator(state: dict, config: RunnableConfig) -> dict:
     deps = deps_of(config)
-    graph = await deps.store.load_graph(deps.story_id)
-    report = graph_rules.validate(graph, state["context"]["char_ids"], "full", settings=deps.generation, strict_scale=True)
+    if deps.knowledge:  # 代码能修的先修，剩下的再交给修复 Agent，避免白调一次模型
+        graph = await apply_knowledge_fixes(deps, state["key_map"])
+    else:
+        graph = await deps.store.load_graph(deps.story_id)
+    report = graph_rules.validate(graph, state["context"]["char_ids"], "full", settings=deps.generation,
+                                  strict_scale=True, knowledge=kb_ids(deps))
     await deps.emit(Validation, report=report, revision=graph.revision)
     return {"report": report}
 
@@ -371,7 +412,7 @@ def trim_ops(graph: StoryGraph, cap: int, endings_max: int, act: str | None = No
         ops.append(PatchOp(op="remove_node", target_key=victim_id))
         removed.add(victim_id)
 
-    endings = [n for n in graph.nodes if n.is_ending and (act is None or n.act_ref == act)]
+    endings = [n for n in graph.nodes if n.is_ending and not n.is_gameover and (act is None or n.act_ref == act)]
     if len(endings) > endings_max:
         # 留下的结局尽量覆盖好 / 坏两种，其余按入边多少排
         order = sorted(endings, key=lambda n: (-idg.get(n.id, 0), n.key))
@@ -421,16 +462,23 @@ async def final_check(state: dict, config: RunnableConfig) -> dict:
     char_ids = state["context"]["char_ids"]
     g = deps.generation
     graph = await deps.store.load_graph(deps.story_id)
-    report = graph_rules.validate(graph, char_ids, "full", settings=g, strict_scale=True)
+    report = graph_rules.validate(graph, char_ids, "full", settings=g, strict_scale=True, knowledge=kb_ids(deps))
     for _ in range(3):  # 裁剪、机械修复后可能暴露新的问题（例如删边后出边不足），最多三轮
         if report.ok:
             break
         ops = trim_ops(graph, g.scenes[1], g.endings[1]) + mechanical_ops(graph)
-        if not ops:
+        if ops:
+            res = await deps.store.apply_patch(deps.story_id, GraphPatch(ops=ops), state["key_map"])
+            await emit_patch(deps, res)
+            graph = await deps.store.load_graph(deps.story_id)
+        if deps.knowledge:
+            graph = await apply_knowledge_fixes(deps, state["key_map"])
+        elif not ops:
             break
-        res = await deps.store.apply_patch(deps.story_id, GraphPatch(ops=ops), state["key_map"])
-        await emit_patch(deps, res)
-        graph = await deps.store.load_graph(deps.story_id)
-        report = graph_rules.validate(graph, char_ids, "full", settings=g, strict_scale=True)
+        new = graph_rules.validate(graph, char_ids, "full", settings=g, strict_scale=True, knowledge=kb_ids(deps))
+        if not ops and len(new.issues) >= len(report.issues):
+            report = new
+            break
+        report = new
     await deps.emit(Validation, report=report, revision=graph.revision)
     return {"report": report}

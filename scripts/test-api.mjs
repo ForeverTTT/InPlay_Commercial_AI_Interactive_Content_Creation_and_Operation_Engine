@@ -1,5 +1,5 @@
-// pnpm test:api：启动本机临时 Postgres 17（testdb）→ 执行迁移 → 跑 API 集成测试（apps/api/tests）。不碰线上 Supabase。
-// Docker Hub 连不上时在 .env 里设 TESTDB_IMAGE=docker.m.daocloud.io/library/postgres:17-alpine
+// pnpm test:api：启动本机临时 Postgres 17 + pgvector（testdb）→ 执行迁移 → 跑 API 集成测试（apps/api/tests）。不碰线上 Supabase。
+// Docker Hub 连不上时在 .env 里设 TESTDB_IMAGE=docker.m.daocloud.io/pgvector/pgvector:pg17
 import { spawnSync } from "node:child_process";
 import { ROOT } from "./lib/env.mjs";
 

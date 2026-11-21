@@ -13,11 +13,13 @@ NODE_JSON = """json_build_object(
   'choice_setup', n.choice_setup, 'visual_brief', n.visual_brief, 'is_start', n.is_start, 'is_ending', n.is_ending,
   'ending_type', n.ending_type, 'content_status', n.content_status, 'image_status', n.image_status,
   'image_asset_id', n.image_asset_id, 'source', n.source, 'pos_x', n.pos_x, 'pos_y', n.pos_y,
-  'created_at', n.created_at)"""
+  'created_at', n.created_at, 'point_ids', n.point_ids, 'citations', n.citations, 'interaction', n.interaction,
+  'is_gameover', n.is_gameover, 'ending_reason', n.ending_reason, 'ending_citation', n.ending_citation)"""
 
 EDGE_JSON = """json_build_object(
   'id', e.id, 'key', e.key, 'from_node', e.from_node, 'to_node', e.to_node, 'label', e.label,
-  'sort_order', e.sort_order, 'source', e.source)"""
+  'sort_order', e.sort_order, 'source', e.source, 'assessment', e.assessment, 'quote_ref', e.quote_ref,
+  'condition', e.condition)"""
 
 CHAR_JSON = """json_build_object(
   'id', c.id, 'key', c.key, 'name', c.name, 'role', c.role, 'narrative_function', c.narrative_function,
@@ -39,13 +41,16 @@ def node_from(d: dict) -> GraphNode:
         choice_setup=d.get("choice_setup"), visual_brief=d.get("visual_brief"), is_start=d["is_start"],
         is_ending=d["is_ending"], ending_type=d.get("ending_type"), content_status=d["content_status"],
         image_status=d["image_status"], image_url=asset_url(d.get("image_asset_id")), source=d.get("source", "ai"),
-        pos=pos,
+        pos=pos, point_ids=[str(p) for p in (d.get("point_ids") or [])], citations=d.get("citations") or [],
+        interaction=d.get("interaction"), is_gameover=bool(d.get("is_gameover")), ending_reason=d.get("ending_reason"),
+        ending_citation=d.get("ending_citation"),
     )
 
 
 def edge_from(d: dict) -> GraphEdge:
     return GraphEdge(id=str(d["id"]), key=d["key"], from_node=str(d["from_node"]), to_node=str(d["to_node"]),
-                     label=d["label"], sort_order=d.get("sort_order") or 0, source=d.get("source", "ai"))
+                     label=d["label"], sort_order=d.get("sort_order") or 0, source=d.get("source", "ai"),
+                     assessment=d.get("assessment"), quote_ref=d.get("quote_ref"), condition=d.get("condition"))
 
 
 def character_from(d: dict) -> CharacterProfile:

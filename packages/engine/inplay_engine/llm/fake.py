@@ -12,6 +12,21 @@ from pydantic import BaseModel
 
 from ..contracts import (
     Act,
+    CandidatePoint,
+    CandidatePoints,
+    KAssessmentOut,
+    KCitationOut,
+    KGraphChunk,
+    KInteractionOut,
+    KnowledgePlanItem,
+    KPlotOutline,
+    KSceneContent,
+    KSkeletonEdge,
+    KSkeletonNode,
+    PointGroup,
+    PointGroups,
+    ReportText,
+    Weakness,
     ArtStyle,
     Beat,
     CastPlan,
@@ -177,3 +192,114 @@ class FakeLLM:
         node = ctx.get("node", {})
         return ImagePrompt(prompt=f"{node.get('title', '')}，电影感写实插画", negative="文字、水印",
                            ref_character_ids=list(ctx.get("characters_present", []))[:4], aspect="16:9")
+
+    # —— 知识库模式（ToB）：规则生成，保证结构规则全部满足 ——
+    def _KPlotOutline(self, ctx):
+        base = self._PlotOutline(ctx)
+        refs = list(ctx.get("points") or [])
+        items: list[KnowledgePlanItem] = []
+        for i, r in enumerate(refs):
+            act = f"act{i % 3 + 1}"
+            probe = "input" if act == "act2" and not any(x.probe == "input" for x in items) else "choice"
+            on_wrong = "gameover" if act == "act3" and not any(x.on_wrong == "gameover" for x in items) else "escalate"
+            items.append(KnowledgePlanItem(act=act, point_refs=[r], probe=probe, on_wrong=on_wrong))
+        return KPlotOutline(**base.model_dump(), knowledge_plan=items)
+
+    def _KGraphChunk(self, ctx):
+        base = self._GraphChunk(ctx)
+        i = int(ctx.get("act_index", 0))
+        plan = ctx.get("plan") or []
+        refs = [r for it in plan for r in it.get("point_refs", [])]
+        has_input = any(it.get("probe") == "input" for it in plan)
+        nodes = []
+        k = 0
+        for n in base.nodes:
+            kn = KSkeletonNode(**n.model_dump())
+            if not n.is_ending and refs:
+                kn.point_refs = [refs[k % len(refs)]]
+                k += 1
+            if has_input and n.key == "n4":
+                kn.interaction_kind = "input"
+            nodes.append(kn)
+        edges = []
+        seen: dict[str, int] = {}
+        for e in base.edges:
+            j = seen.get(e.from_key, 0)
+            seen[e.from_key] = j + 1
+            verdict = "compliant" if j == 0 else "violation"
+            if e.to_key == "e3":
+                verdict = "risky"
+            ke = KSkeletonEdge(**e.model_dump(), verdict_hint=verdict, point_ref=refs[0] if refs else None)
+            if e.from_key == "n4":
+                ke.condition = "pass" if j == 0 else "fail"
+            edges.append(ke)
+        if i == 2:
+            go = next((it for it in plan if it.get("on_wrong") == "gameover"), None)
+            gref = (go or {}).get("point_refs", refs[:1] or [None])[0]
+            nodes.append(KSkeletonNode(key="g1", title="出局", summary="违反硬性规定，培训到此结束。", act_ref=base.act_ref,
+                                       is_ending=True, ending_type="bad", is_gameover=True,
+                                       point_refs=[gref] if gref else []))
+            edges.append(KSkeletonEdge(from_key="n9", to_key="g1", label="先收下再说", verdict_hint="violation",
+                                       point_ref=gref))
+        return KGraphChunk(act_ref=base.act_ref, nodes=nodes, edges=edges)
+
+    def _KSceneContent(self, ctx):
+        base = self._SceneContent(ctx)
+        ev = ctx.get("evidence") or []
+        points = ctx.get("points") or []
+        ref = points[0]["ref"] if points else None
+        cites = [KCitationOut(chunk=ev[0]["label"], quote=ev[0]["text"].strip()[:24])] if ev else []
+        assess = [KAssessmentOut(option=o["ref"], verdict=o.get("verdict") or "neutral", point_ref=ref,
+                                 rationale="按照制度要求处理" if o.get("verdict") != "violation" else "这样做违反了制度",
+                                 violates_rule=o.get("verdict") == "violation")
+                  for o in ctx.get("options") or []]
+        inter = None
+        if ctx.get("input"):
+            rule = (points[0].get("must_rule") if points else "") or ""
+            word = next((w for w in ("申报", "登记", "回拨", "报告", "回避", "婉拒") if w in rule), None)
+            word = word or ((points[0]["title"][:2]) if points else "申报")
+            inter = KInteractionOut(prompt="写下你接下来会怎么处理", must_include=[[word]], must_not=["先收下"])
+        reason = cite = None
+        if ctx.get("gameover"):
+            reason = "你在明知规定的情况下仍然这样做，违反了公司制度。"
+            cite = cites[0] if cites else None
+        return KSceneContent(**base.model_dump(), citations=cites, assessments=assess, interaction=inter,
+                             ending_reason=reason, ending_citation=cite)
+
+    def _CandidatePoints(self, ctx):
+        secs = ctx.get("sections") or []
+        with_cat = [s for s in secs if s.get("category")] or secs
+        out = []
+        for s in with_cat:
+            chunks = s.get("chunks") or []
+            if not chunks:
+                continue
+            rule = None
+            for c in chunks:
+                for sent in re.split(r"(?<=[。；])", c["text"]):
+                    if any(k in sent for k in ("不得", "必须", "一律", "须")) and sent.strip():
+                        rule = sent.strip()
+                        break
+                if rule:
+                    break
+            out.append(CandidatePoint(title=s.get("heading") or "知识点", summary=chunks[0]["text"].strip()[:40],
+                                      kind="rule" if rule else "definition", must_rule=rule, section_ref=s["ref"],
+                                      chunk_refs=[chunks[0]["ref"]]))
+        return CandidatePoints(points=out)
+
+    def _PointGroups(self, ctx):
+        cands = ctx.get("candidates") or []
+        cats = list(dict.fromkeys([*(ctx.get("existing") or []), *[c["category"] for c in cands]]))
+        return PointGroups(categories=cats, points=[PointGroup(candidate_ids=[c["id"]], title=c["title"],
+                                                               category=c["category"]) for c in cands])
+
+    def _ReportText(self, ctx):
+        data = ctx.get("input") or {}
+        sample = data.get("sample") or {}
+        pts = sorted(data.get("points") or [], key=lambda p: (p.get("correct_rate") is None, p.get("correct_rate") or 0))
+        weak = [Weakness(category=p["category"], point=p["title"],
+                         evidence=f"遇到 {p['seen']} 次，做对率 {round((p.get('correct_rate') or 0) * 100)}%",
+                         diagnosis="员工对这条规定的适用情形还不熟悉", recommendation="在下次培训中用案例重点讲解这条规定")
+                for p in pts[:3] if p.get("seen")]
+        return ReportText(overview=f"本次共 {sample.get('plays', 0)} 局游玩。", weaknesses=weak,
+                          strengths=["大部分员工能识别明显的违规行为"], actions=["针对薄弱知识点安排专项复训"])

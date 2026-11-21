@@ -65,8 +65,10 @@ async def guarded(conn, story_id: str, revision: int, sql_after_guard: str, *arg
 NODE_COLS = ("id uuid, key text, title text, summary text, act_ref text, beat_ref text, narration text, lines jsonb, "
              "character_ids uuid[], mood text, choice_setup text, visual_brief jsonb, is_start boolean, "
              "is_ending boolean, ending_type ending_type, content_status content_status, image_status image_status, "
-             "source item_source, pos_x real, pos_y real")
-EDGE_COLS = "id uuid, key text, from_node uuid, to_node uuid, label text, sort_order integer, source item_source"
+             "source item_source, pos_x real, pos_y real, point_ids uuid[], citations jsonb, interaction jsonb, "
+             "is_gameover boolean, ending_reason text, ending_citation jsonb")
+EDGE_COLS = ("id uuid, key text, from_node uuid, to_node uuid, label text, sort_order integer, source item_source, "
+             "assessment jsonb, quote_ref jsonb, condition text")
 
 
 def node_payload(n: GraphNode) -> dict:
@@ -78,12 +80,15 @@ def node_payload(n: GraphNode) -> dict:
         "is_ending": n.is_ending, "ending_type": n.ending_type, "content_status": n.content_status,
         "image_status": n.image_status, "source": n.source,
         "pos_x": n.pos.x if n.pos else None, "pos_y": n.pos.y if n.pos else None,
+        "point_ids": n.point_ids, "citations": n.citations, "interaction": n.interaction, "is_gameover": n.is_gameover,
+        "ending_reason": n.ending_reason, "ending_citation": n.ending_citation,
     }
 
 
 def edge_payload(e: GraphEdge) -> dict:
     return {"id": e.id, "key": e.key, "from_node": e.from_node, "to_node": e.to_node, "label": e.label,
-            "sort_order": e.sort_order, "source": e.source}
+            "sort_order": e.sort_order, "source": e.source, "assessment": e.assessment, "quote_ref": e.quote_ref,
+            "condition": e.condition}
 
 
 def diff_sql(start_param: int) -> str:
@@ -93,14 +98,19 @@ def diff_sql(start_param: int) -> str:
   del_e as (delete from edges where story_id = $1 and id = any(${p}::uuid[]) and exists (select 1 from guard) returning id),
   del_n as (delete from nodes where story_id = $1 and id = any(${p + 1}::uuid[]) and exists (select 1 from guard) returning id),
   ins_n as (insert into nodes (id, story_id, key, title, summary, act_ref, beat_ref, narration, lines, character_ids, mood,
-              choice_setup, visual_brief, is_start, is_ending, ending_type, content_status, image_status, source, pos_x, pos_y)
+              choice_setup, visual_brief, is_start, is_ending, ending_type, content_status, image_status, source, pos_x, pos_y,
+              point_ids, citations, interaction, is_gameover, ending_reason, ending_citation)
             select x.id, $1, x.key, x.title, x.summary, x.act_ref, x.beat_ref, x.narration, coalesce(x.lines, '[]'),
                    coalesce(x.character_ids, '{{}}'), x.mood, x.choice_setup, x.visual_brief, coalesce(x.is_start, false),
                    coalesce(x.is_ending, false), x.ending_type, coalesce(x.content_status, 'empty'),
-                   coalesce(x.image_status, 'none'), coalesce(x.source, 'ai'), x.pos_x, x.pos_y
+                   coalesce(x.image_status, 'none'), coalesce(x.source, 'ai'), x.pos_x, x.pos_y,
+                   coalesce(x.point_ids, '{{}}'), coalesce(x.citations, '[]'), x.interaction, coalesce(x.is_gameover, false),
+                   x.ending_reason, x.ending_citation
             from jsonb_to_recordset(${p + 2}::jsonb) as x({NODE_COLS}) where exists (select 1 from guard) returning id),
-  ins_e as (insert into edges (id, story_id, key, from_node, to_node, label, sort_order, source)
-            select x.id, $1, x.key, x.from_node, x.to_node, x.label, coalesce(x.sort_order, 0), coalesce(x.source, 'ai')
+  ins_e as (insert into edges (id, story_id, key, from_node, to_node, label, sort_order, source, assessment, quote_ref,
+                              condition)
+            select x.id, $1, x.key, x.from_node, x.to_node, x.label, coalesce(x.sort_order, 0), coalesce(x.source, 'ai'),
+                   x.assessment, x.quote_ref, x.condition
             from jsonb_to_recordset(${p + 3}::jsonb) as x({EDGE_COLS})
             where exists (select 1 from guard)
             returning id),

@@ -19,7 +19,7 @@ from ..db.session import RetryingPool
 from ..db.session import create_pool as create_db_pool
 from ..db.session import keep_warm
 from .cron import mark_dropped, reconcile_jobs
-from .generation import run_job
+from .generation import run_job, run_kb_index
 
 _settings = get_settings()
 REDIS = RedisSettings.from_dsn(_settings.redis_url)
@@ -49,7 +49,7 @@ async def shutdown(ctx):
 
 
 class BulkWorker:
-    functions = [run_job]
+    functions = [run_job, run_kb_index]
     queue_name = "arq:bulk"
     redis_settings = REDIS
     max_jobs = 2

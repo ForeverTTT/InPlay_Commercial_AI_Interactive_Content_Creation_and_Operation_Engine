@@ -53,6 +53,9 @@ async def reconcile_jobs(ctx) -> int:
         await arq.enqueue_job("run_job", str(r["id"]), _job_id=f"{r['id']}:reconcile:{r['attempts']}:{n}",
                               _queue_name=queue)
         n += 1
+    # 知识库处理中断（worker 重启）：标记失败，作者点"重新处理"再跑（不自动重跑，避免产生费用）
+    await pool.execute("""update knowledge_bases set status = 'failed', error = '处理中断了，请点"重新处理"'
+                          where status = 'indexing' and updated_at < now() - interval '15 minutes'""")
     if n or rows or expired:
         log.info("reconcile_jobs: requeued %s, failed %s", n,
                  sum(1 for r in rows if r["status"] == "failed") + len(expired))

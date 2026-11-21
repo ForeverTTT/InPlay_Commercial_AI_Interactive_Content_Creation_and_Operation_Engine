@@ -13,6 +13,8 @@ import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings";
 import { CastFields, EstimateLine, StoryFields } from "../ui/SettingsFields";
 import { ExamplePicker } from "./ExamplePicker";
 import { LIMITS } from "@inplay/story-schema";
+import type { StoryKnowledgeItem } from "@/lib/types";
+import { KnowledgePicker } from "../knowledge/KnowledgePicker";
 
 const PLACEHOLDER = "一个新入职的银行柜员，第一次独自接待一位情绪激动、坚持要大额转账的老人……";
 
@@ -29,6 +31,8 @@ export function IdeaInput() {
   const [lifting, setLifting] = useState(false);
   const [advanced, setAdvanced] = useState(false);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  // 引入的知识库（ToB）：作者自己选，不自动引入；不记在本机，每个故事单独选
+  const [knowledge, setKnowledge] = useState<StoryKnowledgeItem[]>([]);
   const { user } = useIdentity();
   const changed = JSON.stringify(settings) !== JSON.stringify(DEFAULT_SETTINGS);
 
@@ -82,7 +86,7 @@ export function IdeaInput() {
     setBusy(true);
     setErr(null);
     try {
-      const r = await stories.create(value.trim(), changed ? settings : undefined);
+      const r = await stories.create(value.trim(), changed ? settings : undefined, knowledge);
       try { sessionStorage.setItem(IDEA_KEY, value.trim()); } catch { /* 忽略 */ }
       setLifting(true); // 这句话"浮起"，然后过渡到故事工坊
       setTimeout(() => router.push(`/studio/${r.story.id}?step=characters`), 420);
@@ -134,9 +138,10 @@ export function IdeaInput() {
           <span className="flex items-center gap-2">
             <SlidersHorizontal size={14} strokeWidth={1.5} />高级设置
             {changed && <span className="font-mono text-[10px] text-goldtext" style={{ letterSpacing: "0.14em" }}>已调整</span>}
+            {knowledge.length > 0 && <span className="font-mono text-[10px] text-goldtext" style={{ letterSpacing: "0.14em" }}>知识库 {knowledge.length}</span>}
           </span>
           <span className="flex items-center gap-2 text-xs text-t3">
-            {!advanced && "角色数、时长、画风、故事规模"}
+            {!advanced && "角色数、时长、画风、故事规模、知识库"}
             <ChevronDown size={15} strokeWidth={1.5} className={clsx("transition-transform", advanced && "rotate-180")} />
           </span>
         </button>
@@ -153,6 +158,12 @@ export function IdeaInput() {
                   <span className="kicker mb-1 block">SCALE · 故事规模</span>
                   <StoryFields value={settings} onChange={updateSettings} />
                 </div>
+                {user && (
+                  <div>
+                    <span className="kicker mb-2 block">KNOWLEDGE · 引入知识库（企业培训）</span>
+                    <KnowledgePicker value={knowledge} onChange={setKnowledge} disabled={busy} />
+                  </div>
+                )}
               </div>
               <div className="mt-3 flex items-center justify-between">
                 <EstimateLine value={settings} />

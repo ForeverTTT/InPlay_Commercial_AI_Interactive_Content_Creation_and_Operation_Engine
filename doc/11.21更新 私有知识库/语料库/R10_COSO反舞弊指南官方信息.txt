@@ -1,0 +1,127 @@
+================================================================================
+文档编号: R10
+文档标题: COSO《舞弊风险管理指南》官方信息（Fraud Risk Management Guide, 五大原则原文）
+所属分类: 05_官方原文语料 / 框架原文摘录
+文档版本: v1.0
+最后更新: 2026-11-21
+适用角色: trainer, author, admin, auditor
+法域: GLOBAL
+可信度等级: 权威框架原文摘录（COSO/ACFE 联合发布，学术与专业机构引述原文）
+来源:
+  - COSO 官网: https://www.coso.org/
+  - Financier Worldwide 对 FRMG 五大原则的逐条原文引述:
+    https://www.financierworldwide.com/the-committee-of-sponsoring-organizations-returns-to-its-fraud-roots-after-30-years
+  - EY 实施指南（含 FRMG 各原则原文引文与页码）:
+    https://care-mendoza.nd.edu/assets/213214/walden_ey_1608_2037590_effective_implementation_of_coso_thought_leadership_sept2016.pdf
+  - Internal Audit Guide 2025（五大原则映射 + 七步风险评估，注明 2016 首发/2023 更新）:
+    https://internalauditguide.com/2025/03/fraud-risk-comprehensive-guide-to-fraud-risk-and-fraud-risk-management-frm/
+  - TrustEd Institute（FRMG 五原则 + 美国量刑指南七要素 + DOJ 三问）:
+    https://trustedinstitute.com/concept/acfe-cfe/fraud-risk-management/program-oversight-and-compliance
+  - 抓取日期: 2026-11-21（WebSearch 权威来源交叉核对）
+教学边界: 五大原则表述取自专业机构对 COSO/ACFE 官方指南的原文引述；
+           指南全文为付费出版物，本文件为教学用原文摘录与结构说明，不构成对标准的完整复现。
+关键词: COSO, ACFE, Fraud Risk Management Guide, 舞弊风险管理, 五大原则,
+        舞弊风险评估, scorecard, 数据分析, management override
+关联文档: C01, C02, C15, R05, R06
+================================================================================
+
+【本文件的作用】
+补齐此前遗漏的 COSO 反舞弊指南（用户明确列出 "COSO Internal Control / Fraud Risk Management"）。
+与 C15（反舞弊控制体系知识块）配对：本文给框架原文与权威表述，C15 给教学落地。
+
+--------------------------------------------------------------------------------
+一、指南背景
+--------------------------------------------------------------------------------
+
+[KB-R10-01] 发布与演进
+  - 2016年9月：COSO 与 ACFE 联合发布《Fraud Risk Management Guide》(FRMG)，
+    由 AICPA/IIA/ACFE 2007《Managing the Business Risk of Fraud》更新而来。
+  - 2023年：更新以反映数据分析与外部/网络舞弊增长（据 Internal Audit Guide 2025）。
+  - 结构: 五大原则 + 多个附录与实用工具链接；五原则与 COSO 2013 内控框架的
+    五要素（控制环境/风险评估/控制活动/信息与沟通/监控）及17原则一一映射。
+  - 自评工具: 含五张 scorecard，每张列出该原则的全部属性，用红（未考虑）/黄（部分）/绿（完全实施）
+    评估；大片红色意味着组织易受舞弊侵害。
+
+--------------------------------------------------------------------------------
+二、五大原则原文表述（引自权威来源逐条引述）
+--------------------------------------------------------------------------------
+
+[KB-R10-02] 原则1：舞弊风险治理（Fraud Risk Governance）
+【原文引述】"The organisation establishes and communicates a fraud risk management programme
+that demonstrates the expectations of the board of directors and senior management and their
+commitment to high integrity and ethical values regarding managing fraud risk."
+中译: 组织建立并传达舞弊风险管理计划，体现董事会与高级管理层的期望，
+      以及他们对管理舞弊风险的高度诚信与道德价值的承诺。
+要点: 需指定一名高管层成员对舞弊风险管理负总责并定期向董事会报告；
+      基础是"道德（而非仅仅合规）"的行为与专门的舞弊风险治理计划。
+
+[KB-R10-03] 原则2：舞弊风险评估（Fraud Risk Assessment）
+【原文引述】"The organisation performs comprehensive fraud risk assessments to identify
+specific fraud schemes and risks, assess their likelihood and significance, evaluate existing
+fraud control activities and implement actions to mitigate residual fraud risks."
+中译: 组织执行全面的舞弊风险评估，识别具体舞弊手法与风险，评估其可能性与重要性，
+      评价现有舞弊控制活动，并实施行动缓解剩余舞弊风险。
+要点: 在"手法（scheme）"层面而非"风险类别"层面评估——
+      不是"采购舞弊"，而是"采购员把订单导向其持股的供应商，并用拆单规避审批阈值隐藏"。
+      风险容忍度是重要考量，组织应把资源投入最关键风险。
+
+[KB-R10-04] 原则3：舞弊控制活动（Fraud Control Activities）
+【原文引述】"The organisation selects, develops and deploys preventive and detective fraud
+control activities to mitigate the risk of fraud events occurring or not being detected in a
+timely manner."
+中译: 组织选择、开发并部署预防性与发现性舞弊控制活动，以降低舞弊事件发生
+      或未能及时被发现的的风险。
+要点: 强调数据分析（analytics 一词在指南中出现100+次，2007版仅2次）——
+      数据分析可隔离异常交易/趋势、触发后续调查，而非对每笔交易施加昂贵侵入式控制。
+      HR 反舞弊程序: 背景调查、激励薪酬复核、职责分离、员工调查、离职面谈、保密举报系统。
+      管理层凌驾控制（management override）: "除极少数情况外，过去的灾难性舞弊由高管实施"。
+
+[KB-R10-05] 原则4：舞弊调查与纠正行动（Fraud Investigation & Corrective Action）
+【原文引述】"The organisation establishes a communication process to obtain information about
+potential fraud and deploys a coordinated approach to investigation and corrective action to
+address fraud appropriately and in a timely manner."
+中译: 组织建立沟通流程以获取潜在舞弊信息，并部署协调一致的调查与纠正行动方法，
+      以及时适当地处理舞弊。
+要点: 两个关键: ①建立鼓励举报可疑舞弊的稳健系统；②准备好对可疑舞弊进行严格调查。
+      流程链: "say-something-if-you-see-something"文化 → 举报分流(triage) → 案件管理 →
+      证据固定 → 法律与法务会计协助 → 根因评估 → 控制整改。
+
+[KB-R10-06] 原则5：舞弊风险管理监控（Fraud Risk Management Monitoring）
+【原文引述】"The organisation selects, develops and performs ongoing evaluations to ascertain
+whether each of the five principles of fraud risk management is present and functioning, and
+communicates fraud risk management programme deficiencies in a timely manner to parties
+responsible for taking corrective action, including senior management and the board of directors."
+中译: 组织选择、开发并执行持续评估，以确定五项舞弊风险管理原则是否具备并有效运行，
+      并及时将计划缺陷传达给负责纠正的各方，包括高级管理层与董事会。
+要点: 建立计划运营与结果指标（如舞弊事件同比趋势）；考虑已知舞弊手法及其他行业/组织
+      新发现并报告的舞弊。
+
+--------------------------------------------------------------------------------
+三、舞弊风险评估七步法（原文要点，教学可用）
+--------------------------------------------------------------------------------
+
+[KB-R10-07] 七步法（Internal Audit Guide 2025 对 scheme-level 评估的梳理）
+  1. 按流程与实体划定范围（有现金/付款/资产/收入确认/报告判断的流程）。
+  2. 建立舞弊手法清单（来自 ACFE 分类、自身事件史、行业案例；采购流程通常10-15种手法）。
+  3. 识别谁能实施及如何实施（角色/权限/共谋/管理层凌驾 → 暴露职责分离冲突）。
+  4. 用锚定量表评估固有可能性与重要性（重要性含声誉与监管后果，不止金额）。
+  5. 映射现有控制到每个手法并评估剩余敞口（预防与发现分开）。
+  6. 按剩余风险排序并制定缓解行动。
+  7. 定期或在触发事件时刷新评估。
+
+--------------------------------------------------------------------------------
+四、与本项目语料的映射（教学衔接）
+--------------------------------------------------------------------------------
+
+[KB-R10-08] FRMG 五原则 → 本知识库文件映射
+  原则1 治理 → A04/A12（Speak-up与举报）、CN02（央企合规办法）
+  原则2 评估 → C02（舞弊三角）、C09（风险评分）、C13（合成案例生成）
+  原则3 控制 → C05（SOD）、C06/C12（控制点矩阵）、A10（礼品标准）
+  原则4 调查 → A12（举报处理流程）、C14（审计证据链）
+  原则5 监控 → C11（量化指标）、C15（持续监控闭环）
+补充框架: 美国联邦量刑指南有效合规计划七要素、DOJ 企业合规计划评估三问
+          （计划设计良好？真诚适用？实践中有效？）—— 见 TrustEd Institute 来源。
+
+RAG 检索标签: [COSO反舞弊] [FRMG] [五大原则] [舞弊风险评估] [数据分析] [管理层凌驾]
+================================================================================
+本文件结束 | 配套文件: C15（反舞弊控制体系）、C02（舞弊三角）、R06（COSO内控）、R05（ACFE）

@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/Button";
 import { LoadingRing } from "@/components/ui/Decor";
 import { ConfirmDialog } from "@/components/ui/Overlay";
 import { EstimateLine, StoryFields } from "@/components/ui/SettingsFields";
-import { friendly, stories } from "@/lib/api";
+import { friendly, kb, stories } from "@/lib/api";
+import type { StoryKnowledgeItem } from "@/lib/types";
+import { KnowledgePicker } from "@/components/knowledge/KnowledgePicker";
 import { withDefaults, type Settings } from "@/lib/settings";
 import { useStudio } from "@/lib/store/studio";
 import { useJobEta } from "../WaitingStage";
@@ -149,6 +151,35 @@ export function StoryParamsPanel() {
       </div>
       <EstimateLine value={value} />
       <p className="m-0 text-[11px] text-t4">{storylineStarted ? "改了之后，重新生成故事线时生效" : "确认角色后按这些参数生成故事线；默认值就是平时的规模"}</p>
+      <StoryKnowledgePanel />
     </section>
+  );
+}
+
+/** 引入的知识库（ToB）：故事线确认之前都可以改，下一次生成故事线时生效 */
+function StoryKnowledgePanel() {
+  const s = useStudio();
+  const [items, setItems] = useState<StoryKnowledgeItem[] | null>(null);
+  const locked = !!s.detail && ["storyline_confirmed", "rendered", "published"].includes(s.detail.stage);
+  useEffect(() => {
+    if (!s.storyId) return;
+    kb.story(s.storyId).then((r) => setItems(r.items)).catch(() => setItems([]));
+  }, [s.storyId]);
+  const change = async (v: StoryKnowledgeItem[]) => {
+    setItems(v);
+    try {
+      const r = await kb.putStory(s.storyId!, v);
+      setItems(r.items);
+    } catch (e) { s.say(friendly(e), "warn"); }
+  };
+  if (items === null) return null;
+  return (
+    <div className="mt-3 border-t border-line pt-4">
+      <span className="kicker mb-2 block">KNOWLEDGE · 引入知识库</span>
+      <KnowledgePicker value={items} onChange={(v) => void change(v)} disabled={locked} compact />
+      <p className="m-0 mt-2 text-[11px] text-t4">
+        {locked ? "故事线已经确认，知识库不能再更换" : items.length ? "故事线会考查选中的知识点：选项判定、填写题和出局原因都会标出原文出处" : "不引入知识库就是普通故事"}
+      </p>
+    </div>
   );
 }

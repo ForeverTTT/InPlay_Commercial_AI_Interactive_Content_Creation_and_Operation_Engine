@@ -74,7 +74,8 @@ async def run_storyline(deps: EngineDeps, params: dict) -> None:
     finally:
         deps.on_act_built = None
     graph = await deps.store.load_graph(deps.story_id)
-    report = graph_rules.validate(graph, [c.id for c in bible.characters], "full", settings=deps.generation)
+    report = graph_rules.validate(graph, [c.id for c in bible.characters], "full", settings=deps.generation,
+                                  knowledge=[p.id for p in deps.knowledge.points] if deps.knowledge else None)
     await deps.emit(Validation, report=report, revision=graph.revision)
     await _advance(deps, "storyline")
 
