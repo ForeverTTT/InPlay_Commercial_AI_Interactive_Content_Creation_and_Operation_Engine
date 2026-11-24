@@ -1,0 +1,49 @@
+flowchart LR
+  subgraph IDX["① Indexing · run_kb_index · bulk worker · once per file"]
+    direction TB
+    UP(["Author uploads TXT ≤ 5 MB"]) --> PA["<b>parse</b> · code<br/>UTF-8 / GB18030 · normalise<br/>sha256: unchanged file skipped"]
+    PA --> CH["<b>hierarchical chunking</b> · code<br/>L1 # category · L2 ## section<br/>L3 paragraph 40–500 chars<br/>sentence spans · line + char offsets"]
+    CH --> EM["<b>embed</b><br/>text-embedding-3-small · 1536-d<br/>input = heading path + paragraph<br/>embedding_cache by sha256(model + text)"]
+    CH --> MAP["<b>point_extract</b> · map<br/>gpt-4.1-mini · ~5k-char section batches<br/>→ candidate points + chunk refs"]
+    MAP --> VAL["<b>code checks</b><br/>chunk refs must exist<br/>must_rule ≥ 0.8 overlap with source,<br/>else cleared"]
+    VAL --> RED["<b>point_reduce</b> · reduce<br/>gpt-4.1 · titles + summaries only<br/>→ categories · merge duplicates"]
+    EM --> ST[("<b>Postgres + pgvector</b><br/>documents · sections · chunks<br/>categories · points · vectors")]
+    RED --> ST
+  end
+
+  AU{{"Author reviews the outline<br/>edits points (kept on re-index)<br/>selects points for a story"}}
+
+  subgraph GEN["② Generation · per story and per scene"]
+    direction TB
+    SK["<b>load StoryKnowledge</b> · code<br/>selected points as p1, p2 … (no uuids)<br/>+ their source chunks and vectors"]
+    SK --> PL["<b>planning agents</b><br/>brief: titles · cast: domain<br/>planner: full point list · builder: this act"]
+    PL --> Q["<b>scene query</b><br/>node title + summary + option labels<br/>embedded once"]
+    Q --> RS["<b>scoped hybrid retrieval</b> · code<br/>candidates = sections of this node's points<br/>score = 0.8 cosine + 0.2 trigram keywords<br/>top 3 · cosine ≥ 0.25 · lead chunk always kept"]
+    RS --> SB["<b>small-to-big context</b> · code<br/>whole section if ≤ 600 chars<br/>≤ 2,200 chars · labelled [c1 | path | L12–L14]"]
+    SB --> SW["<b>scene_writer</b> · gpt-4.1 · one call<br/>scene text + citations + option verdicts<br/>+ input answer rule + game-over reason"]
+    SW --> VC["<b>verification</b> · code<br/>quote = normalised substring, 8–80 chars<br/>verdict forced to violation if hard rule broken<br/>graph_rules: 7 knowledge rules + code fixes"]
+  end
+
+
+  IDX --> AU --> GEN --> DEL
+
+  subgraph DEL["③ Delivery · play · report"]
+    direction TB
+    SN[("<b>published snapshot</b><br/>points p1 … with number CC·PP + rule<br/>sources s1 … with cited passage text only")]
+    SN --> PY["<b>player</b> · no model call<br/>verdict card: point, rule, source passage<br/>local input grading · game-over reason · recap"]
+    PY --> EV[("play_events<br/>choice + meta {passed, hits}")]
+    EV --> RP["<b>training report</b><br/>SQL statistics → whitelisted input<br/>gpt-4.1 text → number check<br/>cached by data fingerprint"]
+  end
+
+  classDef llm fill:#fbf3e2,stroke:#a57c2c,stroke-width:1.5px,color:#1d1a14
+  classDef code fill:#e8f3f3,stroke:#3f7f81,stroke-width:1.5px,color:#1d1a14
+  classDef tool fill:#edf4e7,stroke:#5e8a47,stroke-width:1.5px,color:#1d1a14
+  classDef store fill:#f3f1ec,stroke:#8d8577,stroke-width:1.2px,color:#1d1a14
+  classDef human fill:#fbeae5,stroke:#b5432c,stroke-width:1.5px,color:#1d1a14
+  classDef io fill:#ffffff,stroke:#2a2620,stroke-width:1.2px,color:#1d1a14
+  class MAP,RED,PL,SW,RP llm
+  class PA,CH,VAL,SK,RS,SB,VC,PY code
+  class EM,Q tool
+  class ST,SN,EV store
+  class AU human
+  class UP io

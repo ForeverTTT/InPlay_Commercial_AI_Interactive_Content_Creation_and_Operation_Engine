@@ -1,44 +1,49 @@
 flowchart TB
-  IDEA(["User's one-line idea"]) --> T1
+  IDEA(["One-line idea + author settings + selected knowledge points"])
+  KB[("Knowledge base · optional<br/>indexed once by run_kb_index")]
 
-  subgraph T1["job · intent_characters (bulk)"]
+  subgraph T1["job 1 · intent_characters (bulk)"]
     direction LR
-    I["① Intent System"] -- StoryBrief --> C["② Character System"]
+    I["① Intent System<br/>idea → StoryBrief"] --> C["② Character System<br/>cast · portraits · story draft"]
   end
 
-  T1 --> H1{{"Author edits the cast · confirms · cast locked"}}
-  H1 --> T2
+  H1{{"Author edits cast and story draft · confirms · cast locked"}}
 
-  subgraph T2["job · storyline (bulk)"]
+  subgraph T2["job 2 · storyline (bulk)"]
     direction LR
-    S["③ Story System<br/>architecture → scene production"]
+    S["③ Story System<br/>architecture → scene production"] --> K["Knowledge checks · code<br/>citations · verdicts · rules"]
   end
 
-  T2 --> H2{{"Author edits the story map · confirms storyline"}}
-  H2 --> T3
+  H2{{"Author edits the story map · confirms storyline"}}
 
-  subgraph T3["job · visual (bulk)"]
-    direction LR
-    V["④ Visual System"]
+  subgraph T3["job 3 · visual (bulk)"]
+    direction TB
+    V["④ Visual System<br/>scene images"]
   end
 
-  T3 --> OUT(["Preview · Publish · Analytics"])
+  OUT(["Preview · publish snapshot · play"])
+  RP["Training report<br/>fast job · stats + AI text"]
+
+  IDEA --> T1 --> H1 --> T2 --> H2 --> T3 --> OUT --> RP
+  KB -. "point titles" .-> T1
+  KB -. "points + scoped passages" .-> T2
 
   subgraph FAST["fast queue · single-item jobs, no full re-run"]
     direction TB
-    F1["complete_character"]
-    F2["avatar"]
-    F3["fill_node"]
-    F4["render_node"]
+    F1["treatment"] ~~~ F2["complete_character"] ~~~ F3["avatar"] ~~~ F4["fill_node"] ~~~ F5["render_node"]
   end
-  H1 -.-> F1 & F2
-  H2 -.-> F3 & F4
+  H1 -. "edit one item" .-> FAST
+  H2 -. "edit one item" .-> FAST
 
   classDef llm fill:#fbf3e2,stroke:#a57c2c,stroke-width:1.5px,color:#1d1a14
+  classDef code fill:#e8f3f3,stroke:#3f7f81,stroke-width:1.5px,color:#1d1a14
   classDef tool fill:#edf4e7,stroke:#5e8a47,stroke-width:1.5px,color:#1d1a14
+  classDef store fill:#f3f1ec,stroke:#8d8577,stroke-width:1.2px,color:#1d1a14
   classDef human fill:#fbeae5,stroke:#b5432c,stroke-width:1.5px,color:#1d1a14
   classDef io fill:#ffffff,stroke:#2a2620,stroke-width:1.2px,color:#1d1a14
-  class I,C,S,F1,F3 llm
-  class V,F2,F4 tool
+  class I,C,S,F1,F2,F4,RP llm
+  class K code
+  class V,F3,F5 tool
+  class KB store
   class H1,H2 human
   class IDEA,OUT io

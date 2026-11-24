@@ -1,27 +1,28 @@
-flowchart TB
-  IN[("StoryBrief + locked cast<br/>+ confirmed story draft")] --> SA
+flowchart LR
+  IN[("StoryBrief + locked cast + confirmed story draft<br/>+ selected knowledge points (optional)")] --> SA
 
   subgraph SA["③a Storyline Architecture · skeleton"]
     direction TB
-    CB["<b>context_builder</b><br/>code · key brief fields<br/>+ slim role cards"]
-    CB --> PP["<b>plot_planner</b><br/>strong LLM → PlotOutline<br/>follows the story draft and author targets<br/>acts · branch / merge plan · endings · depth cap"]
-    PP --> GB["<b>graph_builder</b><br/>strong LLM → GraphChunk<br/>one act at a time · incremental check<br/>write · event node_added"]
-    GB --> GV{"<b>graph_validator</b><br/>code · graph_rules<br/>DAG · 2–4 choices<br/>≥ 2 endings · reachable"}
-    GV -- "errors · 1 round" --> GR["<b>graph_repairer</b><br/>LLM → GraphPatch<br/>minimal fix + apply_patch"]
-    GR --> GV
-    GV -- "still errors" --> MR["<b>mechanical repair</b><br/>code · widen single-choice nodes<br/>or link to another ending"]
+    CB["<b>context_builder</b><br/>code · key brief fields + slim role cards"]
+    CB --> PP["<b>plot_planner</b><br/>strong LLM → PlotOutline<br/>acts · branch / merge plan · endings · depth cap<br/>knowledge mode: knowledge_plan per act"]
+    PP --> FP["<b>fix_plan</b><br/>code · every point assigned<br/>hard rule → game over, else escalate"]
+    FP --> GB["<b>graph_builder</b><br/>strong LLM → GraphChunk · one act at a time<br/>point refs · verdict hints · game-over endings<br/>trim to scene budget · event node_added"]
+    GB --> KF["<b>knowledge fixes</b><br/>code · violation→good retargeted<br/>input nodes get pass / fail · uncovered points assigned"]
+    KF --> GV["<b>graph_validator</b><br/>code · graph_rules<br/>DAG · 2–4 choices · endings · reachable<br/>+ 7 knowledge rules"]
+    GV -- "errors · 1 round" --> GR["<b>graph_repairer</b><br/>strong LLM → GraphPatch<br/>minimal fix + apply_patch"]
+    GR --> FC
+    GV -- "ok" --> FC["<b>final_check</b><br/>code · trim + mechanical repair<br/>+ knowledge fixes · ≤ 3 rounds"]
   end
 
-  GB -. "each finished act" .-> TP
-  GV -- "valid map · rewrite only<br/>the scenes repair changed" --> DW
-  MR --> DW
+  SA -- "each finished act streams in<br/>after final_check: rewrite only<br/>the scenes repair changed" --> SP
 
   subgraph SP["③b Scene Production · content"]
     direction TB
     TP["<b>scene_pipeline</b><br/>code · starts an act's scenes while<br/>later acts are still being built"]
     TP --> DW["<b>dag_writer</b><br/>start a node as soon as<br/>all its predecessors are written"]
-    DW -- "parallel" --> SW["<b>scene_writer</b><br/>mid LLM → SceneContent<br/>narration · dialogue · choices<br/>visual brief · event node_content"]
-    SW -. "P1" .-> CC["<b>continuity_checker</b><br/>sample routes start → ending<br/>rewrite conflicting nodes only"]
+    DW -- "parallel" --> RT["<b>scoped retrieval</b><br/>knowledge mode only<br/>see RAG diagram"]
+    RT --> SW["<b>scene_writer</b><br/>mid LLM → SceneContent<br/>narration · dialogue · choices · visual brief<br/>+ citations · verdicts · input rule · game-over reason"]
+    SW --> CK["<b>knowledge checks</b><br/>code · quotes must be source substrings<br/>verdict vs hard rule · fallback citation"]
   end
 
   SP --> E(["END · stage = storyline<br/>map becomes editable"])
@@ -30,9 +31,7 @@ flowchart TB
   classDef code fill:#e8f3f3,stroke:#3f7f81,stroke-width:1.5px,color:#1d1a14
   classDef store fill:#f3f1ec,stroke:#8d8577,stroke-width:1.2px,color:#1d1a14
   classDef io fill:#ffffff,stroke:#2a2620,stroke-width:1.2px,color:#1d1a14
-  classDef p1 fill:#fafaf8,stroke:#a8a196,stroke-width:1.2px,stroke-dasharray:5 4,color:#7d766a
   class PP,GB,GR,SW llm
-  class CB,GV,MR,TP,DW code
+  class CB,FP,KF,GV,FC,TP,DW,RT,CK code
   class IN store
   class E io
-  class CC p1

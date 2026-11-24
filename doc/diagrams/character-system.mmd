@@ -1,20 +1,20 @@
 flowchart TB
-  B[("StoryBrief")] --> CP["<b>cast_planner</b><br/>LLM → CastPlan<br/>3–5 role slots · narrative function<br/>which slot covers which must-include"]
-  CP -- "Send × N" --> CW["<b>character_writer</b> × N<br/>cheap LLM, in parallel → CharacterProfile"]
-  CW --> CA["<b>cast_assembler</b><br/>code · merge cast · relation graph<br/>write DB · event character_added"]
+  B[("StoryBrief")] --> CP["<b>cast_planner</b><br/>mid LLM → CastPlan<br/>3–5 role slots · narrative function<br/>which slot covers which must-include"]
+  CP -- "one task per slot" --> CW["<b>character_writer</b> × N<br/>mid LLM, in parallel → CharacterProfile<br/>knowledge mode: domain + category names"]
+  CW --> CA["<b>cast_assembler</b><br/>code · merge cast · fix duplicate names<br/>relation graph · write DB · event character_added"]
   CA -. "P1" .-> CR["<b>cast_reviewer</b><br/>distinct? relations consistent?<br/>tone and must-avoid respected?"]
   CR -. "fail · ≤ 2 rounds<br/>rewrite flagged roles only" .-> CW
-  CW -- "each role as soon as<br/>its profile is written" --> AV["<b>avatar_generator</b> × N<br/>Qwen Image · art style + looks<br/>fixed seed → WebP · event avatar_ready"]
-  CA --> TW["<b>treatment_writer</b><br/>LLM → StoryTreatment · full story draft<br/>runs while avatars finish · event treatment_ready"]
+  CW -- "each role as soon as<br/>its profile is written" --> AV["<b>avatar_generator</b> × N<br/>gpt-image-1.5 (3:4) · art style + looks<br/>→ WebP · event avatar_ready"]
+  CA --> TW["<b>treatment_writer</b><br/>strong LLM → StoryTreatment · full story draft<br/>knowledge mode: situation → dilemma → consequence<br/>runs while avatars finish · event treatment_ready"]
   AV --> E(["END · stage = characters"])
   TW --> E
   E --> H{{"Author edits / adds / removes roles<br/>and edits the story draft · plain API, no re-run"}}
 
-  subgraph AFTER["After the run"]
+  subgraph AFTER["After the run · fast jobs"]
     direction LR
-    CC["<b>character_completer</b><br/>fast job · fills empty fields only,<br/>never overwrites the author"]
-    AV2["<b>avatar</b> · fast job<br/>redraw one portrait"]
-    TR["<b>treatment</b> · fast job<br/>rewrite the story draft"]
+    CC["<b>character_completer</b><br/>fills empty fields only,<br/>never overwrites the author"]
+    AV2["<b>avatar</b><br/>redraw one portrait"]
+    TR["<b>treatment</b><br/>rewrite the story draft"]
     L(["confirm cast → DB trigger locks roles<br/>→ enqueue storyline"])
   end
   H --> CC & AV2 & TR & L

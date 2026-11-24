@@ -1,15 +1,17 @@
 flowchart TB
-  IN(["User idea + author settings"]) --> P["<b>intent_parser</b><br/>LLM → IntentDraft<br/>genre · purpose · tone · must-include<br/>+ confidence per field"]
-  IN --> G["<b>safety_gate</b><br/>keyword rules + moderation model<br/>runs alongside the parser"]
+  IN(["User idea + author settings"]) --> P["<b>intent_parser</b><br/>mid LLM → IntentDraft<br/>genre · purpose · tone · must-include<br/>+ confidence per field"]
+  IN --> G["<b>safety_gate</b><br/>keyword rules + cheap moderation model<br/>runs alongside the parser"]
   P --> J{"<b>join</b><br/>code · wait for both"}
   G --> J
   J -- "rejected" --> X(["END · reason shown to user"])
   J -. "P1 · key fields low confidence" .-> CQ["<b>clarifier</b><br/>≤ 2 questions,<br/>each with a default answer"]
   CQ -.-> W(["END · wait for answers,<br/>then a new run"])
   J -- "passed" --> BC["<b>brief_composer</b><br/>strong LLM → StoryBrief<br/>titles · logline · cast hints<br/>author targets · art style"]
+  KB[("Selected knowledge points<br/>category + point titles only")] -. "knowledge mode" .-> BC
+  BC --> MI["<b>must-include merge</b><br/>code · every selected point title<br/>added to must_include"]
   BC -. "P1" .-> BR["<b>brief_reviewer</b><br/>must-include kept?<br/>shape and style usable?"]
   BR -. "fail · ≤ 1 round" .-> BC
-  BC --> DB[("story_briefs")]
+  MI --> DB[("story_briefs")]
   DB --> NX(["event brief_ready → Character System"])
 
   classDef llm fill:#fbf3e2,stroke:#a57c2c,stroke-width:1.5px,color:#1d1a14
@@ -18,7 +20,7 @@ flowchart TB
   classDef io fill:#ffffff,stroke:#2a2620,stroke-width:1.2px,color:#1d1a14
   classDef p1 fill:#fafaf8,stroke:#a8a196,stroke-width:1.2px,stroke-dasharray:5 4,color:#7d766a
   class P,BC llm
-  class G,J code
-  class DB store
+  class G,J,MI code
+  class DB,KB store
   class IN,X,NX io
   class CQ,BR,W p1

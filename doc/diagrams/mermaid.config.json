@@ -22,6 +22,7 @@
     "curve": "basis",
     "padding": 16,
     "nodeSpacing": 42,
-    "rankSpacing": 58
+    "rankSpacing": 58,
+    "wrappingWidth": 300
   }
 }

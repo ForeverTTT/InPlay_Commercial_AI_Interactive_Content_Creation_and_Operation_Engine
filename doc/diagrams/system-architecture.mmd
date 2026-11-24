@@ -1,18 +1,18 @@
 flowchart TB
-  subgraph BR["Browser · desktop Chrome / Edge"]
+  subgraph BR["Browser"]
     direction LR
-    UI["<b>Next.js 14 · React 18</b><br/>Lobby · Studio · Player · Dashboard"]
-    SDK["SSE client · play-event tracker<br/>graph-rule checks (TS)"]
+    UI["<b>Next.js 14 · React 18</b><br/>Lobby · Studio · Knowledge · Player · Dashboard"]
+    SDK["SSE client · play-event tracker<br/>local answer grading (TS)"]
   end
 
-  subgraph LH["Local host · one command: pnpm dev"]
+  subgraph LH["Application host · one command: pnpm dev"]
     direction TB
     NX["Next.js server :3000<br/>proxies /api/* to :8000"]
-    API["<b>FastAPI :8000</b><br/>auth (httpOnly cookie) · CRUD · graph rules<br/>version snapshots · event ingest · analytics"]
-    RD[("<b>Redis</b><br/>arq job queues · Streams events · locks")]
-    WB["<b>worker · bulk</b><br/>intent_characters<br/>storyline · visual"]
-    WF["<b>worker · fast</b><br/>avatar · fill_node · render_node<br/>complete_character · cron"]
-    ENG["<b>inplay_engine</b> · LangGraph agent systems<br/>ports: StoryStore · AssetStore · EventSink"]
+    API["<b>FastAPI :8000</b> · 83 endpoints<br/>auth · stories and graph edits · knowledge bases<br/>publish snapshots · play events · analytics · training report"]
+    RD[("<b>Redis</b><br/>arq queues · event streams · locks")]
+    WB["<b>worker · bulk</b><br/>intent_characters · storyline · visual<br/>run_kb_index"]
+    WF["<b>worker · fast</b><br/>treatment · complete_character · avatar<br/>fill_node · render_node · report · cron"]
+    ENG["<b>inplay_engine</b><br/>LangGraph agent systems · knowledge module<br/>StructuredCaller · Embedder · graph_rules"]
     NX --> API
     API -- "enqueue job" --> RD
     RD -- "dequeue" --> WB & WF
@@ -20,21 +20,25 @@ flowchart TB
     ENG -- "② publish events" --> RD
   end
 
-  DB[("<b>Supabase Postgres 17</b><br/>single source of truth · images as WebP bytes")]
-  OR["<b>OpenRouter</b><br/>DeepSeek v4 pro / flash · Qwen Image 2.1 turbo"]
+  DB[("<b>Supabase Postgres 17</b> + pgvector · pg_trgm<br/>stories · graphs · knowledge chunks and vectors<br/>published snapshots · play events · WebP images")]
+  OA["<b>OpenAI API</b> · default backend<br/>gpt-5.5 · gpt-4.1 · gpt-4.1-mini<br/>gpt-image-1.5 · gpt-image-1-mini · text-embedding-3-small"]
+  OR["OpenRouter · alternative backend<br/>DeepSeek v4 · Qwen Image"]
 
   UI --> NX
   API -- "SSE progress" --> SDK
   API -- "read / write · asyncpg" --> DB
   ENG -- "① write artifacts" --> DB
-  ENG -- "LLM + image calls" --> OR
-  API -. "publish-time moderation" .-> OR
+  ENG -- "text · image · embedding calls" --> OA
+  ENG -. "LLM_BACKEND=openrouter" .-> OR
+  API -. "publish-time moderation" .-> OA
 
   classDef web fill:#f3f1ec,stroke:#2a2620,stroke-width:1.2px,color:#1d1a14
   classDef svc fill:#fbf3e2,stroke:#a57c2c,stroke-width:1.5px,color:#1d1a14
   classDef infra fill:#e8f3f3,stroke:#3f7f81,stroke-width:1.5px,color:#1d1a14
   classDef ext fill:#edf4e7,stroke:#5e8a47,stroke-width:1.5px,color:#1d1a14
+  classDef alt fill:#fafaf8,stroke:#a8a196,stroke-width:1.2px,stroke-dasharray:5 4,color:#7d766a
   class UI,SDK,NX web
   class API,WB,WF,ENG svc
   class RD,DB infra
-  class OR ext
+  class OA ext
+  class OR alt
