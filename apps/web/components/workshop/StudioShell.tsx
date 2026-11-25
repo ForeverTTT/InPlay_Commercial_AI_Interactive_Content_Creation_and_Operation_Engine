@@ -1,10 +1,10 @@
 "use client";
-// 故事工坊整体布局（界面设计 6.1）：顶栏（返回、标题、想法、步骤条、视图切换、试玩、发布、⋯）+ 全屏画布 + 抽屉 + 校验条
+// 故事工坊整体布局（界面设计 v4）：应用窗口；左侧工坊侧栏（故事卡片、创作步骤、视图、试玩 / 发布、⋯，可收起）+ 右侧圆角画布 + 抽屉 + 校验条
 import { useQuery } from "@tanstack/react-query";
 import { ReactFlowProvider } from "@xyflow/react";
 import clsx from "clsx";
 import { LayoutGroup, motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown, PanelLeftClose, PanelLeftOpen, Play, RefreshCw, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -18,6 +18,7 @@ import { elapsed, OfflineBadge } from "@/components/ui/TaskCenter";
 import { useStudio } from "@/lib/store/studio";
 import type { Range, VersionOut } from "@/lib/types";
 import { LIMITS } from "@inplay/story-schema";
+import { useCollapsed } from "../lobby/AppFrame";
 import { IDEA_KEY } from "../lobby/IdeaInput";
 import { BriefDrawer } from "./brief/Brief";
 import { CharacterDrawer } from "./characters/CharacterDrawer";
@@ -55,10 +56,9 @@ function TitleEdit() {
   if (editing)
     return <input autoFocus defaultValue={title} maxLength={LIMITS.TITLE_MAX} onBlur={(e) => commit(e.target.value)}
       onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setEditing(false); }}
-      className="underline-input h-8 w-[320px] font-serif text-lg" aria-label="故事标题" />;
+      className="underline-input h-9 w-full text-[15px]" aria-label="故事标题" />;
   return (
-    <button onClick={() => s.brief && setEditing(true)} title="点击修改标题" className="block max-w-full truncate xl:max-w-[360px] font-serif text-base leading-tight text-t1 transition-colors hover:text-goldtext"
-      style={{ fontWeight: 700, letterSpacing: "0.06em" }}>
+    <button onClick={() => s.brief && setEditing(true)} title="点击修改标题" className="block max-w-full text-left text-[15px] font-semibold leading-snug text-t1 transition-colors hover:text-teal">
       {title}
     </button>
   );
@@ -85,18 +85,17 @@ function ProgressLine() {
   const sep = <span aria-hidden className="h-3 w-px bg-line2" />;
   return (
     <div className="relative">
-      <div className="flex h-8 items-center gap-3 whitespace-nowrap border border-line bg-bg1 px-4 text-[13px] fade-in"
-        style={{ boxShadow: "0 10px 30px var(--shadow)" }}>
-        <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />
-        <span key={label} className="font-serif text-t1 fade-in" style={{ letterSpacing: "0.06em" }}>{label}</span>
+      <div className="glass flex h-9 items-center gap-3 whitespace-nowrap !rounded-full px-4 text-[13px] fade-in">
+        <span aria-hidden className="fluid h-3.5 w-3.5 animate-pulse" />
+        <span key={label} className="font-medium text-t1 fade-in">{label}</span>
         {(counts.length > 0 || w.film) && sep}
-        {counts.length > 0 && <span className="num text-xs text-goldtext">{counts.join(" · ")}</span>}
+        {counts.length > 0 && <span className="num text-xs text-t1">{counts.join(" · ")}</span>}
         {w.film && <FilmStrip small done={w.film.done} total={w.film.total} />}
         {sep}
         <span className="num text-xs text-t3">已用 {elapsed(main.created_at, w.now)}{w.remaining && <> · <span className="text-t1">{remainingText(w.remaining)}</span></>}</span>
         {w.items.length > 0 && (
           <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-            className="flex items-center gap-1 text-xs text-t3 transition-colors hover:text-t1" style={{ letterSpacing: "0.1em" }}>
+            className="flex items-center gap-1 text-xs text-t3 transition-colors hover:text-t1">
             清单<ChevronDown size={12} className={clsx("transition-transform", open && "rotate-180")} />
           </button>
         )}
@@ -105,7 +104,7 @@ function ProgressLine() {
         )}
       </div>
       {open && w.items.length > 0 && (
-        <div className="absolute left-1/2 top-10 w-[300px] -translate-x-1/2 border border-line2 bg-bg1 p-4 fade-in" style={{ boxShadow: "0 18px 50px var(--shadow)" }}>
+        <div className="glass absolute left-1/2 top-11 w-[300px] -translate-x-1/2 p-4 fade-in">
           <Checklist items={w.items} dense />
         </div>
       )}
@@ -125,6 +124,7 @@ export function StudioShell({ id }: { id: string }) {
   const [range, setRange] = useState<Range>("all");
   const [dataSel, setDataSel] = useState<{ kind: "node" | "edge"; id: string } | null>(null);
   const [fromLobby, setFromLobby] = useState(false);
+  const { mini, toggle: toggleMini } = useCollapsed();
 
   useEffect(() => {
     void s.load(id);
@@ -238,15 +238,14 @@ export function StudioShell({ id }: { id: string }) {
   const wait = useWaiting(); // hook 必须放在下面的提前 return 之前
   if (!s.loaded || s.storyId !== id)
     return (
-      <div className="flex h-screen flex-col">
-        <div className="flex h-16 items-center gap-6 border-b border-line px-6"><Skeleton className="h-6 w-48" /><Skeleton className="h-4 w-80" /></div>
-        <div className="flex-1 contour shimmer" />
+      <div className="fixed inset-0 flex gap-4 p-4" style={{ background: "var(--frame)" }}>
+        <div className="flex-1 overflow-hidden rounded-[28px] shimmer" />
       </div>
     );
   if (s.notFound)
     return (
       <EmptyState title="找不到这个故事" className="h-screen">
-        <Link href="/" className="text-sm text-goldtext hover:text-goldhi">返回大厅</Link>
+        <Link href="/" className="text-sm font-medium text-teal hover:text-t1">返回大厅</Link>
       </EmptyState>
     );
 
@@ -256,96 +255,128 @@ export function StudioShell({ id }: { id: string }) {
   const drawing = visualJob && wait.job?.system === "visual"
     ? `画面 ${wait.film ? `${wait.film.done} / ${wait.film.total}` : "生成中"}${wait.remaining ? ` · ${wait.remaining}` : ""}` : "";
   const showMapStep = step !== "characters";
+  const showConfirm = view === "edit" && step === "storyline" && !storylineDone;
+  const showRedraw = view === "edit" && step === "visual" && needRedraw > 0 && !visualJob;
+  const status = `${published ? `V${detail!.current_version!.version_no}` : "DRAFT"} · ${generating ? "WRITING" : "SAVED"}`;
+  const cover = detail?.current_version?.cover_url ?? nodes.find((n) => n.image_url)?.image_url ?? null;
+  const ic = { size: 18, strokeWidth: 1.6 } as const;
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-bg0 fade-in">
-      {/* —— 顶栏 —— */}
-      {/* 三栏网格：中间步骤条始终居中，两边窄屏时收缩（标题截断、简介和场记隐藏），不会挤压步骤条 */}
-      <header className="relative z-30 grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 border-b border-line bg-bg0 px-6">
-        <div className="flex min-w-0 items-center gap-4">
-          <Link href="/" aria-label="返回首页" className="flex shrink-0 items-center gap-2 text-t1 transition-opacity hover:opacity-80">
-            <LogoMark size={20} />
-            <span className="font-logo text-[19px]" style={{ fontWeight: 700, letterSpacing: "0.06em" }}>InPlay</span>
-          </Link>
-          <span aria-hidden className="h-[18px] w-px shrink-0 bg-line2" />
-          <div className="min-w-0 overflow-hidden">
-            <TitleEdit />
-            <motion.p initial={fromLobby ? { y: 120, opacity: 0, fontSize: "20px" } : false} animate={{ y: 0, opacity: 1, fontSize: "11px" }}
-              transition={{ duration: 0.48, ease: [0.2, 0.8, 0.2, 1] }} className="hidden max-w-[360px] truncate font-serif text-[11px] leading-tight text-t3 xl:block" title={detail?.story.idea}>
-              {detail?.story.idea}
-            </motion.p>
+    <div className="fixed inset-0 p-4 fade-in" style={{ background: "var(--frame)" }}>
+      <div className="flex h-full rounded-[28px] border border-[var(--win-line)]" style={{ background: "var(--win)", boxShadow: "0 30px 80px var(--shadow)", overflow: "clip" }}>
+        {/* —— 工坊侧栏（代替原来的顶栏）：故事卡片、创作步骤、视图、试玩 / 发布；可以收起成窄栏 —— */}
+        <aside aria-label="工坊侧栏" className={clsx("relative z-30 flex shrink-0 flex-col gap-1 border-r border-[var(--win-line)] pb-4 pt-[22px] transition-[width] duration-mid ease-cine",
+          mini ? "w-[76px] items-center" : "w-[280px] px-3.5")} style={{ background: "var(--side)" }}>
+          <div className={clsx("flex pb-3.5", mini ? "flex-col items-center gap-2.5" : "items-center justify-between pl-3 pr-1")}>
+            <Link href="/" aria-label="返回首页" className="flex shrink-0 items-center gap-2.5 text-t1 transition-opacity hover:opacity-80">
+              <LogoMark size={26} />
+              {!mini && <span className="text-lg font-semibold" style={{ letterSpacing: "-0.01em" }}>InPlay</span>}
+            </Link>
+            <button type="button" onClick={toggleMini} aria-label={mini ? "展开侧栏" : "收起侧栏"} title={mini ? "展开侧栏" : "收起侧栏"}
+              className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-[10px] text-t3 transition-colors hover:bg-chip hover:text-t1">
+              {mini ? <PanelLeftOpen {...ic} /> : <PanelLeftClose {...ic} />}
+            </button>
           </div>
-          <OfflineBadge />
-          <span className="hidden shrink-0 font-mono text-[10px] text-t3 min-[1400px]:inline" style={{ letterSpacing: "0.16em" }}>
-            {published ? `V${detail!.current_version!.version_no}` : "DRAFT"} · {generating ? "WRITING" : "SAVED"}
-          </span>
-        </div>
-        <div className="flex flex-col items-center">
-          <Stepper current={step} max={maxStep(stage)} onPick={go} badge={step !== "visual" ? needRedraw : 0} />
-          <div className="absolute top-[76px] z-40"><ProgressLine /></div>
-        </div>
-        <div className="flex min-w-0 items-center justify-end gap-2.5">
-          {unpublished && <UnpublishedBadge />}
-          <ViewToggle view={view} dataEnabled={published} onChange={(v) => params.set({ view: v === "data" ? "data" : null, focus: null })} />
-          <ThemeToggle size={38} />
-          <span title={!canPreview ? "故事线成形后就可以试玩" : undefined}>
-            <Button size="sm" variant="ghost" disabled={!canPreview} onClick={() => preview()}>试玩</Button>
-          </span>
-          {view === "edit" && step === "storyline" && !storylineDone && (
-            <span title={generating ? "故事线成形后就可以确认" : !confirmReport.ok ? "没有结构错误、每个节点的内容都写好后才能确认" : undefined}>
-              <Button size="sm" variant="solid" busy={busy} disabled={generating || !confirmReport.ok || !nodes.length} onClick={doConfirmStoryline}>
-                <span className="text-sm">确认故事线</span>
-              </Button>
+          {mini ? (
+            <span title={`${s.brief?.title || detail?.story.title || ""} · ${status}`} className="mb-1 h-11 w-11 overflow-hidden rounded-[13px] bg-bg2" style={{ boxShadow: "0 0 0 2px var(--on), 0 4px 12px var(--shadow)" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {cover && <img src={cover} alt="" className="h-full w-full object-cover" />}
             </span>
+          ) : (
+            <div className="inset mb-2 flex flex-col gap-1.5 p-3.5">
+              <TitleEdit />
+              <motion.p initial={fromLobby ? { y: 120, opacity: 0, fontSize: "20px" } : false} animate={{ y: 0, opacity: 1, fontSize: "12px" }}
+                transition={{ duration: 0.48, ease: [0.2, 0.8, 0.2, 1] }} className="m-0 line-clamp-2 text-xs leading-[1.5] text-t3" title={detail?.story.idea}>
+                {detail?.story.idea}
+              </motion.p>
+              <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                <OfflineBadge />
+                <span className="rounded-full bg-sunk px-2 py-0.5 text-[11px] font-medium text-t2">{status}</span>
+              </span>
+            </div>
           )}
-          {view === "edit" && step === "visual" && needRedraw > 0 && !visualJob && (
-            <Button size="sm" variant="primary" onClick={doRedraw}>重绘 {needRedraw} 个节点</Button>
-          )}
-          {drawing && <span className="num hidden whitespace-nowrap text-xs text-t3 min-[1360px]:inline">{drawing}</span>}
-          <span title={!storylineDone ? "确认故事线、画面生成后就可以发布" : drawing ? `${drawing}，画完后就可以发布` : undefined}>
-            <Button size="sm" variant={step === "publish" ? "solid" : "primary"} disabled={!storylineDone || generating || !!drawing}
-              onClick={() => { if (step !== "publish") go("publish"); setPublishOpen(true); }}>发布</Button>
-          </span>
-          <VisibilityMenu />
-        </div>
-      </header>
+          {!mini && <span className="px-3 pb-1.5 pt-2 text-xs text-t3">创作步骤</span>}
+          {mini && <span aria-hidden className="my-2 h-px w-7 bg-line" />}
+          <Stepper current={step} max={maxStep(stage)} onPick={go} badge={step !== "visual" ? needRedraw : 0} mini={mini} />
+          {!mini && <span className="px-3 pb-1.5 pt-3.5 text-xs text-t3">视图</span>}
+          {mini && <span aria-hidden className="my-2 h-px w-7 bg-line" />}
+          <div className={mini ? "" : "px-3"}>
+            <ViewToggle mini={mini} view={view} dataEnabled={published} onChange={(v) => params.set({ view: v === "data" ? "data" : null, focus: null })} />
+          </div>
+          {unpublished && !mini && <div className="px-3 pt-3"><UnpublishedBadge /></div>}
 
-      {/* —— 画布 —— */}
-      <main className="relative flex-1 overflow-hidden">
-        <LayoutGroup>
-          {view === "edit" && step === "characters" && <CharacterStage onConfirm={() => setConfirmChars(true)} />}
-          {view === "edit" && showMapStep && (
-            <ReactFlowProvider>
-              <StoryMap readOnly={generating} visual={step === "visual" || step === "publish"} onPreview={(nid) => preview(nid)} />
-              <CharacterStrip />
-              {/* 等待（设计稿 B）：地图还空着时片场面板放在中央；场景开始出现后缩成右上角的小卡片，不挡地图、小地图和校验条 */}
-              {generating && !nodes.length && (
-                <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"><WaitingStage /></div>
-              )}
-              {(generating || visualJob) && nodes.length > 0 && (
-                <div className="pointer-events-none absolute right-6 top-6 z-30"><WaitingStage compact /></div>
-              )}
-            </ReactFlowProvider>
-          )}
-          {view === "data" && (
-            <ReactFlowProvider>
-              <DataMap data={mapQ.data} selection={dataSel} onSelect={setDataSel} />
-              <div className="absolute left-6 top-5 z-10 flex items-center gap-6 border border-line bg-bg1 px-4 py-2 text-sm">
-                <span className="tag">版本</span>
-                <Dropdown ariaLabel="版本" value={version ?? ""} onChange={(v) => params.set({ version: v })}
-                  options={(versions.data ?? []).map((v) => ({ value: v.id, label: `v${v.version_no}${v.is_current ? "（当前）" : ""}` }))} />
-                <span className="tag">时间</span>
-                <Dropdown ariaLabel="时间范围" value={range} onChange={setRange} options={RANGES} />
-                <Link href={`/dashboard/${id}${version ? `?version=${version}` : ""}`} className="text-xs text-goldtext hover:text-goldhi">在数据看板中查看</Link>
-              </div>
-              {mapQ.data && mapQ.data.plays === 0 && (
-                <div className="pointer-events-none absolute inset-x-0 top-20 z-10 text-center text-sm text-t2">还没有人走进这个故事</div>
-              )}
-            </ReactFlowProvider>
-          )}
-        </LayoutGroup>
-        {view === "edit" && showMapStep && nodes.length > 0 && <ValidationBar mode={generating ? "full" : "confirm"} generating={generating} />}
-      </main>
+          <div className={clsx("mt-auto flex flex-col gap-2", mini ? "items-center" : "px-1")}>
+            {drawing && !mini && <span className="num px-2 text-xs text-t3">{drawing}</span>}
+            {showConfirm && (
+              <span title={generating ? "故事线成形后就可以确认" : !confirmReport.ok ? "没有结构错误、每个节点的内容都写好后才能确认" : mini ? "确认故事线" : undefined}>
+                <Button size="sm" variant="solid" busy={busy} disabled={generating || !confirmReport.ok || !nodes.length} onClick={doConfirmStoryline}
+                  className={mini ? "!h-10 !w-12 !px-0" : "w-full"} aria-label="确认故事线">
+                  {mini ? <Check {...ic} /> : <span className="text-sm">确认故事线</span>}
+                </Button>
+              </span>
+            )}
+            {showRedraw && (
+              <Button size="sm" variant="primary" onClick={doRedraw} className={mini ? "!h-10 !w-12 !px-0" : "w-full"} aria-label={`重绘 ${needRedraw} 个节点`} title={mini ? `重绘 ${needRedraw} 个节点` : undefined}>
+                {mini ? <RefreshCw {...ic} /> : `重绘 ${needRedraw} 个节点`}
+              </Button>
+            )}
+            <div className={clsx("flex gap-2", mini && "flex-col")}>
+              <span className={mini ? "" : "flex-1"} title={!canPreview ? "故事线成形后就可以试玩" : mini ? "试玩" : undefined}>
+                <Button size="sm" variant="ghost" disabled={!canPreview} onClick={() => preview()} aria-label="试玩" className={mini ? "!h-10 !w-12 !px-0" : "w-full"}>
+                  {mini ? <Play {...ic} /> : "试玩"}
+                </Button>
+              </span>
+              <span className={mini ? "" : "flex-1"} title={!storylineDone ? "确认故事线、画面生成后就可以发布" : drawing ? `${drawing}，画完后就可以发布` : mini ? "发布" : undefined}>
+                <Button size="sm" variant={step === "publish" || !showConfirm ? "solid" : "primary"} disabled={!storylineDone || generating || !!drawing} aria-label="发布"
+                  className={mini ? "!h-10 !w-12 !px-0" : "w-full"}
+                  onClick={() => { if (step !== "publish") go("publish"); setPublishOpen(true); }}>{mini ? <Upload {...ic} /> : "发布"}</Button>
+              </span>
+            </div>
+            <div className={clsx("flex items-center gap-2", mini ? "flex-col" : "justify-between")}>
+              <ThemeToggle size={mini ? 40 : 36} />
+              <VisibilityMenu />
+            </div>
+          </div>
+        </aside>
+
+        {/* —— 画布：右侧大圆角面板 —— */}
+        <main className="relative m-[18px] flex-1 overflow-hidden rounded-[22px] border border-[var(--glass-line)]" style={{ boxShadow: "0 10px 30px var(--shadow)" }}>
+          <div className="pointer-events-none absolute inset-x-0 top-4 z-40 flex justify-center"><div className="pointer-events-auto"><ProgressLine /></div></div>
+          <LayoutGroup>
+            {view === "edit" && step === "characters" && <CharacterStage onConfirm={() => setConfirmChars(true)} />}
+            {view === "edit" && showMapStep && (
+              <ReactFlowProvider>
+                <StoryMap readOnly={generating} visual={step === "visual" || step === "publish"} onPreview={(nid) => preview(nid)} />
+                <CharacterStrip />
+                {/* 等待：地图还空着时片场面板放在中央；场景开始出现后缩成右上角的小卡片，不挡地图、小地图和校验条 */}
+                {generating && !nodes.length && (
+                  <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"><WaitingStage /></div>
+                )}
+                {(generating || visualJob) && nodes.length > 0 && (
+                  <div className="pointer-events-none absolute right-6 top-6 z-30"><WaitingStage compact /></div>
+                )}
+              </ReactFlowProvider>
+            )}
+            {view === "data" && (
+              <ReactFlowProvider>
+                <DataMap data={mapQ.data} selection={dataSel} onSelect={setDataSel} />
+                <div className="glass absolute left-5 top-5 z-10 flex items-center gap-4 !rounded-2xl px-4 py-2 text-sm">
+                  <span className="text-xs text-t3">版本</span>
+                  <Dropdown ariaLabel="版本" value={version ?? ""} onChange={(v) => params.set({ version: v })}
+                    options={(versions.data ?? []).map((v) => ({ value: v.id, label: `v${v.version_no}${v.is_current ? "（当前）" : ""}` }))} />
+                  <span className="text-xs text-t3">时间</span>
+                  <Dropdown ariaLabel="时间范围" value={range} onChange={setRange} options={RANGES} />
+                  <Link href={`/dashboard/${id}${version ? `?version=${version}` : ""}`} className="text-xs font-medium text-teal hover:text-t1">在数据看板中查看</Link>
+                </div>
+                {mapQ.data && mapQ.data.plays === 0 && (
+                  <div className="pointer-events-none absolute inset-x-0 top-20 z-10 text-center text-sm text-t2">还没有人走进这个故事</div>
+                )}
+              </ReactFlowProvider>
+            )}
+          </LayoutGroup>
+          {view === "edit" && showMapStep && nodes.length > 0 && <ValidationBar mode={generating ? "full" : "confirm"} generating={generating} />}
+        </main>
+      </div>
 
       {/* —— 浮层 —— */}
       {view === "edit" && (

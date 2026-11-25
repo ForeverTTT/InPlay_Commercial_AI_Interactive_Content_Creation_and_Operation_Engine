@@ -1,17 +1,16 @@
-// 根布局：自托管字体（fontsource 按 unicode-range 分片，浏览器只下载用到的字）、深浅主题、全局颗粒和暗角、Provider
-import "@fontsource/noto-serif-sc/600.css";
-import "@fontsource/noto-serif-sc/700.css";
-import "@fontsource/noto-serif-sc/900.css";
-import "@fontsource/noto-sans-sc/300.css";
+// 根布局：自托管字体（v4：Inter + 思源黑体；游玩画面用思源宋体；字标斜体用 Cormorant Garamond）（fontsource 按 unicode-range 分片，浏览器只下载用到的字）、深浅主题、全局颗粒和暗角、Provider
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
 import "@fontsource/noto-sans-sc/400.css";
 import "@fontsource/noto-sans-sc/500.css";
-import "@fontsource/cinzel/500.css";
-import "@fontsource/cinzel/600.css";
-import "@fontsource/cinzel/700.css";
-import "@fontsource/cinzel-decorative/700.css";
-import "@fontsource/cinzel-decorative/900.css";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/noto-sans-sc/600.css";
+import "@fontsource/noto-sans-sc/700.css";
+import "@fontsource/noto-serif-sc/500.css";
+import "@fontsource/noto-serif-sc/700.css";
+import "@fontsource/cormorant-garamond/500-italic.css";
+import "@fontsource/cormorant-garamond/600-italic.css";
 import "@/styles/globals.css";
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";

@@ -103,7 +103,7 @@ function MapToolbar({ readOnly, onTidy, nodes, onJump }: { readOnly: boolean; on
           </ul>
         </div>
       )}
-      <div role="toolbar" aria-label="地图工具" className="glass flex items-stretch">
+      <div role="toolbar" aria-label="地图工具" className="glass flex items-stretch overflow-hidden !rounded-[14px]">
         <button type="button" aria-label="缩小" onClick={() => rf.zoomOut({ duration: 240 })} className="h-[42px] w-[42px] text-t2 hover:text-t1">−</button>
         <span className="flex w-[54px] items-center justify-center border-x border-line font-mono text-[11px] text-t3">{Math.round(zoom * 100)}%</span>
         <button type="button" aria-label="放大" onClick={() => rf.zoomIn({ duration: 240 })} className="h-[42px] w-[42px] text-t2 hover:text-t1">+</button>
@@ -376,7 +376,7 @@ export function StoryMap({ readOnly, visual, onPreview }: { readOnly: boolean; v
       <div className="pointer-events-none absolute inset-0 vignette" />
       <MapToolbar readOnly={readOnly} onTidy={tidy} nodes={nodesArr} onJump={(id) => focusOn("node", id)} />
       {menu && (
-        <div className="fixed z-[60] min-w-[160px] border border-line bg-bg1 py-1 text-sm fade-in" style={{ left: menu.x, top: menu.y }}
+        <div className="fixed z-[60] min-w-[160px] rounded-[14px] border border-[var(--glass-line)] bg-[var(--glass-solid)] shadow-[0_10px_30px_var(--shadow)] py-1 text-sm fade-in" style={{ left: menu.x, top: menu.y }}
           onMouseLeave={() => setMenu(null)}>
           {menu.kind === "pane" && (
             <button className="block w-full px-4 py-2 text-left text-t2 hover:bg-bg2 hover:text-t1" onClick={() => { void addAt(menu.x, menu.y); setMenu(null); }}>新建节点</button>

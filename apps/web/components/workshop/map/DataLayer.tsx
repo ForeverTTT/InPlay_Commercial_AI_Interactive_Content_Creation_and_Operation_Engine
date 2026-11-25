@@ -30,25 +30,25 @@ export const DataNode = memo(function DataNode({ data, selected }: NodeProps<Nod
     <>
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <div className="relative">
-        <div className={clsx("node-glow relative border bg-bg1", lit ? "gold" : "teal")}
-          style={{ width: NODE_W, height: NODE_H, opacity: lum }}>
+        <div className={clsx("node-glow relative overflow-hidden rounded-[14px]", lit ? "gold" : "teal")}
+          style={{ width: NODE_W, height: NODE_H, opacity: lum, background: "var(--glass-solid)" }}>
           {data.isEnding && <div className={clsx("absolute inset-x-0 top-0 h-[2px]", data.endingType === "good" ? "bg-moss" : data.endingType === "bad" ? "bg-ember" : "bg-t3")} />}
           <div className="flex h-full flex-col justify-between px-3.5 py-3">
             <div className="flex items-center justify-between">
               <span className="tag text-[11px]">{data.isEnding ? `结局 · ${ENDING_LABEL[data.endingType ?? "neutral"]}` : data.tag}</span>
               <span className="num text-xs text-t2">{pct(data.stat?.reach_rate ?? null)}</span>
             </div>
-            <h4 className="line-clamp-2 font-serif text-base leading-snug text-t1">{data.title}</h4>
+            <h4 className="m-0 line-clamp-2 text-[14px] font-semibold leading-snug text-t1">{data.title}</h4>
             <div className="num flex items-center justify-between text-[11px] text-t3">
               <span>到达 {int(data.stat?.players ?? 0)} 人</span>
-              {data.isEnding && <span className="font-serif text-lg text-goldtext">{pct(data.endingShare)}</span>}
+              {data.isEnding && <span className="num text-lg font-medium text-t1">{pct(data.endingShare)}</span>}
             </div>
           </div>
         </div>
         {!!data.stat?.drops && !data.isEnding && (
-          <span title="在这里离开的人数" className="num absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center bg-ember px-1 text-[10px] text-t1">{data.stat.drops}</span>
+          <span title="在这里离开的人数" className="num absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ember px-1 text-[10px] font-semibold text-white">{data.stat.drops}</span>
         )}
-        {data.isStart && <span className="absolute -left-7 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-gold font-serif text-[11px] text-goldtext">序</span>}
+        {data.isStart && <span className="absolute -left-7 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-gold text-[10px] font-semibold text-[var(--btn-ink)]">序</span>}
         <CornerMarks show={!!selected} inset={-6} size={10} />
       </div>
       <Handle type="source" position={Position.Right} isConnectable={false} />
@@ -88,9 +88,9 @@ export const DataEdge = memo(function DataEdge(p: EdgeProps<Edge<DataEdgeData, "
       ))}
       {lit && (
         <EdgeLabelRenderer>
-          <div className="nodrag nopan pointer-events-none absolute border border-gold bg-bg1 px-2 py-0.5 text-xs text-t1 fade-in"
+          <div className="nodrag nopan pointer-events-none absolute rounded-full border border-[var(--glass-line)] bg-[var(--glass-solid)] shadow-[0_6px_16px_var(--shadow)] px-2 py-0.5 text-xs text-t1 fade-in"
             style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)` }}>
-            {d.label} · <span className="num text-goldtext">{pct(share)}</span>
+            {d.label} · <span className="num font-semibold text-t1">{pct(share)}</span>
           </div>
         </EdgeLabelRenderer>
       )}
@@ -101,13 +101,13 @@ export const DataEdge = memo(function DataEdge(p: EdgeProps<Edge<DataEdgeData, "
 /** 左下角图例：颜色和粗细分别代表什么；热门路线开关 */
 export function MapLegend({ showPaths, onToggle, plays }: { showPaths: boolean; onToggle: () => void; plays: number }) {
   return (
-    <div className="absolute bottom-5 left-6 z-10 w-[300px] border border-line bg-bg1 px-4 py-3 text-xs text-t2">
+    <div className="absolute bottom-5 left-6 z-10 w-[300px] rounded-[14px] border border-[var(--glass-line)] bg-[var(--glass-solid)] shadow-[0_10px_30px_var(--shadow)] px-4 py-3 text-xs text-t2">
       <div className="mb-2 flex items-center justify-between">
-        <span className="tag">图例</span>
+        <span className="text-xs font-medium text-t1">图例</span>
         <span className="num text-t3">共 {int(plays)} 局</span>
       </div>
       <div className="mb-1 flex items-center gap-3">
-        <span className="h-1.5 w-20 shrink-0" style={{ background: "linear-gradient(to right, var(--data-0), var(--data-1), var(--data-2), var(--data-3))" }} />
+        <span className="h-1.5 w-20 shrink-0 rounded-full" style={{ background: "linear-gradient(to right, var(--data-0), var(--data-1), var(--data-2), var(--data-3))" }} />
         <span>边的颜色：选择占比 低 → 高</span>
       </div>
       <div className="mb-1 flex items-center gap-3">
@@ -115,7 +115,7 @@ export function MapLegend({ showPaths, onToggle, plays }: { showPaths: boolean; 
         <span>粗细：走过的人数</span>
       </div>
       <div className="mb-2 flex items-center gap-3">
-        <span className="flex w-20 shrink-0 items-center"><span className="flex h-[18px] min-w-[18px] items-center justify-center bg-ember text-[10px] text-t1">3</span></span>
+        <span className="flex w-20 shrink-0 items-center"><span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ember text-[10px] font-semibold text-white">3</span></span>
         <span>在这里离开的人数</span>
       </div>
       <label className="flex cursor-pointer items-center gap-3 border-t border-line pt-2">

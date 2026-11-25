@@ -1,5 +1,5 @@
 "use client";
-// 创作台的输入面板（界面设计 5.2）：玻璃面板；宋体 24px 多行输入，左侧暗金 ›、下方暗金线；示例开场（ExamplePicker，
+// 创作台的输入面板（界面设计 v4）：AI 模块，粉蓝渐变细边 + 3D 流体图标；圆角输入框；示例开场（ExamplePicker，
 // 点击后带入推荐的用途和画风）；Ctrl + Enter 开始创作
 // "高级设置"可以在开始前调角色数、时长、用途、画风和故事规模（默认值就是平时的规模；之后在角色页还能再改故事规模）
 import clsx from "clsx";
@@ -64,8 +64,8 @@ export function IdeaInput() {
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
-    const lh = 40;
-    el.style.height = `${Math.max(lh * 3, Math.min(el.scrollHeight, lh * 4 + 8))}px`;
+    const lh = 27;
+    el.style.height = `${Math.max(lh * 3, Math.min(el.scrollHeight, lh * 5 + 8))}px`;
   }, [value]);
 
   const len = value.trim().length;
@@ -97,15 +97,17 @@ export function IdeaInput() {
   }
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="glass relative m-0 flex flex-col gap-6 px-10 pb-8 pt-10"
-      style={{ boxShadow: "inset 0 1px 0 var(--glass-hi), 0 30px 80px var(--shadow)" }}>
-      <div className="flex items-baseline justify-between">
-        <label htmlFor="idea" className="font-display text-[11px] text-t3" style={{ fontWeight: 600, letterSpacing: "0.42em" }}>OPENING LINE · 你的开场</label>
-        <span className="font-mono text-[10px] text-t4" style={{ letterSpacing: "0.14em" }}>{len} / {LIMITS.IDEA_MAX}</span>
+    <div className="ai-ring">
+    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="ai-in relative m-0 flex flex-col gap-4 px-[26px] pb-6 pt-6">
+      <div className="flex items-center justify-between">
+        <label htmlFor="idea" className="flex items-center gap-3">
+          <span aria-hidden className="fluid h-11 w-11" />
+          <span className="flex flex-col gap-0.5"><b className="text-[15px] font-semibold text-t1">你的开场</b><span className="text-xs text-t3">OPENING LINE</span></span>
+        </label>
+        <span className="num text-xs text-t3">{len} / {LIMITS.IDEA_MAX}</span>
       </div>
       <motion.div animate={lifting ? { y: -160, opacity: 0 } : { y: 0, opacity: 1 }} transition={{ duration: 0.42, ease: [0.2, 0.8, 0.2, 1] }}
-        className="flex items-start gap-4 border-b border-gold pb-5">
-        <span aria-hidden className="font-display text-[28px] leading-[1.2] text-goldtext">›</span>
+        className="flex items-start rounded-2xl border border-line bg-sunk px-4 py-3.5">
         <textarea
           id="idea"
           ref={ref}
@@ -121,8 +123,7 @@ export function IdeaInput() {
               void submit();
             }
           }}
-          className="min-w-0 flex-1 resize-none bg-transparent font-serif text-[24px] leading-[1.65] text-t1 outline-none placeholder:text-t3"
-          style={{ fontWeight: 600 }}
+          className="min-w-0 flex-1 resize-none bg-transparent text-base leading-[1.7] text-t1 outline-none placeholder:text-t4"
         />
       </motion.div>
       <ExamplePicker onPick={(x) => {
@@ -132,13 +133,13 @@ export function IdeaInput() {
         updateSettings({ ...settings, purpose: x.purpose, art_style: x.art_style });
         ref.current?.focus();
       }} />
-      <div className="border-t border-line pt-4">
+      <div className="border-t border-line pt-3.5">
         <button type="button" onClick={() => setAdvanced((v) => !v)} aria-expanded={advanced}
-          className="flex w-full items-center justify-between text-[13px] text-t2 transition-colors hover:text-t1">
+          className="flex w-full items-center justify-between text-sm font-medium text-t1 transition-colors hover:text-t2">
           <span className="flex items-center gap-2">
             <SlidersHorizontal size={14} strokeWidth={1.5} />高级设置
-            {changed && <span className="font-mono text-[10px] text-goldtext" style={{ letterSpacing: "0.14em" }}>已调整</span>}
-            {knowledge.length > 0 && <span className="font-mono text-[10px] text-goldtext" style={{ letterSpacing: "0.14em" }}>知识库 {knowledge.length}</span>}
+            {changed && <span className="rounded-full bg-[var(--soft-blue)] px-2 py-0.5 text-[11px] font-normal text-teal">已调整</span>}
+            {knowledge.length > 0 && <span className="rounded-full bg-[var(--soft-blue)] px-2 py-0.5 text-[11px] font-normal text-teal">知识库 {knowledge.length}</span>}
           </span>
           <span className="flex items-center gap-2 text-xs text-t3">
             {!advanced && "角色数、时长、画风、故事规模、知识库"}
@@ -149,17 +150,17 @@ export function IdeaInput() {
           {advanced && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.24 }} className="overflow-hidden">
-              <div className="mt-3 flex flex-col gap-5">
-                <div>
+              <div className="mt-3 flex flex-col gap-3">
+                <div className="sunk px-3.5 py-2.5">
                   <span className="kicker mb-1 block">CAST · 角色与风格</span>
                   <CastFields value={settings} onChange={updateSettings} />
                 </div>
-                <div>
+                <div className="sunk px-3.5 py-2.5">
                   <span className="kicker mb-1 block">SCALE · 故事规模</span>
                   <StoryFields value={settings} onChange={updateSettings} />
                 </div>
                 {user && (
-                  <div>
+                  <div className="sunk px-3.5 py-3">
                     <span className="kicker mb-2 block">KNOWLEDGE · 引入知识库（企业培训）</span>
                     <KnowledgePicker value={knowledge} onChange={setKnowledge} disabled={busy} />
                   </div>
@@ -174,14 +175,15 @@ export function IdeaInput() {
         </AnimatePresence>
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
-        <span className={clsx("font-mono text-[11px]", err ? "text-bad" : "text-t3")} style={{ letterSpacing: "0.12em" }}>
+        <span className={clsx("text-xs", err ? "text-bad" : "text-t3")}>
           {err ?? `${user ? "" : "需要登录 · "}约 5 分钟可以试玩`}
         </span>
-        <button type="submit" disabled={busy} className="btn-gold h-[54px] pl-7 pr-[22px]">
-          <span className="text-[17px]">{busy ? "正在落笔" : "开始创作"}</span>
+        <button type="submit" disabled={busy} className="btn-gold h-[46px] pl-6 pr-[18px]">
+          <span className="text-[15px]">{busy ? "正在落笔" : "开始创作"}</span>
           <span className="kbd">CTRL ENTER</span>
         </button>
       </div>
     </form>
+    </div>
   );
 }

@@ -37,7 +37,7 @@ function PublishProgress({ step }: { step: number }) {
         : <LoadingRing size={56} />}
       <div className="flex flex-col items-center gap-2">
         <span className="kicker">{done ? "PUBLISHED" : "PUBLISHING"}</span>
-        <span className="font-serif text-xl text-t1" style={{ fontWeight: 900, letterSpacing: "0.08em" }}>{done ? "发布成功" : "正在发布…"}</span>
+        <span className="font-serif text-xl text-t1" style={{ fontWeight: 600 }}>{done ? "发布成功" : "正在发布…"}</span>
       </div>
       <div className="w-[420px]">
         <div className="relative h-[3px] overflow-hidden bg-line2">
@@ -135,7 +135,7 @@ export function PublishModal({ open, onClose, onPublished }: { open: boolean; on
         {step !== null && <PublishProgress step={step} />}
         <div>
           <span className="tag mb-3 block">封面</span>
-          <div className="relative aspect-[2/3] max-h-[340px] overflow-hidden border border-line bg-bg2">
+          <div className="relative aspect-[2/3] max-h-[340px] overflow-hidden rounded-[18px] bg-bg2">
             {coverNode?.image_url
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src={coverNode.image_url} alt="" className="h-full w-full object-cover" />

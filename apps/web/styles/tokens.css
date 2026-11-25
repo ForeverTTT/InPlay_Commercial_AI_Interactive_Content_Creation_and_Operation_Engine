@@ -1,62 +1,83 @@
-/* 统一的设计规范 v3（界面设计第 4 节）：深色"首映之夜"是默认主题，浅色"首映手册"是第二套主题。
+/* 统一的设计规范 v4（ToB 磨砂玻璃版，见设计画布）：浅色"磨砂玻璃窗口"和深色"石墨玻璃"两套主题。
    两套共用同一份组件，只换这里的变量；这是唯一允许写死颜色值的文件（AC-M12-01）。
-   `data-theme="dark"` 也要能单独生效：游玩画面在浅色模式下仍然固定深色（界面设计 4.8）。 */
+   变量名沿用 v3（gold / teal / ember 等），含义改为：gold = 主色（深蓝墨），teal = 信息蓝，ember = 低饱和玫瑰红。
+   `data-theme="dark"` 也要能单独生效：游玩画面在浅色模式下仍然固定深色（影院式）。 */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-0: #07080a;
-  --bg-1: #0d0f12;
-  --bg-2: #14171b;
-  --line: rgba(237, 229, 213, 0.12);
-  --line-2: rgba(237, 229, 213, 0.22);
-  --text-1: #ede5d5;
-  --text-2: #bdb4a3;
-  --text-3: #8d8577;
-  --text-4: #5b564e;
-  --gold: #c9a35b;
-  --gold-hi: #d9b46c;
-  --gold-text: #d9b46c;
-  --teal: #5f9ea0;
-  --ember: #c4553d;
-  --moss: #86a86f;
-  --good: #a3c48e;
-  --bad: #e3907b;
+  --bg-0: #0f1219;
+  --bg-1: #161a23;
+  --bg-2: #1e232e;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.15);
+  --text-1: #eef1f6;
+  --text-2: #b4bccb;
+  --text-3: #858ea1;
+  --text-4: #596070;
+  --gold: #eef1f6;
+  --gold-hi: #ffffff;
+  --gold-text: #eef1f6;
+  --teal: #8fa9f7;
+  --ember: #d9918d;
+  --moss: #7fbf9f;
+  --good: #7fbf9f;
+  --bad: #d9918d;
+  --warn: #d3ad73;
   --black: #000000;
-  --white: #fff6ea;
+  --white: #ffffff;
 
-  /* 数据渐变（冷 → 暖）：选择占比从低到高 */
-  --data-0: #35576a;
-  --data-1: #5f9ea0;
-  --data-2: #c9a35b;
-  --data-3: #c4553d;
+  /* 数据渐变（冷 → 暖改为浅蓝 → 深蓝）：选择占比从低到高 */
+  --data-0: #26324f;
+  --data-1: #3f5ba8;
+  --data-2: #6f8ff0;
+  --data-3: #a9bdf9;
 
-  /* 玻璃：深色是烟熏玻璃 */
-  --glass: rgba(13, 15, 18, 0.52);
-  --glass-line: rgba(237, 229, 213, 0.14);
-  --glass-hi: rgba(255, 255, 255, 0.1);
-  --shadow: rgba(0, 0, 0, 0.55);
+  /* 玻璃：石墨磨砂 */
+  --glass: linear-gradient(180deg, rgba(36, 41, 52, 0.72), rgba(28, 32, 41, 0.6));
+  --glass-solid: #1b1f28;
+  --glass-line: rgba(255, 255, 255, 0.08);
+  --glass-hi: rgba(255, 255, 255, 0.05);
+  --shadow: rgba(0, 0, 0, 0.38);
 
-  /* 主按钮：金箔 */
-  --btn-top: #e6c788;
-  --btn-bot: #b38a45;
-  --btn-ink: #0b0906;
-  --btn-hi: rgba(255, 248, 230, 0.55);
+  /* 主按钮：浅色实底 */
+  --btn-top: #eef1f6;
+  --btn-bot: #eef1f6;
+  --btn-ink: #141b2d;
+  --btn-hi: rgba(255, 255, 255, 0.3);
 
-  /* 剧照遮罩的底色（rgba(var(--scrim-rgb), x)）、调色、光晕线、颗粒 */
-  --scrim-rgb: 7, 8, 10;
-  --scrim: rgba(7, 8, 10, 0.92);
-  --photo: contrast(1.08) saturate(0.86) brightness(0.92);
-  --grade-a: rgba(24, 72, 82, 0.3);
-  --grade-b: rgba(150, 92, 30, 0.18);
-  --flare: rgba(140, 190, 205, 0.55);
-  --grain-op: 0.1;
-  --grain-mode: overlay;
-  --vignette: rgba(0, 0, 0, 0.55);
+  /* 应用窗口：外层底色、窗口底色、侧栏、选中项 */
+  --frame: radial-gradient(900px 600px at 90% 0%, #1b2235 0%, rgba(27, 34, 53, 0) 65%), #0a0c11;
+  --win: radial-gradient(800px 500px at 100% 0%, rgba(70, 88, 135, 0.22) 0%, rgba(70, 88, 135, 0) 70%), linear-gradient(160deg, #151922 0%, #11141b 60%, #0f1218 100%);
+  --win-line: rgba(255, 255, 255, 0.07);
+  --side: rgba(255, 255, 255, 0.025);
+  --on: rgba(255, 255, 255, 0.1);
+  --on-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --field: rgba(255, 255, 255, 0.05);
+  --field-line: rgba(255, 255, 255, 0.1);
+  --chip: rgba(255, 255, 255, 0.06);
+  --sunk: rgba(255, 255, 255, 0.035);
+  --soft-good: rgba(127, 191, 159, 0.14);
+  --soft-bad: rgba(217, 145, 141, 0.14);
+  --soft-warn: rgba(211, 173, 115, 0.14);
+  --soft-blue: rgba(143, 169, 247, 0.14);
+  /* AI 模块：粉蓝流体渐变（只用于 AI 入口） */
+  --ai: linear-gradient(120deg, #f6b4d8 0%, #c4b6ff 48%, #9ccffb 100%);
 
-  --fade-bottom: linear-gradient(to bottom, rgba(7, 8, 10, 0) 0%, rgba(7, 8, 10, 0.92) 100%);
-  --glow-teal: 0 0 0 1px var(--teal), 0 0 22px -6px var(--teal);
-  --glow-gold: 0 0 0 1px var(--gold), 0 0 26px -6px var(--gold);
-  --glow-ember: 0 0 0 1px var(--ember), 0 0 26px -4px var(--ember);
+  /* 剧照遮罩的底色（rgba(var(--scrim-rgb), x)）；v4 不再给剧照调色、不加颗粒和暗角 */
+  --scrim-rgb: 13, 16, 24;
+  --scrim: rgba(13, 16, 24, 0.92);
+  --photo: none;
+  --grade-a: transparent;
+  --grade-b: transparent;
+  --flare: transparent;
+  --grain-op: 0;
+  --grain-mode: normal;
+  --vignette: transparent;
+
+  --fade-bottom: linear-gradient(to bottom, rgba(13, 16, 24, 0) 0%, rgba(13, 16, 24, 0.92) 100%);
+  --glow-teal: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 22px rgba(0, 0, 0, 0.35);
+  --glow-gold: 0 0 0 2px var(--gold), 0 10px 26px rgba(0, 0, 0, 0.4);
+  --glow-ember: 0 0 0 1.5px var(--ember), 0 8px 22px rgba(0, 0, 0, 0.35);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --t-fast: 120ms;
@@ -66,49 +87,69 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg-0: #ece5d8;
-  --bg-1: #f4efe6;
-  --bg-2: #e2d9c9;
-  --line: rgba(22, 19, 14, 0.13);
-  --line-2: rgba(22, 19, 14, 0.25);
-  --text-1: #16130e;
-  --text-2: #463f35;
-  --text-3: #675f52;
-  --text-4: #a39a8b;
-  --gold: #8d6a29;
-  --gold-hi: #6e521c;
-  --gold-text: #7a5b20;
-  --teal: #2f6b6d;
-  --ember: #a8402a;
-  --moss: #4f7540;
-  --good: #43663a;
-  --bad: #9b3a26;
-  --white: #fff6ea;
+  --bg-0: #eef1f6;
+  --bg-1: #f7f8fb;
+  --bg-2: #e4e8ef;
+  --line: rgba(22, 28, 43, 0.08);
+  --line-2: rgba(22, 28, 43, 0.15);
+  --text-1: #161c2b;
+  --text-2: #4b5467;
+  --text-3: #7a8396;
+  --text-4: #a7aebc;
+  --gold: #141b2d;
+  --gold-hi: #2b3550;
+  --gold-text: #141b2d;
+  --teal: #5b84f5;
+  --ember: #c0625f;
+  --moss: #4f9578;
+  --good: #4f9578;
+  --bad: #c0625f;
+  --warn: #b08442;
+  --white: #ffffff;
 
-  --data-0: #a9bcc4;
-  --data-1: #2f6b6d;
-  --data-2: #8d6a29;
-  --data-3: #a8402a;
+  --data-0: #dbe4fb;
+  --data-1: #9cb6fb;
+  --data-2: #5b84f5;
+  --data-3: #2d55c4;
 
-  --glass: rgba(246, 241, 232, 0.6);
-  --glass-line: rgba(22, 19, 14, 0.12);
-  --glass-hi: rgba(255, 255, 255, 0.9);
-  --shadow: rgba(60, 45, 25, 0.16);
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.52) 100%);
+  --glass-solid: #ffffff;
+  --glass-line: rgba(255, 255, 255, 0.85);
+  --glass-hi: rgba(255, 255, 255, 0.7);
+  --shadow: rgba(40, 55, 90, 0.1);
 
-  --btn-top: #2b251c;
-  --btn-bot: #12100c;
-  --btn-ink: #f1e9d8;
-  --btn-hi: rgba(255, 240, 210, 0.22);
+  --btn-top: #141b2d;
+  --btn-bot: #141b2d;
+  --btn-ink: #ffffff;
+  --btn-hi: rgba(255, 255, 255, 0.08);
 
-  --scrim-rgb: 236, 229, 216;
-  --scrim: rgba(236, 229, 216, 0.92);
-  --photo: contrast(1.04) saturate(0.9) sepia(0.08);
-  --grade-a: rgba(60, 90, 95, 0.1);
-  --grade-b: rgba(190, 140, 70, 0.14);
-  --flare: rgba(141, 106, 41, 0.45);
-  --grain-op: 0.08;
-  --grain-mode: multiply;
-  --vignette: rgba(60, 45, 25, 0.12);
+  --frame: radial-gradient(900px 600px at 90% 0%, #c9d6ee 0%, rgba(201, 214, 238, 0) 65%), radial-gradient(800px 600px at 0% 100%, #dfe2ea 0%, rgba(223, 226, 234, 0) 70%), #d3d8e1;
+  --win: radial-gradient(700px 500px at 100% 0%, rgba(196, 214, 246, 0.85) 0%, rgba(196, 214, 246, 0) 70%), radial-gradient(600px 500px at 0% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(160deg, #f3f5f9 0%, #e7ecf4 60%, #e1e8f3 100%);
+  --win-line: rgba(255, 255, 255, 0.85);
+  --side: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.18));
+  --on: #ffffff;
+  --on-shadow: 0 2px 10px rgba(40, 55, 90, 0.08);
+  --field: rgba(255, 255, 255, 0.82);
+  --field-line: rgba(255, 255, 255, 0.95);
+  --chip: rgba(255, 255, 255, 0.7);
+  --sunk: rgba(22, 28, 43, 0.035);
+  --soft-good: rgba(79, 149, 120, 0.13);
+  --soft-bad: rgba(192, 98, 95, 0.12);
+  --soft-warn: rgba(176, 132, 66, 0.14);
+  --soft-blue: rgba(91, 132, 245, 0.12);
 
-  --fade-bottom: linear-gradient(to bottom, rgba(236, 229, 216, 0) 0%, rgba(236, 229, 216, 0.94) 100%);
+  --scrim-rgb: 238, 241, 246;
+  --scrim: rgba(238, 241, 246, 0.92);
+  --photo: none;
+  --grade-a: transparent;
+  --grade-b: transparent;
+  --flare: transparent;
+  --grain-op: 0;
+  --grain-mode: normal;
+  --vignette: transparent;
+
+  --fade-bottom: linear-gradient(to bottom, rgba(238, 241, 246, 0) 0%, rgba(238, 241, 246, 0.94) 100%);
+  --glow-teal: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 8px 20px rgba(20, 27, 45, 0.14);
+  --glow-gold: 0 0 0 2px var(--gold), 0 10px 24px rgba(20, 27, 45, 0.18);
+  --glow-ember: 0 0 0 1.5px var(--ember), 0 8px 20px rgba(192, 98, 95, 0.18);
 }

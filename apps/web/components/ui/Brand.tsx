@@ -1,28 +1,26 @@
 "use client";
-// v3 公共部件（界面设计第 4 节）：字标、深浅切换、调色剧照、单行片名、英文小标题
+// 公共部件（界面设计 v4）：字标、深浅切换、剧照、单行片名、区块标题
 import clsx from "clsx";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "@/lib/theme";
 
-/** 暗金圆环播放标记 */
-export function LogoMark({ size = 22, glow = false }: { size?: number; glow?: boolean }) {
+/** 播放标记：主色圆角方块 + 反白三角 */
+export function LogoMark({ size = 22 }: { size?: number; glow?: boolean }) {
   return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" className="shrink-0"
-      style={{ fill: "none", stroke: "var(--gold)", strokeWidth: size > 40 ? 0.8 : 1.2, filter: glow ? "drop-shadow(0 0 8px var(--gold))" : undefined }}>
-      <circle cx="12" cy="12" r="10.5" />
-      {size > 40 && <circle cx="12" cy="12" r="9" style={{ strokeOpacity: 0.4 }} />}
-      <path d={size > 40 ? "M9.6 7.6 L16.6 12 L9.6 16.4 Z" : "M10 8.2 L16 12 L10 15.8 Z"} style={{ fill: "var(--gold)", stroke: "none" }} />
+    <svg aria-hidden width={size} height={size} viewBox="0 0 26 26" className="shrink-0">
+      <rect width="26" height="26" rx="8" style={{ fill: "var(--gold)" }} />
+      <path d="M10.5 8.2 L18 13 L10.5 17.8 Z" style={{ fill: "var(--btn-ink)" }} />
     </svg>
   );
 }
 
-/** InPlay 字标：Cinzel Decorative + 播放标记；只用于品牌位置 */
+/** InPlay 字标：播放标记 + 无衬线字；只用于品牌位置 */
 export function Wordmark({ size = 22, href = "/", className }: { size?: number; href?: string | null; className?: string }) {
   const inner = (
     <>
-      <LogoMark size={Math.round(size * 1.05)} />
-      <span className="font-logo" style={{ fontSize: size, fontWeight: 700, letterSpacing: "0.06em", lineHeight: 1 }}>InPlay</span>
+      <LogoMark size={Math.round(size * 1.3)} />
+      <span style={{ fontSize: size * 0.85, fontWeight: 600, lineHeight: 1, letterSpacing: "-0.01em" }}>InPlay</span>
     </>
   );
   const cls = clsx("inline-flex items-center gap-2.5 text-t1", className);
@@ -62,13 +60,13 @@ export function Photo({ src, alt = "", className, imgClassName, position, graysc
   );
 }
 
-/** 区块标题：英文小标题（暗金 Cinzel）→ 中文宋体标题 */
+/** 区块标题：灰色小标题 → 中文标题（v4 无衬线、字号收小） */
 export function SectionTitle({ kicker, title, as: Tag = "h2", size = 44, id, children }:
   { kicker: string; title: ReactNode; as?: "h1" | "h2" | "h3"; size?: number; id?: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-1.5">
       <span className="kicker">{kicker}</span>
-      <Tag id={id} className="m-0 font-serif text-t1" style={{ fontSize: size, fontWeight: 900, letterSpacing: "0.06em", lineHeight: 1.2 }}>{title}</Tag>
+      <Tag id={id} className="m-0 text-t1" style={{ fontSize: Math.max(22, Math.round(size * 0.56)), fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.01em" }}>{title}</Tag>
       {children}
     </div>
   );
@@ -94,7 +92,7 @@ export function FitTitle({ text, max = 84, min = 48, as: Tag = "h3", className, 
   }, [text, max, min]);
   return (
     <Tag ref={ref} title={text} className={clsx("m-0 overflow-hidden text-ellipsis whitespace-nowrap font-serif text-t1", className)}
-      style={{ fontSize: size, fontWeight: 900, lineHeight: 1.1, letterSpacing: "0.05em", ...style }}>
+      style={{ fontSize: size, fontWeight: 600, lineHeight: 1.15, letterSpacing: "-0.02em", ...style }}>
       {text}
     </Tag>
   );

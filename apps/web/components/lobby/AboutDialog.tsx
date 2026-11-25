@@ -1,5 +1,5 @@
 "use client";
-// 关于 InPlay（顶栏"关于"打开）：页眉和底部按钮固定，中间七节内容在弹窗里滚动。
+// 关于 InPlay（侧栏"关于"打开）：页眉和底部按钮固定，中间七节内容在弹窗里滚动。
 // 只写已经做好的功能；颜色全部用主题变量，深浅色自动跟随。
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
@@ -48,11 +48,12 @@ const TEAM = [
   ["Yujia Fan", "Content and scenario owner"],
 ] as const;
 
+/** 一节：左边编号和标题，右边内容；节与节之间只用细线分开（v4：去掉框框） */
 function Section({ no, title, children, first }: { no: string; title: string; children: ReactNode; first?: boolean }) {
   return (
-    <section className={first ? "py-5" : "border-t border-line py-5"}>
-      <h3 className="font-mono text-[11px] text-goldtext" style={{ letterSpacing: "0.2em" }}>{no} · {title}</h3>
-      <div className="mt-3">{children}</div>
+    <section className={first ? "grid grid-cols-[150px_minmax(0,1fr)] gap-5 py-[18px]" : "grid grid-cols-[150px_minmax(0,1fr)] gap-5 border-t border-line py-[18px]"}>
+      <h3 className="m-0 flex flex-col gap-0.5"><span className="num text-xs font-normal text-t3">{no}</span><span className="text-sm font-semibold text-t1">{title}</span></h3>
+      <div className="flex min-w-0 flex-col gap-2">{children}</div>
     </section>
   );
 }
@@ -82,101 +83,96 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 grid place-items-center bg-[rgba(var(--scrim-rgb),0.6)] backdrop-blur-[6px] fade-in">
-          <Dialog.Content className="flex max-h-[88vh] w-[680px] flex-col border border-line2 bg-bg1 outline-none rise">
-            <header className="flex items-start justify-between border-b border-line px-8 pb-5 pt-7">
-              <div>
-                <p className="font-mono text-[11px] text-goldtext" style={{ letterSpacing: "0.2em" }}>ABOUT · INPLAY</p>
-                <Dialog.Title className="mt-2 font-serif text-[26px] text-t1" style={{ letterSpacing: "0.04em" }}>关于 InPlay</Dialog.Title>
-                <Dialog.Description className="mt-1 font-serif text-sm text-t2">每一幕，都由你决定</Dialog.Description>
+        <Dialog.Overlay className="fixed inset-0 z-50 grid place-items-center bg-[rgba(var(--scrim-rgb),0.55)] backdrop-blur-[8px] fade-in">
+          <Dialog.Content className="flex max-h-[88vh] w-[780px] flex-col overflow-hidden rounded-[28px] border border-[var(--glass-line)] bg-[var(--glass-solid)] outline-none rise"
+            style={{ boxShadow: "0 30px 80px var(--shadow)" }}>
+            <header className="flex items-start justify-between border-b border-line px-[30px] pb-5 pt-[26px]">
+              <div className="flex flex-col gap-1">
+                <p className="kicker m-0">ABOUT · INPLAY</p>
+                <Dialog.Title className="m-0 text-2xl font-semibold text-t1">关于 InPlay</Dialog.Title>
+                <Dialog.Description className="m-0 text-sm text-t2">每一幕，都由你决定</Dialog.Description>
               </div>
-              <div className="flex flex-col items-end gap-6">
-                <Dialog.Close asChild>
-                  <button aria-label="关闭" className="text-t3 transition-colors hover:text-t1"><X size={18} strokeWidth={1.5} /></button>
-                </Dialog.Close>
-                <span className="slate" style={{ letterSpacing: "0.2em" }}>INTERACTIVE STORY STUDIO</span>
-              </div>
+              <Dialog.Close asChild>
+                <button aria-label="关闭" className="inline-flex h-9 w-9 items-center justify-center rounded-[11px] border border-[var(--field-line)] bg-chip text-t2 transition-colors hover:text-t1"><X size={16} strokeWidth={1.6} /></button>
+              </Dialog.Close>
             </header>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-8">
+            <div className="min-h-0 flex-1 overflow-y-auto px-[30px] pb-2 pt-1">
               <Section no="01" title="这是什么" first>
-                <p className="text-sm leading-7 text-t1">
+                <p className="m-0 text-sm leading-[1.75] text-t1">
                   InPlay 是一个互动故事工作室。写下一句开场，AI 会和你一起设计角色、写出完整故事、搭好分支和结局、为每一幕作画；
                   你随时修改、确认，再把它发布成一部人人能玩的故事。
                 </p>
-                <p className="mt-2 text-[13px] leading-7 text-t2">
+                <p className="m-0 text-sm leading-[1.75] text-t2">
                   和一篇静态的推文不同，玩家要亲手做选择、走到不同的结局。你也能看到他们在哪里犹豫、选了什么。
                 </p>
               </Section>
 
               <Section no="02" title="一部故事怎么诞生">
-                <ol className="grid grid-cols-5 border border-line">
-                  {STEPS.map(([n, name, text], i) => (
-                    <li key={n} className={i ? "border-l border-line p-3" : "p-3"}>
-                      <span className="font-display text-gold">{n}</span>
-                      <p className="mt-1 font-serif text-[13px] text-t1">{name}</p>
-                      <p className="mt-1 text-[11px] leading-5 text-t2">{text}</p>
+                <ol className="m-0 grid list-none grid-cols-5 gap-3.5 p-0">
+                  {STEPS.map(([n, name, text]) => (
+                    <li key={n} className="flex flex-col gap-0.5">
+                      <span className="text-xs text-t3">{n}</span>
+                      <b className="text-sm font-semibold text-t1">{name}</b>
+                      <span className="text-xs leading-5 text-t3">{text}</span>
                     </li>
                   ))}
                 </ol>
               </Section>
 
               <Section no="03" title="幕后的四位 AI 搭档">
-                <ul className="grid grid-cols-2 gap-3">
+                <p className="m-0 flex items-center gap-2.5 text-xs text-t3"><span aria-hidden className="fluid h-[22px] w-[22px]" />能同时做的事并行处理，生成在后台进行：你可以先去做别的，也可以随时取消。</p>
+                <ul className="m-0 mt-1 grid list-none grid-cols-2 gap-x-6 gap-y-3 p-0">
                   {AGENTS.map(([name, text]) => (
-                    <li key={name} className="border-l-2 border-teal py-0.5 pl-3">
-                      <p className="font-serif text-[13px] text-t1">{name}</p>
-                      <p className="mt-0.5 text-xs leading-6 text-t2">{text}</p>
+                    <li key={name}>
+                      <b className="text-sm font-semibold text-t1">{name}</b>
+                      <p className="m-0 mt-0.5 text-xs leading-5 text-t3">{text}</p>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-xs leading-6 text-t3">能同时做的事并行处理，生成在后台进行：你可以先去做别的，也可以随时取消。</p>
               </Section>
 
               <Section no="04" title="你始终说了算">
-                <ul className="space-y-1">
+                <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-1.5 p-0">
                   {CONTROL.map((t) => (
-                    <li key={t} className="flex gap-2 text-[13px] leading-7 text-t2"><span aria-hidden className="text-gold">·</span>{t}</li>
+                    <li key={t} className="text-sm leading-6 text-t2">· {t}</li>
                   ))}
                 </ul>
               </Section>
 
               <Section no="05" title="看得懂的数据">
-                <ul className="flex flex-wrap gap-2">
-                  {METRICS.map((m) => <li key={m} className="border border-line2 px-2.5 py-1 text-xs text-t2">{m}</li>)}
-                </ul>
-                <p className="mt-2 text-xs leading-6 text-t2">数据只给作者本人看；玩家匿名记录，不收集个人信息。</p>
+                <p className="m-0 text-sm text-t2">{METRICS.join(" · ")}</p>
+                <p className="m-0 text-xs leading-5 text-t3">数据只给作者本人看；玩家匿名记录，不收集个人信息。</p>
               </Section>
 
               <Section no="06" title="适合谁">
-                <ul className="grid grid-cols-2 gap-2">
+                <ul className="m-0 grid list-none grid-cols-4 gap-4 p-0">
                   {SCENARIOS.map(([name, text]) => (
-                    <li key={name} className="bg-bg2 px-3 py-2.5">
-                      <p className="font-serif text-[13px] text-t1">{name}</p>
-                      <p className="mt-0.5 text-xs leading-6 text-t2">{text}</p>
+                    <li key={name}>
+                      <b className="text-sm font-semibold text-t1">{name}</b>
+                      {name === "企业培训" && <span aria-hidden className="ml-1.5 inline-block h-[7px] w-[7px] rounded-full bg-gold align-middle" />}
+                      <p className="m-0 mt-1 text-xs leading-5 text-t3">{text}</p>
                     </li>
                   ))}
                 </ul>
               </Section>
 
               <Section no="07" title="幕后团队">
-                <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
+                <ul className="m-0 grid list-none grid-cols-4 gap-x-3.5 gap-y-2.5 p-0 text-[13px]">
                   {TEAM.map(([name, role]) => (
-                    <li key={name} className="flex justify-between border-b border-dotted border-line py-1 text-xs">
-                      <span className="text-t1">{name}</span><span className="text-t3">{role}</span>
-                    </li>
+                    <li key={name}><b className="font-semibold text-t1">{name}</b><div className="text-xs text-t3">{role}</div></li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[11px] leading-5 text-t3">
+                <p className="m-0 text-xs leading-5 text-t3">
                   IBA6316 / MDS5370 课程项目 · Group 6 · 故事的文字与画面由 AI 辅助生成，作者审核后发布
                 </p>
               </Section>
             </div>
 
-            <footer className="flex justify-end gap-3 border-t border-line px-8 py-4">
+            <footer className="flex justify-end gap-2.5 border-t border-line px-[30px] py-4">
               <button type="button" onClick={() => goTo("community")} className="btn-glass h-10 px-5 text-sm">逛逛社区</button>
               <button type="button" onClick={() => goTo("create")} className="btn-gold h-10 px-5 text-sm">
-                开始创作 <span className="font-display text-[11px]" style={{ letterSpacing: "0.2em" }}>CREATE</span>
+                开始创作 <span className="kbd">CREATE</span>
               </button>
             </footer>
           </Dialog.Content>

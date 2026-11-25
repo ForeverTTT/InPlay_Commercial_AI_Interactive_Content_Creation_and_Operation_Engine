@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-/** 文字分页：当前项下方一条暗金细线 */
+/** 文字分页：当前项下方一条主色粗线 */
 export function Tabs<T extends string>({ items, value, onChange, className }:
   { items: { value: T; label: ReactNode; disabled?: boolean; hint?: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
   return (
@@ -20,12 +20,12 @@ export function Tabs<T extends string>({ items, value, onChange, className }:
           onClick={() => onChange(it.value)}
           className={clsx(
             "relative pb-2 text-sm transition-colors duration-fast",
-            it.value === value ? "text-t1" : "text-t2 hover:text-t1",
+            it.value === value ? "font-medium text-t1" : "text-t2 hover:text-t1",
             it.disabled && "text-t3 hover:text-t3",
           )}
         >
           {it.label}
-          <span className={clsx("absolute -bottom-px left-0 right-0 h-px bg-gold transition-opacity duration-mid", it.value === value ? "opacity-100" : "opacity-0")} />
+          <span className={clsx("absolute -bottom-px left-0 right-0 h-0.5 rounded-full bg-gold transition-opacity duration-mid", it.value === value ? "opacity-100" : "opacity-0")} />
         </button>
       ))}
     </div>
@@ -40,17 +40,17 @@ export function Dropdown<T extends string>({ value, onChange, options, className
       <Select.Trigger aria-label={ariaLabel}
         className={clsx(variant === "glass"
           ? "btn-glass h-11 min-w-[96px] justify-between gap-2.5 px-4 text-[13px] !tracking-normal outline-none"
-          : "inline-flex h-8 min-w-[96px] items-center justify-between gap-2 border-b border-line2 bg-transparent text-sm text-t1 outline-none transition-colors hover:border-t3 focus:border-gold", className)}>
+          : "inline-flex h-9 min-w-[96px] items-center justify-between gap-2 rounded border border-[var(--field-line)] bg-field px-3 text-sm text-t1 outline-none transition-colors hover:border-line2 focus:border-teal", className)}>
         {prefix && <span>{prefix}</span>}
         <Select.Value />
         <ChevronDown size={14} strokeWidth={1.5} className="text-t3" />
       </Select.Trigger>
       <Select.Portal>
-        <Select.Content position="popper" sideOffset={6} className="glass z-[60] min-w-[160px] py-1 fade-in">
+        <Select.Content position="popper" sideOffset={6} className="glass z-[60] min-w-[160px] !rounded-[14px] p-1 fade-in">
           <Select.Viewport>
             {options.map((o) => (
               <Select.Item key={o.value} value={o.value}
-                className="relative cursor-pointer select-none px-4 py-2 text-sm text-t2 outline-none data-[highlighted]:bg-bg2 data-[highlighted]:text-t1 data-[state=checked]:text-goldtext">
+                className="relative cursor-pointer select-none rounded-[10px] px-3 py-2 text-sm text-t2 outline-none data-[highlighted]:bg-chip data-[highlighted]:text-t1 data-[state=checked]:font-medium data-[state=checked]:text-t1">
                 <Select.ItemText>{o.label}</Select.ItemText>
               </Select.Item>
             ))}
@@ -73,7 +73,7 @@ export function TopToast({ toast }: { toast: { text: string; tone: "info" | "war
   if (!shown) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 top-5 z-[70] flex justify-center" key={shown.at}>
-      <div className={clsx("border bg-bg1 px-5 py-2 text-sm rise", shown.tone === "warn" ? "border-ember text-t1" : "border-line text-t1")}>
+      <div className={clsx("glass !rounded-full px-5 py-2.5 text-sm rise", shown.tone === "warn" ? "!border-[color-mix(in_srgb,var(--ember)_45%,transparent)] text-t1" : "text-t1")}>
         {shown.text}
       </div>
     </div>

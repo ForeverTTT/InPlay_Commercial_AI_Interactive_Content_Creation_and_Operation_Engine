@@ -77,7 +77,7 @@ export function FilmStrip({ done, total, small }: { done: number; total: number;
   return (
     <span aria-hidden className={clsx("flex items-center", small ? "gap-[3px]" : "gap-1")}>
       {Array.from({ length: n }).map((_, i) => (
-        <span key={i} className={clsx("border transition-colors duration-mid", small ? "h-2.5 w-1.5" : "h-[18px] flex-1",
+        <span key={i} className={clsx("rounded-[3px] border transition-colors duration-mid", small ? "h-2.5 w-1.5" : "h-[18px] flex-1",
           i < lit ? "border-gold bg-gold" : i === lit ? "border-gold" : "border-line2")} />
       ))}
     </span>
@@ -90,10 +90,10 @@ export function Checklist({ items, dense, inline }: { items: ReturnType<typeof c
       {items.map((it) => (
         <li key={it.label} className="flex items-center gap-2.5">
           {it.state === "done" ? <span className="w-3 text-center text-good">✓</span>
-            : it.state === "active" ? <span className="flex w-3 justify-center"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" /></span>
+            : it.state === "active" ? <span className="flex w-3 justify-center"><span className="fluid h-2.5 w-2.5 animate-pulse" /></span>
               : <span className="w-3 text-center text-t4">○</span>}
           <span className={it.state === "todo" ? "text-t3" : it.state === "done" ? "text-t2" : "text-t1"}>{it.label}</span>
-          {it.count && <span className="num text-goldtext">{it.count}</span>}
+          {it.count && <span className="num font-medium text-t1">{it.count}</span>}
         </li>
       ))}
     </ul>
@@ -113,8 +113,8 @@ function useTip() {
 function TipArrows({ step }: { step: (d: number) => void }) {
   return (
     <span className="flex shrink-0 gap-2">
-      <button type="button" aria-label="上一条" onClick={() => step(-1)} className="border border-line2 p-0.5 text-t2 hover:text-t1"><ChevronLeft size={14} /></button>
-      <button type="button" aria-label="下一条" onClick={() => step(1)} className="border border-line2 p-0.5 text-t2 hover:text-t1"><ChevronRight size={14} /></button>
+      <button type="button" aria-label="上一条" onClick={() => step(-1)} className="rounded-md border border-line p-0.5 text-t2 hover:text-t1"><ChevronLeft size={14} /></button>
+      <button type="button" aria-label="下一条" onClick={() => step(1)} className="rounded-md border border-line p-0.5 text-t2 hover:text-t1"><ChevronRight size={14} /></button>
     </span>
   );
 }
@@ -124,7 +124,7 @@ function TipCarousel({ compact }: { compact?: boolean }) {
   // 小卡片按内容排版（不撑满父容器，正文最多 3 行），页码一定在卡片里面；大面板撑满高度，让页码贴底
   return (
     <div className={clsx("flex flex-col", !compact && "h-full")}>
-      <p className="slate" style={{ letterSpacing: "0.2em" }}>BEHIND THE SCENES · 片场花絮</p>
+      <p className="slate">BEHIND THE SCENES · 片场花絮</p>
       <div key={i} className={clsx("mt-3 fade-in", !compact && "flex-1")} aria-live="polite">
         <p className={clsx("font-serif text-t1", compact ? "text-sm leading-6" : "text-base leading-7")}>{tip.title}</p>
         <p className={clsx("mt-2 text-t2", compact ? "line-clamp-3 text-xs leading-5" : "text-[13px] leading-6")} title={tip.body}>{tip.body}</p>
@@ -143,11 +143,11 @@ function WaitingStrip() {
   const { i, tip, step } = useTip();
   if (!w.job) return null;
   return (
-    <div className="grid w-full max-w-[1180px] grid-cols-[auto_minmax(0,1fr)_minmax(260px,340px)] items-center border border-line2 bg-bg1 fade-in"
+    <div className="grid w-full max-w-[1180px] grid-cols-[auto_minmax(0,1fr)_minmax(260px,340px)] items-center rounded-[22px] border border-[var(--glass-line)] bg-[var(--glass-solid)] shadow-[0_14px_40px_var(--shadow)] fade-in"
       style={{ boxShadow: "0 18px 50px var(--shadow)" }}>
       <div className="flex flex-col gap-1.5 border-r border-line px-6 py-4">
-        <span className="flex items-center gap-2 font-serif text-base text-t1" style={{ letterSpacing: "0.05em" }}>
-          <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />{TITLE[w.job.system] ?? w.label}
+        <span className="flex items-center gap-2 font-serif text-base text-t1">
+          <span aria-hidden className="fluid h-4 w-4 animate-pulse" />{TITLE[w.job.system] ?? w.label}
         </span>
         <span className="font-mono text-[11px] text-t3">{remainingText(w.remaining)}</span>
         {w.film && <FilmStrip small done={w.film.done} total={w.film.total} />}
@@ -155,7 +155,7 @@ function WaitingStrip() {
       <div className="px-6 py-4"><Checklist items={w.items} inline /></div>
       <div className="flex h-full items-center gap-3 border-l border-line px-5 py-3">
         <div key={i} className="min-w-0 flex-1 fade-in" aria-live="polite">
-          <p className="font-mono text-[10px] text-t4" style={{ letterSpacing: "0.16em" }}>片场花絮 · {tip.kind}</p>
+          <p className="font-mono text-[10px] text-t4">片场花絮 · {tip.kind}</p>
           <p className="mt-1 truncate font-serif text-[13px] text-t1" title={tip.body}>{tip.title}</p>
           <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-t2">{tip.body}</p>
         </div>
@@ -186,11 +186,11 @@ function RecentScenes() {
   if (!list.length) return null;
   return (
     <div className="mt-4 border-t border-line pt-3">
-      <p className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.16em" }}>刚刚写好</p>
+      <p className="font-mono text-[11px] text-t3">刚刚写好</p>
       <ul className="mt-1.5 flex flex-col gap-1 text-[13px] text-t2">
         {list.map(({ n, no }, i) => (
           <li key={n!.id} className={clsx("fade-in", i === list.length - 1 && list.length === 3 && "text-t3")}>
-            <span className="num mr-3 text-[11px] text-goldtext">SC.{String(no).padStart(2, "0")}</span>{n!.title}
+            <span className="num mr-3 text-[11px] text-t3">SC.{String(no).padStart(2, "0")}</span>{n!.title}
           </li>
         ))}
       </ul>
@@ -210,7 +210,7 @@ function WaitingPanel({ compact }: { compact: boolean }) {
   const take = w.film ? Math.min(w.film.done + 1, w.film.total) : null;
   if (compact) {
     return (
-      <div className="pointer-events-auto w-[320px] border border-line2 bg-bg1 p-4 fade-in" style={{ boxShadow: "0 18px 50px var(--shadow)" }}>
+      <div className="pointer-events-auto w-[320px] rounded-[22px] border border-[var(--glass-line)] bg-[var(--glass-solid)] shadow-[0_14px_40px_var(--shadow)] p-4 fade-in" style={{ boxShadow: "0 18px 50px var(--shadow)" }}>
         <div className="flex items-baseline justify-between">
           <span className="font-serif text-sm text-t1">{TITLE[sys] ?? w.label}</span>
           <span className="font-mono text-[11px] text-t3">{remainingText(w.remaining)}</span>
@@ -221,14 +221,14 @@ function WaitingPanel({ compact }: { compact: boolean }) {
     );
   }
   return (
-    <div className="pointer-events-auto grid w-[760px] max-w-[92vw] grid-cols-[1.15fr_1fr] border border-line2 bg-bg1 fade-in"
+    <div className="pointer-events-auto grid w-[760px] max-w-[92vw] grid-cols-[1.15fr_1fr] rounded-[22px] border border-[var(--glass-line)] bg-[var(--glass-solid)] shadow-[0_14px_40px_var(--shadow)] fade-in"
       style={{ boxShadow: "0 30px 80px var(--shadow)" }}>
       <div className="border-r border-line px-6 py-5">
         <div className="flex items-baseline justify-between">
-          <span className="font-mono text-[11px] text-goldtext" style={{ letterSpacing: "0.2em" }}>ON SET · 片场</span>
+          <span className="flex items-center gap-2.5 text-xs text-t3"><span aria-hidden className="fluid h-7 w-7" />ON SET · 片场</span>
           {take && <span className="slate">SCENE {String(take).padStart(2, "0")} · TAKE 1</span>}
         </div>
-        <p className="mt-2 font-serif text-xl text-t1" style={{ letterSpacing: "0.05em" }}>{TITLE[sys] ?? w.label}</p>
+        <p className="m-0 mt-3 text-xl font-semibold text-t1">{TITLE[sys] ?? w.label}</p>
         <p className="mt-1 font-mono text-xs text-t3">{[remainingText(w.remaining), HINT[sys]].filter(Boolean).join(" · ")}</p>
         <div className="mt-4"><Checklist items={w.items} /></div>
         {w.film && <div className="mt-4 flex"><FilmStrip done={w.film.done} total={w.film.total} /></div>}

@@ -1,5 +1,5 @@
 "use client";
-// 数据看板：单个作品（界面设计 8.2）。作品横幅 → 分页 → 片尾字幕式数字行 → 故事流向 → 结局图鉴 → 值得注意 → 趋势。
+// 数据看板：单个作品（界面设计 v4）。作品横幅面板（含分页）→ 关键数字 → 故事流向 → 结局图鉴 → 值得注意 → 趋势，每块是一个玻璃面板。
 // 筛选：版本（默认当前版本；"全部版本合计"只在概览里）、时间范围；每 3 秒轮询，页面不可见时暂停
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
@@ -35,11 +35,11 @@ function EdgeTrend({ storyId, edgeId, version, range }: { storyId: string; edgeI
 
 function Section({ kicker, title, aside, children, className }: { kicker: string; title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={clsx("border-b border-line pb-[52px] pt-16", className)}>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
-        <div className="flex flex-col gap-3">
+    <section className={clsx("panel mt-[18px] px-6 pb-6 pt-[22px]", className)}>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-col gap-1">
           <span className="kicker">{kicker}</span>
-          <h2 className="m-0 font-serif text-[30px] text-t1" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>{title}</h2>
+          <h2 className="m-0 text-[19px] font-semibold text-t1">{title}</h2>
         </div>
         {aside}
       </div>
@@ -92,14 +92,14 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
 
   if (detail.isError) {
     const nf = detail.error instanceof ApiError && detail.error.status === 404;
-    return <EmptyState title={nf ? "找不到这个故事" : "连接不太顺畅，再试一次"} className="py-32"><Link href="/dashboard" className="text-sm text-goldtext">返回数据看板</Link></EmptyState>;
+    return <EmptyState title={nf ? "找不到这个故事" : "连接不太顺畅，再试一次"} className="py-32"><Link href="/dashboard" className="text-sm font-medium text-teal">返回数据看板</Link></EmptyState>;
   }
-  if (!detail.data) return <div className="px-16 pt-10"><Skeleton className="h-[320px]" /></div>;
+  if (!detail.data) return <div className="px-[30px] pt-[26px]"><Skeleton className="h-[200px] !rounded-[22px]" /></div>;
   const d = detail.data;
   if (!d.current_version)
     return (
       <EmptyState title="这个故事还没有发布" className="py-32">
-        <Link href={`/studio/${storyId}`} className="text-sm text-goldtext hover:text-goldhi">回到故事工坊</Link>
+        <Link href={`/studio/${storyId}`} className="text-sm font-medium text-teal hover:text-t1">回到故事工坊</Link>
       </EmptyState>
     );
 
@@ -124,51 +124,47 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
   const toMap = (kind: "node" | "edge", id: string) => router.push(`/studio/${storyId}?view=data&focus=${kind}:${id}`);
 
   return (
-    <div>
-      {/* —— 作品横幅 —— */}
-      <header className="relative h-[320px] overflow-hidden border-b border-line">
-        <div className="absolute bottom-0 left-[42%] right-0 top-0"
-          style={{ maskImage: "linear-gradient(to right, transparent, #000 28%)", WebkitMaskImage: "linear-gradient(to right, transparent, #000 28%)" }}>
-          <Photo src={cv.cover_url} className="absolute inset-0" position="50% 28%" />
-        </div>
-        <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(to right, rgb(var(--scrim-rgb)) 0%, rgb(var(--scrim-rgb)) 40%, rgba(var(--scrim-rgb),0.6) 58%, rgba(var(--scrim-rgb),0.15) 100%)" }} />
-        <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(var(--scrim-rgb),0) 40%, rgba(var(--scrim-rgb),0.92) 100%)" }} />
-        <span className="slate absolute right-16 top-6">REEL {String(cv.version_no).padStart(2, "0")} · V{cv.version_no} · {range === "all" ? "ALL TIME" : range === "today" ? "TODAY" : `${range.replace("d", "")} DAYS`}</span>
-        <div className="absolute bottom-11 left-16 right-16 flex flex-wrap items-end justify-between gap-8">
-          <div className="flex min-w-0 flex-col gap-3.5">
-            <p className="m-0 font-display text-[11px] text-t3" style={{ fontWeight: 600, letterSpacing: "0.4em" }}>
-              <Link href="/dashboard" className="hover:text-t1">ANALYTICS</Link> <span aria-hidden>/</span> <Link href="/dashboard" className="hover:text-t1">全部作品</Link> <span aria-hidden>/</span> <span className="text-goldtext">本作</span>
-            </p>
-            <h1 className="m-0 truncate font-serif text-[58px] text-t1" style={{ fontWeight: 900, letterSpacing: "0.05em" }}>{title}</h1>
-            <p className="m-0 flex flex-wrap gap-x-[22px] gap-y-2 font-mono text-xs text-t3" style={{ letterSpacing: "0.1em" }}>
-              <span>第 {cv.version_no} 版 · {VIS[d.visibility] ?? ""}</span>
-              <span>{cv.published_at.slice(0, 10)} 发布</span>
-              {sceneCount > 0 && <span>{sceneCount} 个场景 · {endingCount} 个结局</span>}
-            </p>
+    <div className="flex flex-col gap-[18px] px-[30px] pb-10 pt-[26px]">
+      {/* —— 面包屑 —— */}
+      <div className="flex items-center justify-between gap-4">
+        <p className="m-0 text-[13px] text-t3">
+          <Link href="/dashboard" className="hover:text-t1">ANALYTICS</Link> / <Link href="/dashboard" className="hover:text-t1">全部作品</Link> / <b className="font-medium text-t1">本作</b>
+        </p>
+        <span className="slate">REEL {String(cv.version_no).padStart(2, "0")} · V{cv.version_no} · {range === "all" ? "ALL TIME" : range === "today" ? "TODAY" : `${range.replace("d", "")} DAYS`}</span>
+      </div>
+      {/* —— 作品横幅：封面缩略图 + 片名 + 筛选和操作；下面是分页 —— */}
+      <header className="panel flex flex-col gap-4 px-6 pb-0 pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <div className="flex min-w-0 items-center gap-[18px]">
+            <Photo src={cv.cover_url} alt={`${title}封面`} className="h-[72px] w-24 shrink-0 rounded-2xl" position="50% 28%" />
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <h1 className="m-0 truncate text-[26px] font-semibold text-t1">{title}</h1>
+              <p className="m-0 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-t3">
+                <span>第 {cv.version_no} 版 · {VIS[d.visibility] ?? ""}</span>
+                <span>{cv.published_at.slice(0, 10)} 发布</span>
+                {sceneCount > 0 && <span>{sceneCount} 个场景 · {endingCount} 个结局</span>}
+              </p>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div role="group" aria-label="时间范围" className="glass-flat flex overflow-hidden">
-              {RANGES.map((r, i) => (
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="group" aria-label="时间范围" className="seg">
+              {RANGES.map((r) => (
                 <button key={r.value} type="button" aria-pressed={range === r.value} onClick={() => set({ range: r.value })}
-                  className={clsx("h-[42px] px-3.5 font-mono text-xs transition-colors", i > 0 && "border-l border-line", range === r.value ? "text-t1" : "text-t3 hover:text-t1")}
-                  style={range === r.value ? { boxShadow: "inset 0 -2px 0 var(--gold)" } : undefined}>
+                  className={range === r.value ? "" : "hover:text-t1"}>
                   {r.label}
                 </button>
               ))}
             </div>
             <Dropdown variant="glass" prefix="版本" ariaLabel="版本" value={versionParam ?? cv.id}
               onChange={(v) => set({ version: v === cv.id ? null : v })} options={vOpts} />
-            <Link href={`/studio/${storyId}`} className="btn-glass h-11 px-[18px] text-[13px] !tracking-normal">在工坊打开</Link>
-            <button type="button" onClick={share} className="btn-gold h-11 px-5 !gap-2 text-[13px] !font-sans" style={{ fontWeight: 500, letterSpacing: "0.12em" }}>
+            <Link href={`/studio/${storyId}`} className="btn-glass h-[34px] px-3 text-[13px]">在工坊打开</Link>
+            <button type="button" onClick={share} className="btn-gold h-[34px] px-3.5 text-[13px]">
               {copied ? "已复制" : "复制分享链接"}
             </button>
           </div>
         </div>
-      </header>
-
-      {/* —— 分页 —— */}
-      <div className="flex items-center justify-between gap-6 border-b border-line px-16">
-        <div role="tablist" aria-label="分页" className="flex gap-10">
+        {/* —— 分页 —— */}
+        <div role="tablist" aria-label="分页" className="flex gap-7 border-t border-line">
           {([["overview", "概览"], ["edges", "选择流量"], ["nodes", "场景"], ...(hasKnowledge ? [["training", "培训报告"]] : []),
             ["paths", "路线 · 下一期"], ["compare", "版本对比 · 下一期"]] as [Tab, string][]).map(([v, label]) => {
             const disabled = v === "paths" || v === "compare";
@@ -176,23 +172,22 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
             return (
               <button key={v} type="button" role="tab" aria-selected={on} aria-disabled={disabled} disabled={disabled}
                 onClick={() => { set({ tab: v === "overview" ? null : v, focus: null }); setHl(null); setExpanded(null); }}
-                className={clsx("relative h-[58px] text-sm transition-colors", on ? "text-t1" : disabled ? "text-t4" : "text-t3 hover:text-t1")}
-                style={{ letterSpacing: "0.2em", fontWeight: 400 }}>
+                className={clsx("relative h-12 text-sm transition-colors", on ? "font-medium text-t1" : disabled ? "text-t4" : "text-t2 hover:text-t1")}>
                 {label}
-                {on && <span aria-hidden className="absolute inset-x-0 -bottom-px h-px bg-gold" />}
+                {on && <span aria-hidden className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-gold" />}
               </button>
             );
           })}
         </div>
-      </div>
+      </header>
 
-      <main className="px-16 pb-24">
-        {tab === "training" ? <TrainingReport storyId={storyId} title={title} version={mapVersion} range={range} map={map.data} /> : noPlays ? <div className="py-20"><NoPlays storyId={storyId} /></div> : (
+      <main>
+        {tab === "training" ? <TrainingReport storyId={storyId} title={title} version={mapVersion} range={range} map={map.data} /> : noPlays ? <div className="panel py-16"><NoPlays storyId={storyId} /></div> : (
           <>
             {tab === "overview" && (
-              !s || !map.data ? <Skeleton className="mt-10 h-40" /> : (
+              !s || !map.data ? <Skeleton className="h-40 !rounded-[22px]" /> : (
                 <>
-                  <section aria-label="关键数字" className="grid border-b border-line" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+                  <section aria-label="关键数字" className="panel grid overflow-hidden" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
                     <Ledger first label="PLAYS · 游玩" value={int(s.plays)}
                       sub={<><Delta v={delta(s.plays, s.prev_plays)} />{rangeLong ? `比${rangeLong} · ` : ""}进行中 {s.playing} 局</>} />
                     <Ledger label="COMPLETION · 完成率" value={s.completion_rate === null ? "—" : Math.round(s.completion_rate * 100)} unit={s.completion_rate === null ? undefined : "%"}
@@ -206,13 +201,13 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
 
                   <Section kicker="THE STORY FLOW" title="故事流向"
                     aside={
-                      <div className="flex items-center gap-3 font-mono text-[11px] text-t3" style={{ letterSpacing: "0.1em" }}>
+                      <div className="flex items-center gap-3 text-xs text-t3">
                         <span>LOW</span>
-                        <span aria-hidden className="flex h-1 w-40">{[0, 1, 2, 3].map((i) => <span key={i} className="flex-1" style={{ background: `var(--data-${i})` }} />)}</span>
+                        <span aria-hidden className="flex h-1.5 w-40 overflow-hidden rounded-full">{[0, 1, 2, 3].map((i) => <span key={i} className="flex-1" style={{ background: `var(--data-${i})` }} />)}</span>
                         <span>HIGH</span>
                       </div>
                     }>
-                    <p className="-mt-5 mb-8 text-sm text-t3">线越粗，走这条选择的玩家越多；颜色是它在同一个分岔点里被选中的占比。点一条线，在工坊的地图上打开。</p>
+                    <p className="-mt-2 mb-5 text-[13px] text-t3">线越粗，走这条选择的玩家越多；颜色是它在同一个分岔点里被选中的占比。点一条线，在工坊的地图上打开。</p>
                     <StoryFlow data={map.data} onEdge={(id) => toMap("edge", id)} onNode={(id) => toMap("node", id)} />
                   </Section>
 
@@ -220,10 +215,10 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
                   <Notes storyId={storyId} edges={edges.data} nodes={nodes.data} map={map.data} />
 
                   <Section kicker={range === "all" ? "ALL TIME" : `THE LAST ${range === "today" ? 7 : range.replace("d", "")} DAYS`}
-                    title={range === "all" ? "全部时间" : `近 ${range === "today" ? 7 : range.replace("d", "")} 天`} className="border-b-0"
+                    title={range === "all" ? "全部时间" : `近 ${range === "today" ? 7 : range.replace("d", "")} 天`}
                     aside={
-                      <div className="flex gap-6 font-mono text-[11px] text-t3" style={{ letterSpacing: "0.08em" }}>
-                        <span className="flex items-center gap-2"><span aria-hidden className="h-0.5 w-[18px] bg-teal" />每天游玩</span>
+                      <div className="flex gap-6 text-xs text-t3">
+                        <span className="flex items-center gap-2"><span aria-hidden className="h-0.5 w-[18px] rounded-full bg-teal" />每天游玩</span>
                         <span className="flex items-center gap-2"><span aria-hidden className="w-[18px] border-t border-dashed border-gold" />完成率</span>
                       </div>
                     }>
@@ -234,14 +229,14 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
             )}
 
             {tab === "edges" && (
-              <div className="space-y-8 pt-10">
-                {map.data && <StoryFlow compact data={map.data} highlight={hl} onEdge={(id) => { setHl({ kind: "edge", id }); setExpanded(id); }} />}
-                <div className="flex items-center gap-4 text-sm">
-                  <span className="tag">起点</span>
+              <div className="space-y-[18px]">
+                {map.data && <div className="panel p-5"><StoryFlow compact data={map.data} highlight={hl} onEdge={(id) => { setHl({ kind: "edge", id }); setExpanded(id); }} /></div>}
+                <div className="flex items-center gap-3 text-sm">
+                  <span className="text-xs text-t3">起点</span>
                   <Dropdown ariaLabel="按起点筛选" value={fromNode} onChange={setFromNode} options={fromOptions} className="min-w-[180px]" />
-                  <span className="ml-auto font-mono text-[11px] text-t3">点击表头排序 · 点击一行展开每日趋势</span>
+                  <span className="ml-auto text-xs text-t3">点击表头排序 · 点击一行展开每日趋势</span>
                 </div>
-                {!edges.data ? <Skeleton className="h-64" /> : (
+                {!edges.data ? <Skeleton className="h-64 !rounded-[22px]" /> : (
                   <DataTable<EdgeRow> rows={edgeRows} rowKey={(e) => e.edge_id} initialSort={{ key: "choices", dir: -1 }}
                     onHover={(e) => setHl(e ? { kind: "edge", id: e.edge_id } : null)}
                     onClick={(e) => { setHl({ kind: "edge", id: e.edge_id }); setExpanded((x) => (x === e.edge_id ? null : e.edge_id)); }}
@@ -249,7 +244,7 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
                     renderExpanded={(e) => <EdgeTrend storyId={storyId} edgeId={e.edge_id} version={mapVersion} range={range} />}
                     cols={[
                       { key: "path", label: "起点 → 选项 → 终点", width: "30%", sort: (e) => e.from_title ?? "", render: (e) => (
-                        <span className="text-t2"><span className="font-serif text-t1" style={{ fontWeight: 600 }}>{e.from_title}</span> → <span className="text-goldtext">{e.label}</span> → {e.to_title}</span>
+                        <span className="text-t2"><span className="font-medium text-t1">{e.from_title}</span> → <span className="font-medium text-teal">{e.label}</span> → {e.to_title}</span>
                       ) },
                       { key: "choices", label: "选择次数", align: "right", sort: (e) => e.choices, render: (e) => int(e.choices) },
                       { key: "share", label: "起点内占比", align: "right", width: "13%", sort: (e) => e.share_in_node, render: (e) => <>{pct(e.share_in_node)}<InlineBar v={e.share_in_node} /></> },
@@ -264,14 +259,14 @@ export function StoryDashboard({ storyId }: { storyId: string }) {
             )}
 
             {tab === "nodes" && (
-              <div className="space-y-8 pt-10">
-                {map.data && <StoryFlow compact data={map.data} highlight={hl} onNode={(id) => setHl({ kind: "node", id })} />}
-                {!nodes.data ? <Skeleton className="h-64" /> : (
+              <div className="space-y-[18px]">
+                {map.data && <div className="panel p-5"><StoryFlow compact data={map.data} highlight={hl} onNode={(id) => setHl({ kind: "node", id })} /></div>}
+                {!nodes.data ? <Skeleton className="h-64 !rounded-[22px]" /> : (
                   <DataTable<NodeRow> rows={nodes.data} rowKey={(n) => n.node_id} initialSort={{ key: "reaches", dir: -1 }}
                     onHover={(n) => setHl(n ? { kind: "node", id: n.node_id } : null)} onClick={(n) => setHl({ kind: "node", id: n.node_id })}
                     cols={[
                       { key: "title", label: "场景", width: "26%", sort: (n) => n.title, render: (n) => (
-                        <span className="flex items-center gap-2"><span className="font-serif text-t1" style={{ fontWeight: 600 }}>{n.title}</span>{n.is_ending && <span className="font-mono text-[10px] text-t3">ENDING</span>}</span>
+                        <span className="flex items-center gap-2"><span className="font-medium text-t1">{n.title}</span>{n.is_ending && <span className="rounded-full bg-sunk px-1.5 text-[10px] text-t3">ENDING</span>}</span>
                       ) },
                       { key: "reaches", label: "到达次数", align: "right", sort: (n) => n.reaches, render: (n) => int(n.reaches) },
                       { key: "players", label: "到达人数", align: "right", sort: (n) => n.players, render: (n) => int(n.players) },
@@ -297,7 +292,7 @@ function Sources({ s }: { s: Summary }) {
   const total = s.sources.community + s.sources.link + s.sources.direct;
   if (!total) return <>—</>;
   const p = (v: number) => `${Math.round((v / total) * 100)}%`;
-  return <span className="whitespace-nowrap" style={{ letterSpacing: "0.02em" }}>社区 {p(s.sources.community)} · 分享 {p(s.sources.link)} · 直接 {p(s.sources.direct)}</span>;
+  return <span className="whitespace-nowrap">社区 {p(s.sources.community)} · 分享 {p(s.sources.link)} · 直接 {p(s.sources.direct)}</span>;
 }
 
 function worst(rows?: NodeRow[]) {
@@ -308,7 +303,7 @@ function WorstNode({ rows }: { rows?: NodeRow[] }) {
   return w ? <>最多在「{w.title}」</> : <>还没有明显的流失点</>;
 }
 
-/** 结局图鉴：场景图 + 类型标签 + 宋体结局名 + Cinzel 占比 + 发光进度线 */
+/** 结局图鉴：场景图 + 类型标签 + 结局名 + 占比 + 进度条 */
 function Endings({ summary, map }: { summary: Summary; map: MapData }) {
   const total = summary.endings.reduce((a, e) => a + e.count, 0);
   const g = map.graph as any;
@@ -317,28 +312,27 @@ function Endings({ summary, map }: { summary: Summary; map: MapData }) {
     const e = summary.endings.find((x) => x.node_id === n.id);
     return { n, count: e?.count ?? 0, ms: e?.avg_duration_ms ?? null, k: e?.avg_nodes ?? null };
   }).sort((a, b) => b.count - a.count);
-  const tone = (t?: string | null) => (t === "good" ? { c: "var(--moss)", txt: "text-good", label: "GOOD · 好结局" } : t === "bad" ? { c: "var(--ember)", txt: "text-bad", label: "BAD · 坏结局" } : { c: "var(--text-3)", txt: "text-t2", label: "OPEN · 中性结局" });
+  const tone = (t?: string | null) => (t === "good" ? { c: "var(--good)", txt: "text-good", label: "GOOD · 好结局" } : t === "bad" ? { c: "var(--bad)", txt: "text-bad", label: "BAD · 坏结局" } : { c: "var(--teal)", txt: "text-t2", label: "OPEN · 中性结局" });
   return (
     <Section kicker="THE ENDINGS" title="结局图鉴"
-      aside={<span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.08em" }}>已完成的 {int(total)} 局里，各结局的占比</span>}>
-      <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+      aside={<span className="text-xs text-t3">已完成的 {int(total)} 局里，各结局的占比</span>}>
+      <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
         {rows.map(({ n, count, ms, k }) => {
           const t = tone(n.ending_type);
           const share = total ? count / total : null;
           return (
-            <article key={n.id} className="relative flex flex-col overflow-hidden bg-bg1" style={{ boxShadow: "0 0 0 1px var(--line), 0 24px 60px var(--shadow)" }}>
-              <div className="relative h-[150px]">
+            <article key={n.id} className="inset relative flex flex-col overflow-hidden !p-2">
+              <div className="relative h-[130px] overflow-hidden rounded-xl">
                 <Photo src={n.image_url} className="absolute inset-0" grayscale={n.ending_type === "bad"} position="50% 40%" />
-                <span className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(var(--scrim-rgb),0) 40%, var(--bg-1) 100%)" }} />
-                <span className={clsx("glass-flat absolute left-6 top-[18px] px-2 py-0.5 font-mono text-[10px]", t.txt)} style={{ letterSpacing: "0.2em" }}>{t.label}</span>
+                <span className={clsx("absolute left-2.5 top-2.5 rounded-full bg-[rgba(255,255,255,0.88)] px-2 py-0.5 text-[10px] font-semibold", t.txt)}>{t.label}</span>
               </div>
-              <div className="flex flex-col gap-3 px-[26px] pb-[26px] pt-1">
-                <h3 className="m-0 truncate font-serif text-[22px] text-t1" style={{ fontWeight: 900, letterSpacing: "0.04em" }}>{n.title}</h3>
-                <span className="font-display text-[60px] leading-none text-t1" style={{ fontWeight: 600 }}>
-                  {share === null ? "—" : Math.round(share * 100)}{share !== null && <span className="text-[30px]">%</span>}
+              <div className="flex flex-col gap-2 px-2 pb-2 pt-3">
+                <h3 className="m-0 truncate text-[15px] font-semibold text-t1">{n.title}</h3>
+                <span className="num text-[34px] font-medium leading-none text-t1" style={{ letterSpacing: "-0.03em" }}>
+                  {share === null ? "—" : Math.round(share * 100)}{share !== null && <span className="text-lg">%</span>}
                 </span>
-                <span aria-hidden className="h-px bg-line2"><span className="block h-full" style={{ width: `${Math.round((share ?? 0) * 100)}%`, background: t.c, boxShadow: `0 0 8px ${t.c}` }} /></span>
-                <span className="font-mono text-[11px] text-t3">
+                <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-sunk"><span className="block h-full rounded-full" style={{ width: `${Math.round((share ?? 0) * 100)}%`, background: t.c, opacity: 0.75 }} /></span>
+                <span className="text-xs text-t3">
                   {count ? `平均 ${duration(ms)} 到达 · 经过 ${k === null ? "—" : k.toFixed(1)} 个场景 · ${int(count)} 局` : "还没有人走到这里"}
                 </span>
               </div>
@@ -376,13 +370,13 @@ function Notes({ storyId, edges, nodes, map }: { storyId: string; edges?: EdgeRo
   const hTotal = hardest ? hardest.rows.reduce((a, r) => a + r.choices, 0) : 0;
   return (
     <Section kicker="DIRECTOR'S NOTES" title="值得注意">
-      <div className="grid gap-14" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))" }}>
-        <article className="flex flex-col gap-4 border-t border-gold pt-[22px]">
-          <span className="font-mono text-[11px] text-goldtext" style={{ letterSpacing: "0.2em" }}>NOTE 01 · 最难抉择的选择</span>
+      <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
+        <article className="inset flex flex-col gap-3 px-[18px] py-4">
+          <span className="flex items-center gap-1.5 text-xs text-t3"><span aria-hidden className="h-2 w-2 rounded-full bg-teal" />NOTE 01 · 最难抉择的选择</span>
           {hardest ? (
             <>
-              <h3 className="m-0 text-balance font-serif text-xl leading-[1.55] text-t1" style={{ fontWeight: 700 }}>在「{hardest.rows[0].from_title}」，玩家几乎平分成{ZH_COUNT[hardest.rows.length] ?? ` ${hardest.rows.length} `}路</h3>
-              <span aria-hidden className="flex h-1 gap-0.5">
+              <h3 className="m-0 text-balance text-base font-semibold leading-[1.55] text-t1">在「{hardest.rows[0].from_title}」，玩家几乎平分成{ZH_COUNT[hardest.rows.length] ?? ` ${hardest.rows.length} `}路</h3>
+              <span aria-hidden className="flex h-1.5 gap-0.5 overflow-hidden rounded-full">
                 {hardest.rows.map((r) => <span key={r.edge_id} style={{ width: `${(r.choices / hTotal) * 100}%`, background: dataColor(r.choices / hTotal) }} />)}
               </span>
               <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm text-t2">
@@ -393,23 +387,23 @@ function Notes({ storyId, edges, nodes, map }: { storyId: string; edges?: EdgeRo
             </>
           ) : empty}
         </article>
-        <article className="flex flex-col gap-4 border-t border-ember pt-[22px]">
-          <span className="font-mono text-[11px] text-bad" style={{ letterSpacing: "0.2em" }}>NOTE 02 · 最多人离开的地方</span>
+        <article className="inset flex flex-col gap-3 px-[18px] py-4">
+          <span className="flex items-center gap-1.5 text-xs text-t3"><span aria-hidden className="h-2 w-2 rounded-full bg-bad" />NOTE 02 · 最多人离开的地方</span>
           {w ? (
             <>
-              <h3 className="m-0 text-balance font-serif text-xl leading-[1.55] text-t1" style={{ fontWeight: 700 }}>「{w.title}」流失 {pct(w.drop_rate)}</h3>
+              <h3 className="m-0 text-balance text-base font-semibold leading-[1.55] text-t1">「{w.title}」流失 {pct(w.drop_rate)}</h3>
               <p className="m-0 text-sm leading-[1.85] text-t2">
                 这一幕的停留中位数是 {seconds(w.dwell_median_ms)}{avgDwell ? `，全篇平均 ${seconds(avgDwell)}` : ""}。可以看看对白是不是太长，或者几个选项是不是很难分辨。
               </p>
-              <Link href={`/studio/${storyId}?focus=node:${w.node_id}`} className="font-mono text-[11px] text-goldtext" style={{ letterSpacing: "0.2em" }}>在地图上定位 ›</Link>
+              <Link href={`/studio/${storyId}?focus=node:${w.node_id}`} className="text-xs font-medium text-teal">在地图上定位 ›</Link>
             </>
           ) : empty}
         </article>
-        <article className="flex flex-col gap-4 border-t border-teal pt-[22px]">
-          <span className="font-mono text-[11px] text-teal" style={{ letterSpacing: "0.2em" }}>NOTE 03 · 最常走的路线</span>
+        <article className="inset flex flex-col gap-3 px-[18px] py-4">
+          <span className="flex items-center gap-1.5 text-xs text-t3"><span aria-hidden className="h-2 w-2 rounded-full bg-good" />NOTE 03 · 最常走的路线</span>
           {route && route.sessions > 0 ? (
             <>
-              <h3 className="m-0 text-balance font-serif text-xl leading-[1.55] text-t1" style={{ fontWeight: 700 }}>
+              <h3 className="m-0 text-balance text-base font-semibold leading-[1.55] text-t1">
                 {pct(route.share)} 的玩家沿这条路走到「{routeEnd?.title ?? title(route.path.at(-1)!)}」
               </h3>
               <ol className="m-0 flex list-none flex-wrap gap-x-1 gap-y-1.5 p-0 text-[13px] text-t2">

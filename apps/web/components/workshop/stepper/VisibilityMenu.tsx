@@ -71,7 +71,7 @@ export function VisibilityMenu() {
           <MoreHorizontal size={18} strokeWidth={1.5} />
         </Menu.Trigger>
         <Menu.Portal>
-          <Menu.Content align="end" sideOffset={8} className="z-[60] min-w-[220px] border border-line bg-bg1 py-1 fade-in">
+          <Menu.Content align="end" sideOffset={8} className="z-[60] min-w-[220px] rounded-[14px] border border-[var(--glass-line)] bg-[var(--glass-solid)] shadow-[0_10px_30px_var(--shadow)] py-1 fade-in">
             <Menu.Label className="tag px-4 pb-1 pt-2">可见性{published ? "" : "（发布后可设置）"}</Menu.Label>
             {([["public", "公开到社区"], ["unlisted", "不公开（只能通过链接）"], ["delisted", "下架"]] as const).map(([v, label]) => (
               <Menu.Item key={v} disabled={!published} className={clsx(item, v === "delisted" && "data-[highlighted]:text-ember")}

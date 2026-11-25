@@ -1,5 +1,5 @@
 "use client";
-// 全部作品（片单，界面设计 8.1）和"我玩过的"（海报网格，"已解锁 2 / 3 个结局"）
+// 全部作品（界面设计 v4：四个统计卡片 + 作品列表面板）和"我玩过的"（卡片网格，"已解锁 2 / 3 个结局"）
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import Link from "next/link";
@@ -33,12 +33,11 @@ function Tabs({ tab }: { tab: "works" | "plays" }) {
   const router = useRouter();
   const item = (v: "works" | "plays", label: string) => (
     <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => router.replace(v === "works" ? "/dashboard" : "/dashboard?tab=plays")}
-      className={clsx("relative py-1.5 text-[13px] transition-colors", tab === v ? "text-t1" : "text-t3 hover:text-t1")} style={{ letterSpacing: "0.22em", fontWeight: 400 }}>
+      className={tab === v ? "" : "hover:text-t1"}>
       {label}
-      {tab === v && <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gold" />}
     </button>
   );
-  return <div role="tablist" aria-label="看板" className="mt-1 flex gap-8">{item("works", "我的作品")}{item("plays", "我玩过的")}</div>;
+  return <div role="tablist" aria-label="看板" className="seg">{item("works", "我的作品")}{item("plays", "我玩过的")}</div>;
 }
 
 export function DashboardHome() {
@@ -49,12 +48,11 @@ export function DashboardHome() {
 function Header({ tab, title, kicker, action }: { tab: "works" | "plays"; title: string; kicker: string; action?: React.ReactNode }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-6">
-      <div className="flex flex-col gap-4">
-        <span className="kicker" style={{ fontSize: 12 }}>{kicker}</span>
-        <h1 className="m-0 font-serif text-[56px] leading-none text-t1" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>{title}</h1>
-        <Tabs tab={tab} />
+      <div className="flex flex-col gap-1.5">
+        <span className="kicker">{kicker}</span>
+        <h1 className="m-0 text-[30px] font-semibold leading-tight text-t1">{title}</h1>
       </div>
-      {action}
+      <div className="flex items-center gap-2.5"><Tabs tab={tab} />{action}</div>
     </header>
   );
 }
@@ -71,7 +69,6 @@ export function WorksOverview() {
   const works = ov.data?.works ?? [];
   const drafts = (mine.data ?? []).filter((s) => !s.published);
   const loading = ov.isLoading || mine.isLoading;
-  const heroCover = works[0]?.cover_url ?? null;
 
   async function doDelete() {
     if (!del) return;
@@ -88,62 +85,50 @@ export function WorksOverview() {
   }
 
   return (
-    <div className="relative">
-      {heroCover && (
-        <div aria-hidden className="absolute right-0 top-0 h-[440px] w-[64%] overflow-hidden">
-          <Photo src={heroCover} className="absolute inset-0" position="50% 30%" />
-          <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgb(var(--scrim-rgb)) 0%, rgba(var(--scrim-rgb),0.55) 40%, rgba(var(--scrim-rgb),0.35) 100%)" }} />
-          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(var(--scrim-rgb),0.6) 0%, rgba(var(--scrim-rgb),0) 30%, rgb(var(--scrim-rgb)) 100%)" }} />
-        </div>
+    <main className="relative flex flex-col gap-[18px] px-[30px] pb-10 pt-[26px]">
+      <Header tab="works" kicker="THE FILMOGRAPHY" title="我的作品"
+        action={<Link href="/#create" className="btn-gold h-10 px-4"><span className="text-sm">写一个新故事</span><span className="kbd">NEW</span></Link>} />
+
+      {loading && <Skeleton className="h-28 !rounded-[22px]" />}
+      {!loading && !works.length && !drafts.length && (
+        <EmptyState title="你还没有讲过故事">
+          <Link href="/#create" className="text-sm font-medium text-teal hover:text-t1">回到首页，从一句话开始</Link>
+        </EmptyState>
       )}
-      <main className="relative mx-auto max-w-[1440px] px-16 pb-24 pt-[72px]">
-        <Header tab="works" kicker="THE FILMOGRAPHY" title="我的作品"
-          action={<Link href="/#create" className="btn-gold h-[54px] px-[26px]"><span className="text-base">写一个新故事</span>
-            <span className="font-display text-[10px]" style={{ fontWeight: 700, letterSpacing: "0.3em", opacity: 0.6 }}>NEW</span></Link>} />
 
-        {loading && <Skeleton className="mt-12 h-28" />}
-        {!loading && !works.length && !drafts.length && (
-          <EmptyState title="你还没有讲过故事" className="mt-12">
-            <Link href="/#create" className="text-sm text-goldtext hover:text-goldhi">回到首页，从一句话开始</Link>
-          </EmptyState>
-        )}
+      {!loading && (works.length > 0 || drafts.length > 0) && (
+        <>
+          <section aria-label="合计" className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+            {[
+              { k: "PLAYS", v: int(ov.data?.totals.plays), u: "次游玩" },
+              { k: "AUDIENCE", v: int(ov.data?.totals.players), u: "位玩家" },
+              { k: "COMPLETION", v: pct(ov.data?.totals.completion_rate), u: "平均完成率" },
+              { k: "TITLES", v: String(works.length), u: `部公开 · ${drafts.length} 部草稿` },
+            ].map((x) => (
+              <div key={x.k} className="panel flex flex-col gap-1 px-[22px] py-5">
+                <span className="kicker">{x.k}</span>
+                <span className="num mt-1.5 text-[34px] font-medium leading-none text-t1" style={{ letterSpacing: "-0.03em" }}>{x.v}</span>
+                <span className="text-xs text-t3">{x.u}</span>
+              </div>
+            ))}
+          </section>
 
-        {!loading && (works.length > 0 || drafts.length > 0) && (
-          <>
-            <section aria-label="合计" className="glass mt-12 grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", boxShadow: "inset 0 1px 0 var(--glass-hi), 0 24px 60px var(--shadow)" }}>
-              {[
-                { k: "PLAYS", v: int(ov.data?.totals.plays), u: "次游玩" },
-                { k: "AUDIENCE", v: int(ov.data?.totals.players), u: "位玩家" },
-                { k: "COMPLETION", v: pct(ov.data?.totals.completion_rate), u: "平均完成率" },
-                { k: "TITLES", v: String(works.length), u: `部公开 · ${drafts.length} 部草稿` },
-              ].map((x, i) => (
-                <div key={x.k} className={clsx("flex flex-col gap-2 px-8 py-[30px]", i > 0 && "border-l border-line")}>
-                  <span className="font-display text-[11px] text-t3" style={{ fontWeight: 600, letterSpacing: "0.4em" }}>{x.k}</span>
-                  <span className="flex items-baseline gap-3">
-                    <span className="font-display text-[52px] leading-none text-t1" style={{ fontWeight: 600 }}>{x.v}</span>
-                    <span className="text-[13px] text-t3">{x.u}</span>
-                  </span>
-                </div>
-              ))}
-            </section>
-
-            <ol className="m-0 mt-6 list-none p-0">
-              {works.map((w, i) => <WorkRow key={w.story_id} w={w} s={byId[w.story_id]} first={i === 0} />)}
-              {drafts.map((d, i) => <DraftRow key={d.id} d={d} n={works.length + i + 1} onDelete={() => setDel(d)} />)}
-            </ol>
-          </>
-        )}
-      </main>
+          <ol className="panel m-0 list-none py-1.5 pl-0 pr-0">
+            {works.map((w) => <WorkRow key={w.story_id} w={w} s={byId[w.story_id]} />)}
+            {drafts.map((d, i) => <DraftRow key={d.id} d={d} n={works.length + i + 1} onDelete={() => setDel(d)} />)}
+          </ol>
+        </>
+      )}
       <ConfirmDialog open={!!del} onClose={() => { setDel(null); setErr(null); }} title="删除草稿" danger confirmText="删除" busy={busy} onConfirm={doDelete}
         message={err ?? `「${del?.title || "未命名的故事"}」会被删除，无法恢复。`} />
-    </div>
+    </main>
   );
 }
 
-const ROW = "grid items-center gap-10 border-b border-line py-8";
-const ROW_COLS = { gridTemplateColumns: "96px minmax(260px,1.4fr) minmax(360px,1.6fr) 200px auto" };
+const ROW = "grid items-center gap-[18px] border-b border-line px-[22px] py-[18px] last:border-b-0";
+const ROW_COLS = { gridTemplateColumns: "88px minmax(220px,1.5fr) minmax(280px,1.8fr) 150px 130px" };
 
-function WorkRow({ w, s, first }: { w: Work; s?: MyStory; first: boolean }) {
+function WorkRow({ w, s }: { w: Work; s?: MyStory }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     const link = `${window.location.origin}/play/${w.story_id}?src=link`;
@@ -154,16 +139,16 @@ function WorkRow({ w, s, first }: { w: Work; s?: MyStory; first: boolean }) {
     w.last_played_at ? `最近一局 ${timeAgo(w.last_played_at)}` : "还没有人玩过"].filter(Boolean).join(" · ");
   return (
     <li className={ROW} style={ROW_COLS}>
-      <Photo src={w.cover_url} className="h-36 w-24" position="44% 40%" style={{ boxShadow: `0 0 0 1px ${first ? "var(--gold)" : "var(--line-2)"}, 0 18px 40px var(--shadow)` }} />
-      <div className="flex min-w-0 flex-col gap-2.5">
-        <span className={clsx("flex items-center gap-2.5 font-mono text-[10px]", vis === "public" ? "text-good" : "text-t3")} style={{ letterSpacing: "0.2em" }}>
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: vis === "public" ? "var(--moss)" : "var(--text-3)", boxShadow: vis === "public" ? "0 0 8px var(--moss)" : undefined }} />
+      <Photo src={w.cover_url} alt={`${w.title}封面`} className="h-[66px] w-[88px] rounded-[14px]" position="44% 40%" />
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="flex items-center gap-1.5 text-xs text-t3">
+          <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: vis === "public" ? "var(--good)" : vis === "delisted" ? "var(--bad)" : "var(--teal)" }} />
           {vis === "public" ? "NOW SHOWING" : vis === "unlisted" ? "PRIVATE LINK" : "DELISTED"} · {VIS[vis]} · V{w.version_no}
         </span>
-        <Link href={`/dashboard/${w.story_id}`} className="truncate font-serif text-[28px] text-t1 hover:text-goldtext" style={{ fontWeight: 900, letterSpacing: "0.04em" }}>{w.title}</Link>
-        <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.06em" }}>{meta}{s?.has_unpublished_changes ? " · 有未发布的修改" : ""}</span>
+        <Link href={`/dashboard/${w.story_id}`} className="truncate text-[17px] font-semibold text-t1 hover:text-teal">{w.title}</Link>
+        <span className="text-xs text-t3">{meta}{s?.has_unpublished_changes ? " · 有未发布的修改" : ""}</span>
       </div>
-      <dl className="m-0 grid grid-cols-4 gap-4">
+      <dl className="m-0 grid grid-cols-4 gap-2">
         {[
           { k: "PLAYS", v: int(w.plays) },
           { k: "AUDIENCE", v: int(w.players) },
@@ -172,17 +157,17 @@ function WorkRow({ w, s, first }: { w: Work; s?: MyStory; first: boolean }) {
           { k: "WALKOUT", v: pct(w.drop_rate), bad: (w.drop_rate ?? 0) >= WALKOUT_WARN },
         ].map((x) => (
           <div key={x.k}>
-            <dt className="font-display text-[10px] text-t3" style={{ fontWeight: 600, letterSpacing: "0.3em" }}>{x.k}</dt>
-            <dd className={clsx("m-0 mt-2 font-display text-[30px]", x.bad ? "text-bad" : "text-t1")} style={{ fontWeight: 600 }}>{x.v}</dd>
+            <dt className="text-[10px] text-t3">{x.k}</dt>
+            <dd className={clsx("num m-0 text-xl font-medium", x.bad ? "text-bad" : "text-t1")}>{x.v}</dd>
           </div>
         ))}
       </dl>
-      <span title="近 30 天每天游玩"><Sparkline data={w.trend30d} width={200} height={48} /></span>
-      <div className="flex flex-col items-end gap-2.5">
-        <Link href={`/dashboard/${w.story_id}`} className="btn-glass h-[42px] px-5 text-[13px] !text-goldtext">看板 ›</Link>
-        <span className="flex gap-4 font-mono text-[11px] text-t3" style={{ letterSpacing: "0.1em" }}>
-          <Link href={`/studio/${w.story_id}`} className="hover:text-t1">工坊</Link>
-          <button type="button" onClick={share} className="hover:text-t1">{copied ? "已复制" : "分享"}</button>
+      <span title="近 30 天每天游玩"><Sparkline data={w.trend30d} width={150} height={42} /></span>
+      <div className="flex flex-col items-end gap-1.5">
+        <Link href={`/dashboard/${w.story_id}`} className="btn-gold h-[34px] px-3 text-[13px]">看板 ›</Link>
+        <span className="flex gap-1.5 text-xs text-t3">
+          <Link href={`/studio/${w.story_id}`} className="text-t2 hover:text-t1">工坊</Link>·
+          <button type="button" onClick={share} className="text-t2 hover:text-t1">{copied ? "已复制" : "分享"}</button>
         </span>
       </div>
     </li>
@@ -193,28 +178,26 @@ function DraftRow({ d, n, onDelete }: { d: MyStory; n: number; onDelete: () => v
   const p = PROGRESS[d.stage] ?? PROGRESS.idea;
   return (
     <li className={ROW} style={ROW_COLS}>
-      <span aria-hidden className="flex h-36 w-24 items-center justify-center font-display text-[28px] text-t4" style={{ border: "1px dashed var(--line-2)", fontWeight: 700 }}>
-        {roman(n)}
-      </span>
-      <div className="flex min-w-0 flex-col gap-2.5">
-        <span className="flex items-center gap-2.5 font-mono text-[10px] text-goldtext" style={{ letterSpacing: "0.2em" }}>
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ boxShadow: "inset 0 0 0 1px var(--gold)" }} />IN PRODUCTION · 草稿
+      <span aria-hidden className="sunk flex h-[66px] w-[88px] items-center justify-center text-sm text-t3">{roman(n)}</span>
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="flex items-center gap-1.5 text-xs text-t3">
+          <span aria-hidden className="h-2 w-2 rounded-full bg-warn" />IN PRODUCTION · 草稿
         </span>
-        <Link href={`/studio/${d.id}`} className="truncate font-serif text-[28px] text-t2 hover:text-t1" style={{ fontWeight: 900, letterSpacing: "0.04em" }}>{d.title || "未命名的故事"}</Link>
-        <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.06em" }}>更新于 {timeAgo(d.updated_at)}</span>
+        <Link href={`/studio/${d.id}`} className="truncate text-[17px] font-semibold text-t1 hover:text-teal">{d.title || "未命名的故事"}</Link>
+        <span className="text-xs text-t3">更新于 {timeAgo(d.updated_at)}</span>
       </div>
-      <div className="flex items-center gap-4">
-        <ol aria-label="创作进度" className="m-0 flex list-none gap-1.5 p-0">
+      <div className="flex flex-col gap-2">
+        <ol aria-label="创作进度" className="m-0 grid list-none grid-cols-5 gap-1 p-0">
           {Array.from({ length: 5 }).map((_, i) => (
-            <li key={i} className="h-0.5 w-14" style={{ background: i < p.done ? "var(--gold)" : "var(--line-2)", boxShadow: i < p.done ? "0 0 8px var(--gold)" : undefined }} />
+            <li key={i} className="h-1.5 rounded-full" style={{ background: i < p.done ? "var(--gold)" : "var(--line)" }} />
           ))}
         </ol>
-        <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.06em" }}>{roman(p.done)} / V{p.next ? ` · 下一步：${p.next}` : ""}</span>
+        <span className="text-xs text-t3">{roman(p.done)} / V{p.next ? ` · 下一步：${p.next}` : ""}</span>
       </div>
-      <span className="font-mono text-[11px] text-t4">发布后显示数据</span>
-      <div className="flex flex-col items-end gap-2.5">
-        <Link href={`/studio/${d.id}`} className="btn-glass h-[42px] px-5 text-[13px]">继续创作 ›</Link>
-        <button type="button" onClick={onDelete} className="font-mono text-[11px] text-t3 hover:text-bad" style={{ letterSpacing: "0.1em" }}>删除</button>
+      <span className="text-xs text-t3">发布后显示数据</span>
+      <div className="flex flex-col items-end gap-1.5">
+        <Link href={`/studio/${d.id}`} className="btn-glass h-[34px] px-3 text-[13px]">继续创作 ›</Link>
+        <button type="button" onClick={onDelete} className="text-xs text-bad hover:opacity-80">删除</button>
       </div>
     </li>
   );
@@ -223,22 +206,22 @@ function DraftRow({ d, n, onDelete }: { d: MyStory; n: number; onDelete: () => v
 export function MyPlays() {
   const q = useQuery({ queryKey: ["me", "plays"], queryFn: me.plays });
   return (
-    <main className="relative mx-auto max-w-[1440px] px-16 pb-24 pt-[72px]">
+    <main className="relative flex flex-col gap-[18px] px-[30px] pb-10 pt-[26px]">
       <Header tab="plays" kicker="THE WATCHLIST" title="我玩过的" />
-      {q.isLoading && <div className="mt-12 grid grid-cols-5 gap-8">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="aspect-[2/3]" />)}</div>}
+      {q.isLoading && <div className="grid grid-cols-4 gap-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[300px] !rounded-[22px]" />)}</div>}
       {!q.isLoading && !q.data?.length && (
-        <EmptyState title="还没有玩过故事" className="mt-12"><Link href="/" className="text-sm text-goldtext hover:text-goldhi">去首页看看</Link></EmptyState>
+        <EmptyState title="还没有玩过故事"><Link href="/" className="text-sm font-medium text-teal hover:text-t1">去首页看看</Link></EmptyState>
       )}
-      <div className="mt-12 grid gap-x-8 gap-y-12" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+      <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
         {q.data?.map((p) => {
           const card: CommunityCard = { id: p.story.id, title: p.story.title, logline: null, cover_url: p.story.cover_url, plays: 0,
             completion_rate: null, minutes: 0, endings: p.endings_total ?? 0, nodes: 0, author: "", published_at: p.last_played_at,
             genre: "", tagline: "", tone: "", start_title: null, cast: [], cast_count: 0, still_url: null };
           return (
-            <div key={p.story.id}>
+            <div key={p.story.id} className="flex flex-col gap-2">
               <StoryCard card={card} href={`/dashboard/plays/${p.story.id}`} stats={false} cta="RECORD" label={`查看《${p.story.title}》的游玩记录`} />
-              <p className="mt-3.5 text-sm text-t2">已解锁 <span className="font-display text-base text-goldtext" style={{ fontWeight: 700 }}>{p.endings_reached}</span> / {p.endings_total ?? "—"} 个结局</p>
-              <p className="font-mono text-[11px] text-t3">{timeAgo(p.last_played_at)}</p>
+              <p className="m-0 px-1 text-sm text-t2">已解锁 <span className="num text-base font-semibold text-t1">{p.endings_reached}</span> / {p.endings_total ?? "—"} 个结局
+                <span className="ml-2 text-xs text-t3">{timeAgo(p.last_played_at)}</span></p>
             </div>
           );
         })}

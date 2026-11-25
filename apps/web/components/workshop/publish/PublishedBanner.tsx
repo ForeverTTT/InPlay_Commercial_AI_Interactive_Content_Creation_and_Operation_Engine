@@ -37,15 +37,15 @@ export function PublishedBanner({ storyId, version, onClose, onData }:
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[65] grid place-items-center bg-[rgba(var(--scrim-rgb),0.9)] backdrop-blur-[6px] fade-in">
-          <Dialog.Content className="relative w-[880px] max-w-[94vw] overflow-hidden border border-line2 bg-bg1 px-9 pb-8 pt-7 outline-none rise"
+          <Dialog.Content className="relative w-[880px] max-w-[94vw] overflow-hidden rounded-[22px] border border-[var(--glass-line)] bg-[var(--glass-solid)] shadow-[0_14px_40px_var(--shadow)] px-9 pb-8 pt-7 outline-none rise"
             style={{ boxShadow: "0 40px 120px var(--shadow)" }}>
             {/* 一道金色光扫过一次 */}
             <span aria-hidden className="premiere-sweep pointer-events-none absolute inset-y-0 w-1/3" />
             <div className="relative flex items-center justify-between">
-              <span className="font-mono text-[11px] text-goldtext" style={{ letterSpacing: "0.24em" }}>THE PREMIERE · 首映</span>
+              <span className="font-mono text-[11px] text-goldtext">THE PREMIERE · 首映</span>
               <span className="flex items-center gap-5">
                 <span className="slate">V{version.version_no}{date && ` · ${date}`}</span>
-                <Dialog.Close className="text-xs text-t3 underline-offset-4 transition-colors hover:text-t1 hover:underline" style={{ letterSpacing: "0.12em" }}>
+                <Dialog.Close className="text-xs text-t3 underline-offset-4 transition-colors hover:text-t1 hover:underline">
                   继续编辑
                 </Dialog.Close>
               </span>
@@ -60,21 +60,21 @@ export function PublishedBanner({ storyId, version, onClose, onData }:
                 {/* 海报上的字固定是浅色：底部渐变固定用深色（浅色主题的遮罩色是米白，会看不清） */}
                 <span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(transparent 40%, rgba(7,8,10,0.88))" }} />
                 <span className="absolute inset-x-3 bottom-3">
-                  <span className="block font-mono text-[10px] text-goldtext" style={{ letterSpacing: "0.2em" }}>NOW SHOWING</span>
-                  <span className="mt-1 block font-serif text-lg leading-snug text-[#f3ecdf]">{title}</span>
+                  <span className="block text-[10px]" style={{ color: "rgba(255,255,255,0.75)" }}>NOW SHOWING</span>
+                  <span className="mt-1 block text-base font-semibold leading-snug text-white">{title}</span>
                 </span>
               </div>
 
               <div className="flex min-w-0 flex-col">
-                <Dialog.Title className="font-serif text-[40px] leading-none text-goldtext" style={{ letterSpacing: "0.12em" }}>已发布</Dialog.Title>
-                <p className="mt-4 font-serif text-xl text-t1">《{title}》</p>
+                <Dialog.Title className="flex items-center gap-2.5 text-[28px] font-semibold leading-none text-t1"><span aria-hidden className="h-2.5 w-2.5 rounded-full bg-good" />已发布</Dialog.Title>
+                <p className="mt-3 text-lg font-medium text-t1">《{title}》</p>
                 <Dialog.Description className="mt-2 line-clamp-2 text-[13px] leading-6 text-t2">{logline || "故事已经可以玩了。"}</Dialog.Description>
 
                 <div className="mt-5 flex items-center gap-7 border-y border-line py-3">
                   {stats.map(([n, label]) => (
                     <span key={label} className="flex flex-col">
                       <span className="font-display text-[22px] leading-tight text-t1">{n}</span>
-                      <span className="font-mono text-[10px] text-t3" style={{ letterSpacing: "0.14em" }}>{label}</span>
+                      <span className="font-mono text-[10px] text-t3">{label}</span>
                     </span>
                   ))}
                   <span className={isPublic ? "ml-auto border border-line2 px-2.5 py-1 text-xs text-good" : "ml-auto border border-line2 px-2.5 py-1 text-xs text-t2"}>
@@ -82,7 +82,7 @@ export function PublishedBanner({ storyId, version, onClose, onData }:
                   </span>
                 </div>
 
-                <div className="mt-4 flex border border-line2">
+                <div className="mt-4 flex overflow-hidden rounded-2xl border border-line">
                   <span className="num min-w-0 flex-1 truncate px-3 py-2.5 text-xs text-t2" title={link}>{link}</span>
                   <button type="button" onClick={() => void copy()} className="btn-gold h-auto shrink-0 gap-2 px-5 text-[13px]">
                     {copied ? <><Check size={14} />已复制</> : <><Copy size={14} />复制链接</>}

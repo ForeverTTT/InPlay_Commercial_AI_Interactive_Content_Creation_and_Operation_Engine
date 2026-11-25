@@ -1,6 +1,6 @@
 "use client";
-// 社区故事（界面设计 5.2）：最热 / 最新（完成率 P1）；2:3 海报，最热时左侧是 190px 的 Cinzel 罗马数字描边排名；
-// 作品少于 4 部时最后一位是玻璃邀请位；滚动到底加载下一页
+// 社区故事（界面设计 v4）：最热 / 最新（完成率 P1）分段控件；玻璃卡片（剧照 + 片名 + 简介）；
+// 作品少于 4 部时最后一位是虚线邀请位；滚动到底加载下一页
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -42,22 +42,20 @@ export function CommunityWall() {
     return (
       <button key={v} type="button" role="tab" aria-selected={on} disabled={disabled} title={disabled ? "下一期开放" : undefined}
         onClick={() => !disabled && router.replace(v === "hot" ? "/" : `/?sort=${v}`, { scroll: false })}
-        className={`relative py-2 text-sm transition-colors ${on ? "text-t1" : disabled ? "text-t4" : "text-t3 hover:text-t1"}`}
-        style={{ letterSpacing: "0.2em", fontWeight: 400 }}>
+        className={disabled ? "!text-t4" : on ? "" : "hover:text-t1"}>
         {label}
-        {on && <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gold" />}
       </button>
     );
   };
 
   return (
-    <section id="community" aria-labelledby="community-title" className="relative mx-auto max-w-[1440px] scroll-mt-20 px-16 pb-[120px] pt-24">
-      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line2 pb-[22px]">
-        <div className="flex flex-col gap-3">
-          <span className="kicker" style={{ fontSize: 12 }}>THE COMMUNITY</span>
-          <h2 id="community-title" className="m-0 font-serif text-2xl text-t1" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>社区故事</h2>
+    <section id="community" aria-labelledby="community-title" className="relative mt-[22px] scroll-mt-6">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-col gap-1">
+          <span className="kicker">THE COMMUNITY</span>
+          <h2 id="community-title" className="m-0 text-[24px] font-semibold text-t1">社区故事</h2>
         </div>
-        <div role="tablist" aria-label="排序" className="flex items-center gap-[34px]">
+        <div role="tablist" aria-label="排序" className="seg">
           {tab("hot", "最热")}
           {tab("new", "最新")}
           {tab("completion", "完成率", true)}
@@ -65,8 +63,8 @@ export function CommunityWall() {
       </div>
 
       {q.isLoading && (
-        <div className="mt-16 grid gap-x-8 gap-y-12" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))" }}>
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="ml-[84px] aspect-[2/3]" />)}
+        <div className="mt-[18px] grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[300px] !rounded-[22px]" />)}
         </div>
       )}
       {!q.isLoading && q.isError && items.length === 0 && (
@@ -74,30 +72,24 @@ export function CommunityWall() {
       )}
 
       {!q.isLoading && !q.isError && (
-        <div className="mt-16 grid items-end gap-x-8 gap-y-12" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))" }}>
+        <div className="mt-[18px] grid items-stretch gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
           {items.map((c, i) => (
-            <div key={c.id} className="relative pl-[84px] rise" style={{ animationDelay: `${Math.min(i, 10) * 80}ms` }}>
-              {ranked && (
-                <span aria-hidden className="pointer-events-none absolute -bottom-[22px] font-display leading-none"
-                  style={{ left: i === 0 ? -4 : -8, fontSize: 190, fontWeight: 700, color: "transparent", WebkitTextStroke: `1px ${i === 0 ? "var(--gold)" : "var(--line-2)"}` }}>
-                  {roman(i + 1)}
-                </span>
-              )}
-              <StoryCard card={c} reel={i + 1} highlight={ranked && i === 0} />
+            <div key={c.id} className="relative rise" style={{ animationDelay: `${Math.min(i, 10) * 80}ms` }}>
+              <StoryCard card={c} reel={i + 1} rank={ranked ? roman(i + 1) : undefined} highlight={ranked && i === 0} />
             </div>
           ))}
           {items.length < 4 && (
-            <a href="#create" className="glass-flat relative ml-[84px] flex aspect-[2/3] flex-col justify-end gap-[18px] p-7"
-              style={{ border: "1px dashed var(--line-2)" }}>
-              <span aria-hidden className="font-display text-[56px] leading-none text-t4" style={{ fontWeight: 700 }}>{roman(items.length + 1)}</span>
-              <span className="font-serif text-2xl leading-normal text-t1" style={{ fontWeight: 900, letterSpacing: "0.04em", fontSize: 24 }}>下一部，<br />可以是你的</span>
-              <span className="font-mono text-[11px] text-goldtext" style={{ letterSpacing: "0.2em" }}>写下开场 ›</span>
+            <a href="#create" className="flex min-h-[300px] flex-col justify-center gap-2.5 rounded-[22px] p-[26px] text-t1"
+              style={{ border: "1.5px dashed var(--line-2)", background: "var(--sunk)" }}>
+              <span aria-hidden className="text-xs text-t3">{roman(items.length + 1)}</span>
+              <span className="text-xl font-semibold leading-snug">下一部，<br />可以是你的</span>
+              <span className="text-[13px] text-t2">写下开场 ›</span>
             </a>
           )}
         </div>
       )}
       <div ref={sentinel} className="h-8" />
-      {q.isFetchingNextPage && <div className="mt-6 grid grid-cols-4 gap-8"><Skeleton className="aspect-[2/3]" /></div>}
+      {q.isFetchingNextPage && <div className="mt-4 grid grid-cols-4 gap-4"><Skeleton className="h-[300px] !rounded-[22px]" /></div>}
     </section>
   );
 }

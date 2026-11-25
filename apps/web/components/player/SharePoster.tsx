@@ -194,7 +194,7 @@ export function SharePoster({ storyId, storyTitle, ending, info, palette, onClos
         </div>
         <div className="flex w-[260px] flex-col gap-3.5">
           <span className="kicker">SHARE · 分享</span>
-          <h2 className="m-0 font-serif text-2xl text-t1" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>分享这个结局</h2>
+          <h2 className="m-0 font-story text-2xl text-t1" style={{ fontWeight: 700 }}>分享这个结局</h2>
           <p className="m-0 mb-3 text-sm leading-relaxed text-t3">海报上有二维码，朋友扫码就能从头玩这个故事，走出自己的结局。</p>
           {url
             ? <a href={url} download={fileName} className="btn-gold h-12 gap-2.5 px-5 text-[15px]"><Download size={16} strokeWidth={1.75} />保存海报</a>

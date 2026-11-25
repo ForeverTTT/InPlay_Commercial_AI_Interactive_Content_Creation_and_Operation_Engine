@@ -6,10 +6,10 @@ import { ART_PRESETS, BOUNDS, DIALOGUE_LABEL, estimate, PURPOSE_LABEL, type Sett
 
 function Step({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
   return (
-    <span className="inline-flex items-center border border-line2">
+    <span className="inline-flex h-8 items-center overflow-hidden rounded-[10px] border border-[var(--field-line)] bg-field">
       <button type="button" aria-label={`${label}减一`} disabled={value <= min} onClick={() => onChange(value - 1)}
         className="flex h-8 w-7 items-center justify-center text-t3 transition-colors hover:text-t1 disabled:opacity-30"><Minus size={12} /></button>
-      <span className="num w-7 text-center text-sm text-t1">{value}</span>
+      <span className="num w-7 text-center text-[13px] font-semibold text-t1">{value}</span>
       <button type="button" aria-label={`${label}加一`} disabled={value >= max} onClick={() => onChange(value + 1)}
         className="flex h-8 w-7 items-center justify-center text-t3 transition-colors hover:text-t1 disabled:opacity-30"><Plus size={12} /></button>
     </span>
@@ -20,8 +20,8 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   return (
     <div className="flex items-center justify-between gap-4 py-2">
       <span className="flex min-w-0 flex-col">
-        <span className="whitespace-nowrap text-[13px] text-t2">{label}</span>
-        {hint && <span className="truncate text-[11px] text-t4">{hint}</span>}
+        <span className="whitespace-nowrap text-[13px] font-medium text-t1">{label}</span>
+        {hint && <span className="truncate text-xs text-t3">{hint}</span>}
       </span>
       <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs text-t3">{children}</span>
     </div>
@@ -56,11 +56,10 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
   { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
     <Row label={label}>
-      <span role="radiogroup" aria-label={label} className="inline-flex border border-line2">
+      <span role="radiogroup" aria-label={label} className="seg">
         {options.map((o, i) => (
           <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-            className={clsx("h-8 whitespace-nowrap px-3 text-xs transition-colors", i > 0 && "border-l border-line2",
-              value === o.value ? "bg-bg2 text-goldtext" : "text-t3 hover:text-t1")}>
+            className={clsx("whitespace-nowrap transition-colors", i > 0 && "", value === o.value ? "" : "hover:text-t1")}>
             {o.label}
           </button>
         ))}
@@ -81,16 +80,16 @@ export function CastFields({ value, onChange }: { value: Settings; onChange: (v:
         options={(Object.keys(PURPOSE_LABEL) as Settings["purpose"][]).map((k) => ({ value: k, label: PURPOSE_LABEL[k] }))} />
       <div className="flex flex-col gap-2 py-2">
         <span className="flex items-baseline justify-between">
-          <span className="text-[13px] text-t2">画风</span>
-          <span className="text-[11px] text-t4">不填由 AI 按题材决定</span>
+          <span className="text-[13px] font-medium text-t1">画风</span>
+          <span className="text-xs text-t3">不填由 AI 按题材决定</span>
         </span>
         <input value={value.art_style} maxLength={120} placeholder="例如：电影感写实插画，冷暖对比光线"
           onChange={(e) => onChange({ ...value, art_style: e.target.value })}
-          className="underline-input h-9 text-sm" aria-label="画风" />
+          className="underline-input h-10 text-sm" aria-label="画风" />
         <span className="flex flex-wrap gap-1.5">
           {ART_PRESETS.map((p) => (
             <button key={p} type="button" onClick={() => onChange({ ...value, art_style: value.art_style === p ? "" : p })}
-              className={clsx("btn-line h-7 px-2.5 text-xs", value.art_style === p && "!border-gold !text-goldtext")} style={{ fontWeight: 400 }}>{p}</button>
+              aria-pressed={value.art_style === p} className="chip">{p}</button>
           ))}
         </span>
       </div>
@@ -118,7 +117,7 @@ export function StoryFields({ value, onChange }: { value: Settings; onChange: (v
 export function EstimateLine({ value, className }: { value: Settings; className?: string }) {
   const e = estimate(value);
   return (
-    <p className={clsx("m-0 font-mono text-[11px] text-t3", className)} style={{ letterSpacing: "0.06em" }}>
+    <p className={clsx("m-0 text-xs text-t3", className)}>
       预计约 {e.scenes} 个场景、{e.images} 张图 · 全部生成约 {Math.round(e.minutes)} 分钟 · 约 ¥{e.yuan.toFixed(1)}
     </p>
   );

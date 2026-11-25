@@ -39,7 +39,7 @@ function toBase64(buf: ArrayBuffer): string {
 function Kicker({ en, children }: { en: string; children?: React.ReactNode }) {
   return (
     <>
-      <div className="font-display text-xs text-goldtext" style={{ letterSpacing: "0.4em", fontWeight: 600 }}>{en}</div>
+      <div className="text-xs text-t3" style={{ fontWeight: 600 }}>{en}</div>
       {children}
     </>
   );
@@ -58,13 +58,13 @@ export function KnowledgeHome() {
     refetchInterval: (s) => ((s.state.data as KbOutline | undefined)?.kb.status === "indexing" ? 2000 : false) });
 
   return (
-    <div className="mx-auto flex max-w-[1328px] flex-wrap gap-16 px-14 pb-24 pt-14">
-      <aside className="min-w-0 flex-[1_1_260px]" style={{ maxWidth: 300 }}>
+    <div className="flex items-start gap-[18px] px-[30px] pb-10 pt-[26px]">
+      <aside className="panel sticky top-8 w-[248px] shrink-0 px-4 py-5">
         <Kicker en="LIBRARY">
-          <h1 className="m-0 mb-5 mt-2 font-serif text-[26px] text-t1" style={{ fontWeight: 900 }}>我的知识库</h1>
+          <h1 className="m-0 mb-3 mt-1 text-lg font-semibold text-t1">我的知识库</h1>
         </Kicker>
         {list.isLoading && <LoadingRing size={22} />}
-        <ol className="m-0 list-none border-t border-t1 p-0">
+        <ol className="m-0 list-none border-t border-line p-0">
           {(list.data ?? []).map((k) => {
             const on = current === k.id;
             const st = STATUS[k.status] ?? STATUS.empty;
@@ -73,7 +73,7 @@ export function KnowledgeHome() {
               <li key={k.id} className="border-b border-line">
                 <button type="button" onClick={() => setSel(k.id)} aria-current={on ? "true" : undefined}
                   className="block w-full bg-transparent py-3.5 text-left">
-                  <span className={clsx("block font-serif text-[17px]", on ? "text-t1" : "text-t2")} style={{ fontWeight: on ? 600 : 400 }}>{k.name}</span>
+                  <span className={clsx("block text-sm", on ? "font-semibold text-t1" : "text-t2")}>{k.name}</span>
                   <span className="block text-[13px] text-t3">
                     {k.domain ? `${k.domain} · ` : ""}
                     <span className={st.c}>{k.status === "indexing" && step >= 0 ? `处理中 · 第 ${step + 1} 步，共 4 步` : st.zh}</span>
@@ -84,13 +84,13 @@ export function KnowledgeHome() {
             );
           })}
         </ol>
-        <button type="button" onClick={() => setCreating(true)} className="mt-3 bg-transparent py-2.5 text-sm text-goldtext hover:text-goldhi"
-          style={{ letterSpacing: "0.1em" }}>＋ 新建知识库</button>
+        <button type="button" onClick={() => setCreating(true)} className="btn-glass mt-3 h-9 w-full text-[13px]"
+         >＋ 新建知识库</button>
 
         {outline.data && outline.data.categories.some((c) => c.points.length) && <Contents categories={outline.data.categories} />}
       </aside>
 
-      <main className="min-w-0 flex-[999_1_640px]">
+      <main className="panel min-w-0 flex-1 px-7 pb-8 pt-6">
         {current && outline.data ? (
           <KbDetail key={current} o={outline.data} say={say}
             onChanged={() => { void qc.invalidateQueries({ queryKey: ["kb"] }); }}
@@ -98,9 +98,9 @@ export function KnowledgeHome() {
         ) : current ? (
           <div className="flex justify-center py-24"><LoadingRing size={32} /></div>
         ) : !list.isLoading && (
-          <div className="border-t border-t1 pt-10">
+          <div className="border-t border-line pt-10">
             <Kicker en="KNOWLEDGE BASE">
-              <h2 className="m-0 mt-2 font-serif text-[40px] text-t1" style={{ fontWeight: 900 }}>还没有知识库</h2>
+              <h2 className="m-0 mt-1 text-[28px] font-semibold text-t1">还没有知识库</h2>
             </Kicker>
             <p className="mt-3 max-w-[560px] text-t2">新建一个知识库，上传企业制度、法规指引（TXT）。系统会切块、向量化并总结知识点；处理一次，所有故事都能引用。</p>
             <button type="button" onClick={() => setCreating(true)} className="btn-gold mt-6 h-12 px-6 text-[15px]">新建知识库</button>
@@ -118,15 +118,15 @@ function Contents({ categories }: { categories: KbCategory[] }) {
   return (
     <nav aria-label="目录" className="mt-12">
       <Kicker en="CONTENTS">
-        <h2 className="m-0 mb-3 mt-2 font-serif text-lg text-t1" style={{ fontWeight: 600 }}>目录</h2>
+        <h2 className="m-0 mb-2 mt-1 text-base font-semibold text-t1">目录</h2>
       </Kicker>
       <ol className="m-0 list-none p-0 text-sm">
         {categories.map((c, i) => (
           <li key={c.id ?? c.name} className="flex items-baseline gap-2 py-[7px]">
-            <span className="w-[22px] shrink-0 font-serif text-goldtext">{cn(i)}</span>
-            <a href={`#cat-${i}`} className="min-w-0 truncate text-t1 hover:text-goldtext">{c.name}</a>
+            <span className="w-[22px] shrink-0 text-t3">{cn(i)}</span>
+            <a href={`#cat-${i}`} className="min-w-0 truncate text-t1 hover:text-teal">{c.name}</a>
             <span aria-hidden className="flex-1 border-b border-dotted border-line2" style={{ transform: "translateY(-4px)" }} />
-            <span className="font-mono text-t2">{c.points.length}</span>
+            <span className="num text-t3">{c.points.length}</span>
           </li>
         ))}
       </ol>
@@ -193,55 +193,55 @@ function KbDetail({ o, say, onChanged, onDeleted }: { o: KbOutline; say: (t: str
         <div className="min-w-0 flex-1">
           <Kicker en="KNOWLEDGE BASE" />
           <CommitInput value={k.name} maxLength={40} aria-label="知识库名称"
-            className="!h-auto w-full !border-transparent !py-1 font-serif !text-[48px] !leading-[1.15] text-t1 hover:!border-line focus:!border-gold"
+            className="!h-auto w-full !border-transparent !bg-transparent !px-1 !py-1 !text-[30px] font-semibold !leading-[1.2] text-t1 !shadow-none hover:!border-line focus:!border-teal"
             onCommit={(v) => v.trim() && void kb.patch(k.id, { name: v.trim() }).then(refresh).catch((e) => say(friendly(e), "warn"))} />
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 text-t2">
             <CommitInput value={k.domain} maxLength={40} placeholder="填写领域，例如金融合规" aria-label="领域"
-              className="!h-7 w-[8em] !border-transparent !text-[15px] text-t2 hover:!border-line focus:!border-gold"
+              className="!h-7 w-[8em] !border-transparent !bg-sunk !px-2.5 !text-[13px] text-t2 !shadow-none hover:!border-line focus:!border-teal"
               onCommit={(v) => void kb.patch(k.id, { domain: v.trim() }).then(refresh).catch((e) => say(friendly(e), "warn"))} />
-            <span className="text-[15px]">· 来源于 {documents.length} 份文件</span>
+            <span className="text-[13px] text-t3">· 来源于 {documents.length} 份文件</span>
           </div>
         </div>
         <div className="flex gap-3">
           <input ref={fileRef} type="file" accept=".txt,text/plain" multiple className="hidden" onChange={(e) => void upload(e.target.files)} />
           {k.status === "failed" && (
             <button type="button" onClick={() => void kb.reindex(k.id).then(refresh).catch((e) => say(friendly(e), "warn"))}
-              className="btn-glass h-12 px-5 text-[15px]">重新处理</button>
+              className="btn-glass h-10 px-4 text-sm">重新处理</button>
           )}
-          <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="btn-gold h-12 px-6 text-[15px]">
+          <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="btn-gold h-10 px-5 text-sm">
             {uploading ? "正在上传" : "上传 TXT"}
           </button>
           <button type="button" aria-label="删除知识库" onClick={() => setDel({})}
-            className="flex h-12 w-12 items-center justify-center border border-ember bg-transparent text-bad hover:bg-[color-mix(in_srgb,var(--ember)_10%,transparent)]">
+            className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[color-mix(in_srgb,var(--ember)_40%,transparent)] bg-[var(--soft-bad)] text-bad hover:bg-[color-mix(in_srgb,var(--ember)_18%,transparent)]">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
           </button>
         </div>
       </header>
 
-      <dl className="m-0 mt-10 grid border-b border-t border-b-line border-t-t1" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
+      <dl className="inset m-0 mt-6 grid overflow-hidden" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
         {([["知识分类", categories.filter((c) => c.id).length, ""], ["知识点", points.length, ""], ["硬性规定", rules, "text-bad"],
           ["原文小节", sections, ""], ["在用故事", used_by.length, ""]] as [string, number, string][]).map(([label, v, c], i) => (
-          <div key={label} className={clsx("py-5", i > 0 && "border-l border-line pl-6")}>
-            <dt className="text-[13px] text-t2">{label}</dt>
-            <dd className={clsx("m-0 mt-1 font-serif text-[40px] leading-none text-t1", c)}>{k.status === "indexing" && i < 3 && !v ? "—" : v}</dd>
+          <div key={label} className={clsx("px-5 py-4", i > 0 && "border-l border-line")}>
+            <dt className="text-xs text-t3">{label}</dt>
+            <dd className={clsx("num m-0 mt-1.5 text-[30px] font-medium leading-none text-t1", c)}>{k.status === "indexing" && i < 3 && !v ? "—" : v}</dd>
           </div>
         ))}
       </dl>
 
       {k.status === "indexing" && <Progress k={k} sections={sections} />}
-      {k.status === "failed" && <p className="mt-6 border-l border-ember pl-4 text-sm text-bad">{k.error}</p>}
+      {k.status === "failed" && <p className="mt-5 rounded-2xl bg-[var(--soft-bad)] px-4 py-2.5 text-sm text-bad">{k.error}</p>}
 
       {categories.map((c, i) => <CategorySection key={c.id ?? c.name} c={c} i={i} all={points} onSaved={refresh} say={say} indexing={k.status === "indexing"} />)}
       {!categories.length && k.status !== "indexing" && (
         <p className="mt-12 text-t2">还没有知识点。上传 TXT 后，AI 会逐节总结知识点，供制作故事时选择。用 # 写一级章节（会成为分类）、## 写小节、空行分段，效果最好。</p>
       )}
 
-      <section aria-labelledby="kb-files" className="mt-16">
-        <h2 id="kb-files" className="m-0 font-serif text-[22px] text-t1" style={{ fontWeight: 600 }}>来源文件</h2>
-        <div className="mt-3.5 border-t border-t1">
+      <section aria-labelledby="kb-files" className="mt-12">
+        <h2 id="kb-files" className="m-0 text-[19px] font-semibold text-t1">来源文件</h2>
+        <div className="mt-3.5 border-t border-line">
           {documents.map((d) => (
             <div key={d.id} className="grid items-center gap-4 border-b border-line py-4 text-sm" style={{ gridTemplateColumns: "minmax(0,1fr) 110px 120px 110px 80px 64px" }}>
-              <span className="truncate font-serif text-base text-t1">{d.title}</span>
+              <span className="truncate text-sm font-medium text-t1">{d.title}</span>
               <span className="font-mono text-t2">{d.lines.toLocaleString()} 行</span>
               <span className="font-mono text-t2">{d.chars.toLocaleString()} 字</span>
               <span className="font-mono text-t2">{d.sections} 个小节</span>
@@ -261,12 +261,12 @@ function KbDetail({ o, say, onChanged, onDeleted }: { o: KbOutline; say: (t: str
         </div>
       </section>
 
-      <section aria-labelledby="kb-used" className="mt-14">
-        <h2 id="kb-used" className="m-0 font-serif text-[22px] text-t1" style={{ fontWeight: 600 }}>引用它的故事</h2>
-        <div className="mt-3.5 border-t border-t1 pt-4">
+      <section aria-labelledby="kb-used" className="mt-10">
+        <h2 id="kb-used" className="m-0 text-[19px] font-semibold text-t1">引用它的故事</h2>
+        <div className="mt-3.5 border-t border-line pt-4">
           {!used_by.length ? <p className="m-0 text-sm text-t2">还没有故事引用这个知识库。在首页「高级设置」或角色页里选择引入。</p> : (
             <ul className="m-0 flex list-none flex-wrap gap-x-8 gap-y-2 p-0">
-              {used_by.map((u) => <li key={u.story_id}><Link href={`/studio/${u.story_id}`} className="font-serif text-base text-t1 hover:text-goldtext">{u.title} →</Link></li>)}
+              {used_by.map((u) => <li key={u.story_id}><Link href={`/studio/${u.story_id}`} className="text-sm font-medium text-t1 hover:text-teal">{u.title} →</Link></li>)}
             </ul>
           )}
         </div>
@@ -287,15 +287,15 @@ function Progress({ k, sections }: { k: KnowledgeBase; sections: number }) {
   const cur = Math.max(0, STEPS.findIndex(([s]) => s === st.step));
   const pct = st.total ? Math.round(((st.done ?? 0) / st.total) * 100) : null;
   return (
-    <section aria-label="处理进度" className="mt-11 border-t border-t1">
+    <section aria-label="处理进度" className="mt-11 border-t border-line">
       <ol className="m-0 list-none p-0">
         {STEPS.map(([key, zh], i) => {
           const done = i < cur, now = i === cur;
           return (
             <li key={key} className="border-b border-line py-5">
               <div className="grid items-baseline gap-6" style={{ gridTemplateColumns: "56px 180px minmax(0,1fr) 140px" }}>
-                <span className={clsx("font-serif text-[26px]", done ? "text-good" : now ? "text-goldtext" : "text-t4")}>{cn(i)}</span>
-                <span className={clsx("font-serif text-[19px]", now ? "text-t1" : done ? "text-t1" : "text-t3")} style={{ fontWeight: now ? 900 : 600 }}>{zh}</span>
+                <span className={clsx("text-xl font-semibold", done ? "text-good" : now ? "text-t1" : "text-t4")}>{cn(i)}</span>
+                <span className={clsx("text-base", now ? "font-semibold text-t1" : done ? "font-medium text-t1" : "text-t3")}>{zh}</span>
                 <span className={clsx("min-w-0 truncate", now ? "text-t1" : "text-t3")}>
                   {now ? st.label ?? "正在处理" : done ? (key === "chunk" && sections ? `切成 ${sections} 个小节` : "已完成") : "等待中"}
                 </span>
@@ -304,8 +304,8 @@ function Progress({ k, sections }: { k: KnowledgeBase; sections: number }) {
                 </span>
               </div>
               {now && (
-                <div className="ml-20 mt-3.5 h-0.5 bg-line">
-                  <div className={clsx("h-0.5 bg-t1", pct === null && "shimmer")} style={{ width: `${pct ?? 35}%`, transition: "width 600ms var(--ease)" }} />
+                <div className="ml-20 mt-3.5 h-1.5 overflow-hidden rounded-full bg-sunk">
+                  <div className={clsx("h-1.5 rounded-full bg-teal", pct === null && "shimmer")} style={{ width: `${pct ?? 35}%`, transition: "width 600ms var(--ease)" }} />
                 </div>
               )}
             </li>
@@ -321,19 +321,19 @@ function CategorySection({ c, i, all, onSaved, say, indexing }:
   { c: KbCategory; i: number; all: KbPoint[]; onSaved: () => void; say: (t: string, tone?: "info" | "warn") => void; indexing: boolean }) {
   const rules = c.points.filter((p) => p.must_rule).length;
   return (
-    <section id={`cat-${i}`} aria-labelledby={`cat-h-${i}`} className="mt-14 scroll-mt-24">
+    <section id={`cat-${i}`} aria-labelledby={`cat-h-${i}`} className="mt-10 scroll-mt-8">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <h2 id={`cat-h-${i}`} className="m-0 flex min-w-0 items-baseline font-serif text-[30px] text-t1" style={{ fontWeight: 900 }}>
-          <span className="mr-4 shrink-0 text-goldtext">{cn(i)}</span>
+        <h2 id={`cat-h-${i}`} className="m-0 flex min-w-0 items-baseline text-xl font-semibold text-t1">
+          <span className="mr-3 shrink-0 text-t3">{cn(i)}</span>
           {c.id ? (
             <CommitInput value={c.name} maxLength={40} aria-label="分类名称"
-              className="!h-auto min-w-0 !border-transparent !py-0 font-serif !text-[30px] text-t1 hover:!border-line focus:!border-gold"
+              className="!h-auto min-w-0 !border-transparent !bg-transparent !px-1 !py-0 !text-xl font-semibold text-t1 !shadow-none hover:!border-line focus:!border-teal"
               onCommit={(v) => v.trim() && void kb.patchCategory(c.id!, { name: v.trim() }).then(onSaved).catch((e) => say(friendly(e), "warn"))} />
           ) : c.name}
         </h2>
-        <span className="text-sm text-t2">{c.points.length ? `${c.points.length} 个知识点${rules ? `，其中 ${rules} 条硬性规定` : ""}` : indexing ? "正在总结…" : "暂无知识点"}</span>
+        <span className="text-xs text-t3">{c.points.length ? `${c.points.length} 个知识点${rules ? `，其中 ${rules} 条硬性规定` : ""}` : indexing ? "正在总结…" : "暂无知识点"}</span>
       </div>
-      <ol className="m-0 mt-5 list-none border-t border-t1 p-0">
+      <ol className="m-0 mt-5 list-none border-t border-line p-0">
         {c.points.map((p, j) => <PointRow key={p.id} p={p} no={`${two(i + 1)}·${two(j + 1)}`} onSaved={onSaved} say={say} />)}
         {!c.points.length && indexing && [0, 1].map((n) => (
           <li key={n} className="grid gap-6 border-b border-line py-6" style={{ gridTemplateColumns: "56px minmax(0,1fr)" }}>
@@ -354,11 +354,11 @@ function PointRow({ p, no, onSaved, say }: { p: KbPoint; no: string; onSaved: ()
   return (
     <li className="border-b border-line py-6">
       <div className="grid gap-6" style={{ gridTemplateColumns: "56px minmax(0,1fr) 200px" }}>
-        <span className="pt-1.5 font-mono text-[13px] text-goldtext">{no}</span>
+        <span className="num pt-1.5 text-xs text-t3">{no}</span>
         <div className="min-w-0">
           {editing ? (
             <div className="flex flex-col gap-3">
-              <CommitInput value={p.title} maxLength={40} aria-label="知识点标题" className="font-serif !text-[20px] text-t1" onCommit={(v) => v.trim() && save({ title: v.trim() })} />
+              <CommitInput value={p.title} maxLength={40} aria-label="知识点标题" className="!text-base font-semibold text-t1" onCommit={(v) => v.trim() && save({ title: v.trim() })} />
               <CommitInput multiline value={p.summary} maxLength={400} aria-label="说明" className="overflow-hidden !text-[15px] text-t2" onCommit={(v) => save({ summary: v })} />
               <label className="flex items-baseline gap-3 text-[13px] text-t3">
                 <span className="shrink-0">硬性规定</span>
@@ -368,17 +368,17 @@ function PointRow({ p, no, onSaved, say }: { p: KbPoint; no: string; onSaved: ()
           ) : (
             <>
               <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
-                <h3 className="m-0 font-serif text-[20px] text-t1" style={{ fontWeight: 600 }}>{p.title}</h3>
-                <span className={clsx("text-xs", kind.c)} style={{ letterSpacing: "0.2em" }}>{kind.zh}</span>
+                <h3 className="m-0 text-base font-semibold text-t1">{p.title}</h3>
+                <span className={clsx("text-xs", kind.c)}>{kind.zh}</span>
                 {p.edited_by_author && <span className="text-xs text-t3">· 已由你修改</span>}
                 {p.stale && <span className="text-xs text-bad">· 来源文件已删除</span>}
               </div>
-              <p className="m-0 mt-1.5 text-t2">{p.summary}</p>
+              <p className="m-0 mt-1.5 text-sm leading-[1.75] text-t2">{p.summary}</p>
               {p.must_rule && <p className="m-0 mt-2 text-sm text-bad">硬性规定：{p.must_rule}</p>}
             </>
           )}
         </div>
-        <div className="pt-1.5 text-[13px] text-t2">
+        <div className="pt-1.5 text-xs text-t3">
           {p.sources[0] && (
             <>
               <div className="truncate font-mono" title={p.sources[0].path}>{p.sources[0].path}</div>
@@ -387,7 +387,7 @@ function PointRow({ p, no, onSaved, say }: { p: KbPoint; no: string; onSaved: ()
           )}
           <div className="mt-2.5 flex gap-4">
             {!!p.sources.length && (
-              <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="bg-transparent py-1 text-goldtext hover:text-goldhi">
+              <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="bg-transparent py-1 font-medium text-teal hover:text-t1">
                 {open ? "收起原文" : "查看原文"}
               </button>
             )}
@@ -414,10 +414,10 @@ function SourcePassage({ s, rule }: { s: KbSource; rule: string | null }) {
   const q = useQuery<KbChunk>({ queryKey: ["kb-chunk", s.chunk_id], queryFn: () => kb.chunk(s.chunk_id), staleTime: 300_000 });
   const c = q.data;
   return (
-    <figure className="m-0 border-l border-gold pl-5">
-      <figcaption className="font-mono text-[12px] text-t3">{s.doc} · {s.path} · {lines(s)}</figcaption>
+    <figure className="sunk m-0 px-4 py-3">
+      <figcaption className="text-xs text-t3">{s.doc} · {s.path} · {lines(s)}</figcaption>
       {!c ? <div className="mt-2"><LoadingRing size={18} /></div> : (
-        <blockquote className="m-0 mt-2 whitespace-pre-wrap font-serif text-[15px] leading-[1.9] text-t2">
+        <blockquote className="m-0 mt-2 whitespace-pre-wrap text-sm leading-[1.85] text-t2">
           <Highlighted c={c} rule={rule} />
         </blockquote>
       )}

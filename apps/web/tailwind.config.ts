@@ -24,6 +24,11 @@ export default {
       teal: v("teal"),
       ember: v("ember"),
       moss: v("moss"),
+      warn: v("warn"),
+      field: v("field"),
+      chip: v("chip"),
+      sunk: v("sunk"),
+      on: v("on"),
       good: v("good"),
       bad: v("bad"),
       black: v("black"),
@@ -31,14 +36,15 @@ export default {
       scrim: v("scrim"),
     },
     fontFamily: {
-      // 中文片名 / 标题：思源宋体；正文：思源黑体（细体）
-      serif: ["'Noto Serif SC'", "serif"],
-      sans: ["'Noto Sans SC'", "system-ui", "sans-serif"],
-      // 英文小标题、大数字、罗马数字：Cinzel；字标：Cinzel Decorative；场记信息和小数字：IBM Plex Mono
-      display: ["Cinzel", "'Noto Serif SC'", "serif"],
-      logo: ["'Cinzel Decorative'", "Cinzel", "serif"],
-      mono: ["'IBM Plex Mono'", "'Noto Sans SC'", "monospace"],
-      num: ["'IBM Plex Mono'", "'Noto Sans SC'", "monospace"],
+      // v4：界面统一用 Inter + 思源黑体；serif / display / mono 这些旧名字保留，指向同一套无衬线（界面不再用宋体和 Cinzel）
+      // story：故事正文和游玩画面的片名、旁白用思源宋体（影院式）；logo：InPlay 字标里的斜体 Play
+      serif: ["Inter", "'Noto Sans SC'", "system-ui", "sans-serif"],
+      sans: ["Inter", "'Noto Sans SC'", "system-ui", "sans-serif"],
+      display: ["Inter", "'Noto Sans SC'", "system-ui", "sans-serif"],
+      logo: ["'Cormorant Garamond'", "serif"],
+      mono: ["Inter", "'Noto Sans SC'", "system-ui", "sans-serif"],
+      num: ["Inter", "'Noto Sans SC'", "system-ui", "sans-serif"],
+      story: ["'Noto Serif SC'", "serif"],
     },
     fontSize: {
       "2xs": ["10px", { lineHeight: "1.5" }],
@@ -46,12 +52,14 @@ export default {
       sm: ["14px", { lineHeight: "1.6" }],
       base: ["16px", { lineHeight: "1.8" }],
       md: ["17px", { lineHeight: "1.9" }],
-      lg: ["20px", { lineHeight: "1.6" }],
-      xl: ["28px", { lineHeight: "1.35" }],
-      "2xl": ["44px", { lineHeight: "1.2" }],
-      "3xl": ["64px", { lineHeight: "1.1" }],
+      // v4：大标题收小（ToB 界面不用海报式大字）
+      lg: ["18px", { lineHeight: "1.6" }],
+      xl: ["22px", { lineHeight: "1.4" }],
+      "2xl": ["28px", { lineHeight: "1.25" }],
+      "3xl": ["40px", { lineHeight: "1.15" }],
     },
-    borderRadius: { none: "0", DEFAULT: "2px", sm: "2px", full: "9999px" },
+    // v4：大圆角 + 轻量控件
+    borderRadius: { none: "0", sm: "8px", DEFAULT: "12px", md: "14px", lg: "18px", xl: "22px", "2xl": "28px", full: "9999px" },
     extend: {
       transitionTimingFunction: { cine: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
       transitionDuration: { fast: "120ms", mid: "240ms", slow: "480ms" },

@@ -26,7 +26,7 @@ export function BriefCard({ compact = false }: { compact?: boolean }) {
   const active = sel?.kind === "brief";
   return (
     <button onClick={() => select({ kind: "brief", id: "brief" })}
-      className={clsx("group relative w-full max-w-[880px] border border-line bg-bg1 px-6 text-left transition-colors duration-fast hover:bg-bg2 rise", compact ? "py-3" : "py-4")}>
+      className={clsx("group relative w-full max-w-[880px] rounded-[14px] border border-[var(--glass-line)] bg-[var(--glass-solid)] shadow-[0_10px_30px_var(--shadow)] px-6 text-left transition-colors duration-fast hover:bg-bg2 rise", compact ? "py-3" : "py-4")}>
       <CornerMarks show={active} />
       <span className="absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100"><CornerMarks /></span>
       <div className="flex items-baseline gap-5">
@@ -39,7 +39,7 @@ export function BriefCard({ compact = false }: { compact?: boolean }) {
         <span className="min-w-0 truncate">画风：<span className="text-t2">{brief.art_style?.description}</span></span>
         {brief.art_style?.palette?.length ? (
           <span className="flex items-center gap-1">
-            {brief.art_style.palette.slice(0, 5).map((c, i) => <span key={i} className="h-2.5 w-2.5 border border-line" style={{ background: c }} />)}
+            {brief.art_style.palette.slice(0, 5).map((c, i) => <span key={i} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />)}
           </span>
         ) : null}
       </div>

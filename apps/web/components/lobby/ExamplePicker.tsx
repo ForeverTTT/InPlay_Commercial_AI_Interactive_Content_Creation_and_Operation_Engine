@@ -19,14 +19,12 @@ export function ExamplePicker({ onPick }: { onPick: (x: Example) => void }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-5">
-        <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.16em" }}>TRY</span>
-        <div role="tablist" aria-label="示例分类" className="flex items-center gap-4">
+        <span className="text-xs text-t3">TRY</span>
+        <div role="tablist" aria-label="示例分类" className="seg">
           {[FIRST, ...EXAMPLE_GROUPS.map((g) => g.name).filter((n) => n !== FIRST)].map((name) => (
             <button key={name} type="button" role="tab" aria-selected={cat === name} onClick={() => setCat(name)}
-              className={clsx("relative pb-1 text-xs transition-colors duration-fast", cat === name ? "text-t1" : "text-t3 hover:text-t1")}
-              style={{ letterSpacing: "0.14em" }}>
+              className={clsx("transition-colors duration-fast", cat !== name && "hover:text-t1")}>
               {name}
-              <span aria-hidden className={clsx("absolute inset-x-0 bottom-0 h-px bg-gold transition-opacity duration-mid", cat === name ? "opacity-100" : "opacity-0")} />
             </button>
           ))}
         </div>
@@ -36,14 +34,14 @@ export function ExamplePicker({ onPick }: { onPick: (x: Example) => void }) {
           <button key={tag} type="button" title={example.idea}
             onMouseEnter={() => setPreview(example.idea)} onFocus={() => setPreview(example.idea)} onBlur={() => setPreview(null)}
             onClick={() => { setPicked(example); onPick(example); }}
-            className={clsx("btn-line h-[34px] px-3.5 text-[13px]", picked === example && "!border-gold !text-t1")} style={{ fontWeight: 400 }}>
+            aria-pressed={picked === example} className="chip">
             {tag}
           </button>
         ))}
       </div>
-      <p aria-live="polite" className="line-clamp-3 min-h-[60px] text-xs leading-5 text-t3">
+      <p aria-live="polite" className="m-0 line-clamp-3 min-h-[40px] text-xs leading-5 text-t3">
         {preview ? `预览：${preview}` : picked ? (
-          <>已带入：用途 <span className="text-goldtext">{PURPOSE_LABEL[picked.purpose]}</span> · 画风 <span className="text-goldtext">{picked.art_style}</span>（高级设置里可以改）</>
+          <>已带入：用途 <span className="font-medium text-t1">{PURPOSE_LABEL[picked.purpose]}</span> · 画风 <span className="font-medium text-t1">{picked.art_style}</span>（高级设置里可以改）</>
         ) : HINT}
       </p>
     </div>

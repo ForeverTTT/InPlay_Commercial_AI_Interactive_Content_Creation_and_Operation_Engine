@@ -48,16 +48,16 @@ export function ValidationBar({ mode, generating = false }: { mode: "full" | "co
     // 生成中不报结构问题（还没建完的幕自然缺选项），等生成结束再检查
     const written = nodes.filter((n) => n.content_status === "ready").length;
     return (
-      <div role="status" className="absolute inset-x-0 bottom-0 z-20 flex h-14 items-center justify-between gap-6 border-t border-line bg-bg0 px-6 text-[13px]">
+      <div role="status" className="absolute inset-x-0 bottom-0 z-20 flex h-14 items-center justify-between gap-6 border-t border-line bg-[var(--glass-solid)] px-6 text-[13px]">
         <span className="text-t2">故事线正在生成：每建好一幕，就开始写这一幕的场景；全部完成后再检查结构</span>
-        <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.12em" }}>
+        <span className="font-mono text-[11px] text-t3">
           {nodes.length} SCENES · {written} WRITTEN · {endings} ENDINGS{outs ? ` · ${outs} GAME OVER` : ""}
         </span>
       </div>
     );
   }
   return (
-    <div role="status" className="absolute inset-x-0 bottom-0 z-20 border-t border-line bg-bg0 px-6">
+    <div role="status" className="absolute inset-x-0 bottom-0 z-20 border-t border-line bg-[var(--glass-solid)] px-6">
       {open && list.length > 1 && (
         <ul className="m-0 max-h-[180px] list-none space-y-1.5 overflow-y-auto border-b border-line p-0 py-3">
           {list.map((i, k) => {
@@ -75,7 +75,7 @@ export function ValidationBar({ mode, generating = false }: { mode: "full" | "co
         <div className="flex min-w-0 items-center gap-4">
           {list.length > 0 ? (
             <>
-              <span className={clsx("flex shrink-0 items-center gap-2 font-mono text-[11px]", errors.length ? "text-bad" : "text-t3")} style={{ letterSpacing: "0.12em" }}>
+              <span className={clsx("flex shrink-0 items-center gap-2 font-mono text-[11px]", errors.length ? "text-bad" : "text-t3")}>
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: errors.length ? "var(--ember)" : "var(--text-3)", boxShadow: errors.length ? "0 0 8px var(--ember)" : undefined }} />
                 {errors.length ? `${errors.length} ISSUE${errors.length > 1 ? "S" : ""}` : `${warns.length} NOTE${warns.length > 1 ? "S" : ""}`}
               </span>
@@ -96,7 +96,7 @@ export function ValidationBar({ mode, generating = false }: { mode: "full" | "co
               <span aria-hidden className="h-4 w-px shrink-0 bg-line2" />
             </>
           ) : (
-            <span className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-good" style={{ letterSpacing: "0.12em" }}>
+            <span className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-good">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-moss" style={{ boxShadow: "0 0 8px var(--moss)" }} />结构没有问题
             </span>
           )}
@@ -107,7 +107,7 @@ export function ValidationBar({ mode, generating = false }: { mode: "full" | "co
             </span>
           ) : depth > 0 ? <span className="shrink-0 text-t3">最长路线 {depth} 步</span> : null}
         </div>
-        <span className="shrink-0 font-mono text-[11px] text-t3" style={{ letterSpacing: "0.1em" }}>
+        <span className="shrink-0 font-mono text-[11px] text-t3">
           {nodes.length} SCENES · {endings} ENDINGS{outs ? ` · ${outs} GAME OVER` : ""} · AUTOSAVED
         </span>
       </div>

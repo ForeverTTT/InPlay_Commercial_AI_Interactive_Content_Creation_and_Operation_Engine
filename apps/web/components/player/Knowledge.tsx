@@ -7,7 +7,7 @@ import type { Interaction, SnapshotCite, SnapshotKnowledge } from "@/lib/types";
 
 export const VERDICT: Record<string, { zh: string; c: string; txt: string }> = {
   compliant: { zh: "合规", c: "var(--moss)", txt: "text-good" },
-  risky: { zh: "有风险", c: "var(--gold)", txt: "text-goldtext" },
+  risky: { zh: "有风险", c: "var(--warn)", txt: "text-warn" },
   violation: { zh: "违规", c: "var(--ember)", txt: "text-bad" },
   neutral: { zh: "中性", c: "var(--text-3)", txt: "text-t3" },
 };
@@ -53,7 +53,7 @@ export function InputQuestion({ interaction, disabled, onSubmit }: { interaction
         onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (text.trim() && !disabled) onSubmit(text); } }}
         placeholder="用一两句话写下你的处理方式" className="underline-input min-h-[84px] resize-none py-2 text-sm leading-[1.7]" />
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] text-t3" style={{ letterSpacing: "0.1em" }}>只在本机判分，不会上传你写的内容</span>
+        <span className="text-xs text-t3">只在本机判分，不会上传你写的内容</span>
         <button type="submit" disabled={disabled || !text.trim()} className="btn-gold h-10 px-5 text-sm">提交</button>
       </div>
     </form>
@@ -64,13 +64,13 @@ export function InputQuestion({ interaction, disabled, onSubmit }: { interaction
 export function GameoverCard({ reason, cite, rule, k }: { reason: string | null | undefined; cite: SnapshotCite | null | undefined; rule: string | null; k?: SnapshotKnowledge | null }) {
   const [open, setOpen] = useState(false);
   return (
-    <section aria-label="出局原因" className="glass mt-8 w-full max-w-[720px] px-6 py-5 text-left rise" style={{ animationDelay: "420ms", boxShadow: "0 0 0 1px var(--ember)" }}>
-      <span className="font-mono text-[10px] text-bad" style={{ letterSpacing: "0.24em" }}>WHY · 出局原因</span>
-      <p className="m-0 mt-2 text-[15px] leading-relaxed text-t1">{reason || "这一步违反了公司制度。"}</p>
+    <section aria-label="出局原因" className="mt-1 w-full max-w-[620px] text-left rise" style={{ animationDelay: "420ms" }}>
+      <span className="text-xs" style={{ letterSpacing: "0.12em", color: "#d9a9a6" }}>WHY · 出局原因</span>
+      <p className="pl-quote mt-2 font-story text-xl leading-relaxed text-white">{reason || "这一步违反了公司制度。"}</p>
       {rule && <p className="m-0 mt-2 text-[13px] text-t2">违反的规定：{rule}</p>}
       {cite && (
-        <div className="mt-3 border-t border-line pt-3">
-          <button type="button" onClick={() => setOpen((v) => !v)} className="text-[12px] text-goldtext hover:text-goldhi">
+        <div className="mt-2 pl-4">
+          <button type="button" onClick={() => setOpen((v) => !v)} className="text-[13px] text-[rgba(255,255,255,0.7)] hover:text-white">
             {open ? "收起原文" : "查看制度原文"}
           </button>
           {open ? <div className="mt-2"><SourceText k={k} cite={cite} /></div> : <p className="m-0 mt-1 text-[12px] text-t3">「{cite.quote}」</p>}
@@ -85,23 +85,23 @@ export function RecapList({ items, k }: { items: RecapItem[]; k?: SnapshotKnowle
   const [open, setOpen] = useState<number | null>(null);
   if (!items.length) return null;
   return (
-    <section aria-label="复盘" className="mt-10 w-full max-w-[880px] rise" style={{ animationDelay: "540ms" }}>
-      <h3 className="m-0 mb-4 text-center font-display text-[11px] text-t3" style={{ fontWeight: 600, letterSpacing: "0.45em" }}>REVIEW · 复盘</h3>
-      <ol className="m-0 flex list-none flex-col gap-2 p-0">
+    <section aria-label="复盘" className="w-full">
+      <h3 className="m-0 mb-1.5 text-xs font-normal text-t3">REVIEW · 复盘</h3>
+      <ol className="m-0 flex list-none flex-col p-0">
         {items.map((r, i) => {
           const v = VERDICT[r.verdict] ?? VERDICT.neutral;
           const src = r.source && k?.sources[r.source.source] ? r.source : null;
           return (
-            <li key={i} className="glass px-4 py-3 text-left">
+            <li key={i} className="border-t border-line py-3 text-left">
               <div className="flex items-baseline gap-3">
-                <span className={clsx("shrink-0 px-1.5 font-mono text-[10px]", v.txt)} style={{ boxShadow: `0 0 0 1px ${v.c}`, letterSpacing: "0.1em" }}>{v.zh}</span>
+                <span className={clsx("shrink-0 rounded-full px-2 text-[11px] font-medium", v.txt)} style={{ background: `color-mix(in srgb, ${v.c} 14%, transparent)` }}>{v.zh}</span>
                 <span className="text-[13px] text-t2">「{r.scene}」</span>
                 <span className="text-[14px] text-t1">{r.option}</span>
                 {r.point && <span className="ml-auto shrink-0 text-[11px] text-t3">{r.point}</span>}
               </div>
               {r.rationale && <p className="m-0 mt-1.5 text-[12px] leading-relaxed text-t2">{r.rationale}</p>}
               {src && (
-                <button type="button" onClick={() => setOpen(open === i ? null : i)} className="mt-1 text-[11px] text-goldtext hover:text-goldhi">
+                <button type="button" onClick={() => setOpen(open === i ? null : i)} className="mt-1 text-xs text-t3 hover:text-t1">
                   {open === i ? "收起依据" : "查看依据"}
                 </button>
               )}
@@ -124,44 +124,43 @@ export function VerdictCard({ note, onContinue }: { note: VerdictNote; onContinu
   const src = note.source;
   const parts = src?.highlight ? src.text.split(src.highlight) : null;
   return (
-    <section aria-live="polite" aria-labelledby="verdict-title" className="w-[500px] bg-bg1 px-[30px] pb-6 pt-[26px] rise"
-      style={{ borderTop: `2px solid ${v.c}`, boxShadow: "0 24px 60px rgba(0,0,0,0.45)" }} onClick={(e) => e.stopPropagation()}>
-      <div className="flex items-baseline justify-between">
-        <h2 id="verdict-title" className="m-0 flex items-baseline gap-3">
-          <span className={clsx("font-mono text-[11px]", v.txt)} style={{ letterSpacing: "0.3em" }}>{VERDICT_EN[note.verdict]}</span>
-          <span className={clsx("font-serif text-xl", v.txt)} style={{ fontWeight: 900 }}>{v.zh}</span>
+    <section data-theme="light" aria-live="polite" aria-labelledby="verdict-title" className="pl-paper w-[500px] px-7 pb-[22px] pt-[26px] rise"
+      onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="verdict-title" className={clsx("m-0 flex items-center gap-2 text-xs font-semibold", v.txt)} style={{ letterSpacing: "0.08em" }}>
+          <span aria-hidden className="h-[7px] w-[7px] rounded-full" style={{ background: v.c }} />
+          {VERDICT_EN[note.verdict]} · {v.zh}
         </h2>
-        <span className="text-xs text-t3">你的选择</span>
+        <span className="min-w-0 truncate text-xs text-t3">你的选择：<b className="font-semibold text-t1">{note.option}</b></span>
       </div>
-      <p className="m-0 mt-2.5 font-serif text-[19px] text-t1">「{note.option}」</p>
 
-      <div className="mt-[22px] border-t border-line pt-[18px]">
+      <div className="mt-[18px]">
         {p ? (
           <>
             <div className="flex items-baseline gap-2.5 text-xs text-t3">
-              <span style={{ letterSpacing: "0.2em" }}>依据</span>
-              {p.no && <span className="font-mono text-goldtext">{p.no}</span>}
+              <span>依据</span>
+              {p.no && <b className="num font-semibold text-t1">{p.no}</b>}
               {p.category && <span>{p.category}</span>}
             </div>
-            <h3 className="m-0 mt-2 font-serif text-[21px] text-t1" style={{ fontWeight: 600 }}>{p.title}</h3>
+            <h3 className="m-0 mt-2 font-story text-2xl text-t1" style={{ fontWeight: 700 }}>{p.title}</h3>
             {p.summary && <p className="m-0 mt-2 text-sm leading-[1.8] text-t2">{p.summary}</p>}
-            {p.must_rule && !open && <p className="m-0 mt-2.5 text-sm leading-[1.8] text-bad">硬性规定：{p.must_rule}</p>}
+            {p.must_rule && !open && <p className="pl-quote mt-3.5 font-story text-[15px] leading-[1.75]" style={{ color: "#7d4a48" }}>{p.must_rule}</p>}
           </>
         ) : (
-          <blockquote className="m-0 whitespace-pre-wrap font-serif text-[15px] leading-[1.9] text-t1">「{note.quote}」</blockquote>
+          <blockquote className="pl-quote whitespace-pre-wrap font-story text-[15px] leading-[1.9] text-t1">「{note.quote}」</blockquote>
         )}
         {src && (
           <>
             <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-              className="mt-3 bg-transparent py-1.5 text-[13px] text-goldtext hover:text-goldhi" style={{ letterSpacing: "0.08em" }}>
+              className="mt-3.5 w-full border-t border-line bg-transparent pt-3 text-left text-xs text-t3 hover:text-t1">
               {open ? "收起原文 ▴" : "查看原文 ▾"}
             </button>
             {open && (
-              <figure className="m-0 mt-2 max-h-[240px] overflow-y-auto border-l border-gold pb-0.5 pl-[18px] pt-3.5">
-                <figcaption className="font-mono text-[11px] text-t3">{src.where}</figcaption>
-                <blockquote className="m-0 mt-2.5 whitespace-pre-wrap font-serif text-[15px] leading-[1.95] text-t2">
+              <figure className="m-0 mt-2 max-h-[240px] overflow-y-auto pb-0.5">
+                <figcaption className="text-xs text-t3">{src.where}</figcaption>
+                <blockquote className="m-0 mt-2 whitespace-pre-wrap text-[13px] leading-[1.85] text-t2">
                   {parts && parts.length > 1
-                    ? <>{parts[0]}<span className="text-t1" style={{ borderBottom: `1px solid ${v.c}` }}>{src.highlight}</span>{parts.slice(1).join(src.highlight!)}</>
+                    ? <>{parts[0]}<mark className="rounded-[3px] px-0.5 text-t1" style={{ background: "#efe3bf" }}>{src.highlight}</mark>{parts.slice(1).join(src.highlight!)}</>
                     : <span className="text-t1">{src.text}</span>}
                 </blockquote>
               </figure>
@@ -171,8 +170,8 @@ export function VerdictCard({ note, onContinue }: { note: VerdictNote; onContinu
       </div>
 
       <div className="mt-[18px] flex items-center justify-between">
-        <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.12em" }}>空格 / 回车继续</span>
-        <button type="button" autoFocus onClick={onContinue} className="btn-gold h-11 px-[26px] text-[15px]" style={{ letterSpacing: "0.3em" }}>继续</button>
+        <span className="text-xs text-t3"><span className="rounded-md bg-sunk px-1.5 py-0.5 text-[10px]">空格</span> / <span className="rounded-md bg-sunk px-1.5 py-0.5 text-[10px]">回车</span> 继续</span>
+        <button type="button" autoFocus onClick={onContinue} className="btn-gold h-10 rounded-full px-6 text-sm">继续</button>
       </div>
     </section>
   );

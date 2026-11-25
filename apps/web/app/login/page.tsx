@@ -41,7 +41,7 @@ function LoginForm() {
     <AuthShell title="登录" subtitle="登录后可以创作故事、查看自己作品的数据"
       switchTo={{ lead: "第一次来 InPlay？", note: "注册后就能创作、发布自己的互动故事", action: "创建账号", en: "SIGN UP",
         href: `/register?next=${encodeURIComponent(next)}` }}>
-      <form onSubmit={submit} className="space-y-7">
+      <form onSubmit={submit} className="space-y-5">
         <Field label="用户名或邮箱">
           <Input value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" autoFocus maxLength={120} />
         </Field>
@@ -50,8 +50,8 @@ function LoginForm() {
         </Field>
         {err && <p className="text-sm text-ember">{err}</p>}
         <div className="flex items-center justify-between">
-          <Link href="/forgot" className="text-sm text-t2 hover:text-goldtext">忘记密码</Link>
-          <Button type="submit" variant="solid" busy={busy}>登录</Button>
+          <Link href="/forgot" className="text-[13px] text-teal hover:text-t1">忘记密码</Link>
+          <Button type="submit" variant="solid" busy={busy} className="w-[120px]">登录</Button>
         </div>
       </form>
     </AuthShell>

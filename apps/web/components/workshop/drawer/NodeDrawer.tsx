@@ -112,22 +112,22 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
         <div className="space-y-8">
           <div className="flex items-center gap-3">
             <span className="tag">{tags[node.id]}</span>
-            {node.is_start && <span className="border border-gold px-1.5 text-[11px] text-goldtext">起点</span>}
-            {node.is_ending && <span className="border border-line px-1.5 text-[11px] text-t2">结局 · {ENDING_LABEL[node.ending_type ?? "neutral"]}</span>}
+            {node.is_start && <span className="rounded-full bg-sunk px-2 text-[11px] font-medium text-t1">起点</span>}
+            {node.is_ending && <span className="rounded-full bg-sunk px-2 text-[11px] text-t2">结局 · {ENDING_LABEL[node.ending_type ?? "neutral"]}</span>}
             {node.is_gameover && <span className="border border-ember px-1.5 text-[11px] text-bad">出局</span>}
-            {node.interaction && <span className="border border-line px-1.5 text-[11px] text-t2">填写题</span>}
+            {node.interaction && <span className="rounded-full bg-sunk px-2 text-[11px] text-t2">填写题</span>}
             {generating && <span className="ml-auto text-xs text-t3">{LOCK_HINT}</span>}
           </div>
 
           {visual && (
             <div>
-              <div className="relative aspect-video overflow-hidden border border-line">
+              <div className="relative aspect-video overflow-hidden rounded-2xl">
                 {node.image_url && !rendering
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={node.image_url} alt={node.title} className="h-full w-full object-cover fade-in" />
                   : <ArtPlaceholder palette={s.brief?.art_style?.palette} seed={node.id} className="h-full w-full" shimmer={rendering || !node.image_url} />}
                 {(node.image_status === "dirty" || node.image_status === "none") && !rendering && (
-                  <span className="absolute left-3 top-3 glass-flat px-2 font-mono text-[10px] text-goldtext">待重绘</span>
+                  <span className="absolute left-3 top-3 rounded-full bg-[rgba(255,255,255,0.85)] px-2 text-[10px] font-medium text-[#141b2d]">待重绘</span>
                 )}
                 {rendering && <span className="absolute bottom-3 left-3 text-xs text-t2">画面正在显影{renderEta && ` · ${renderEta}`}</span>}
               </div>
@@ -152,18 +152,18 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
           </Field>
 
           <div>
-            <span className="tag mb-3 block">出场角色</span>
+            <span className="mb-2.5 block text-[13px] font-medium text-t1">出场角色</span>
             <div className="flex flex-wrap gap-2">
               {chars.map((c) => {
                 const on = (node.character_ids ?? []).includes(c.id!);
                 return (
                   <button key={c.id} disabled={readOnly}
                     onClick={() => upd({ character_ids: on ? (node.character_ids ?? []).filter((x) => x !== c.id) : [...(node.character_ids ?? []), c.id] })}
-                    className={clsx("flex items-center gap-2 border px-2 py-1 text-sm transition-colors duration-fast disabled:opacity-60",
-                      on ? "border-gold text-goldtext" : "border-line text-t3 hover:text-t1")}>
+                    className={clsx("flex h-8 items-center gap-2 rounded-full border pl-1 pr-3 text-[13px] transition-colors duration-fast disabled:opacity-60",
+                      on ? "border-gold bg-gold text-[var(--btn-ink)]" : "border-line bg-chip text-t2 hover:text-t1")}>
                     {c.avatar_url
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={c.avatar_url} alt="" className="h-5 w-4 object-cover" />
+                      ? <img src={c.avatar_url} alt="" className="h-6 w-6 rounded-full object-cover" />
                       : null}
                     {c.name}
                   </button>
@@ -173,7 +173,7 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
           </div>
 
           <div>
-            <span className="tag mb-3 block">对白</span>
+            <span className="mb-2.5 block text-[13px] font-medium text-t1">对白</span>
             <div className="space-y-4">
               {lines.map((l, i) => (
                 <div key={i} className="flex items-start gap-3">
@@ -201,7 +201,7 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
           <KnowledgeSection node={node} readOnly={readOnly} />
 
           <div>
-            <span className="tag mb-3 block">选项</span>
+            <span className="mb-2.5 block text-[13px] font-medium text-t1">选项</span>
             <Choices node={node} readOnly={readOnly} />
           </div>
 

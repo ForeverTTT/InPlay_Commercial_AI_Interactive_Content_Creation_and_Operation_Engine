@@ -58,7 +58,7 @@ function splitTitle(t: string, per: number): string[] {
 
 /** 故事流向（界面设计 8.2）：线的粗细 = 人数，颜色 = 同一分岔点里的占比（冷 → 暖）；悬停看选项原文，点击跳到工坊数据视图 */
 /** 知识库模式：选项按判定着色（合规 / 有风险 / 违规） */
-export const VERDICT_COLOR: Record<string, string> = { compliant: "var(--moss)", risky: "var(--gold)", violation: "var(--ember)", neutral: "var(--text-3)" };
+export const VERDICT_COLOR: Record<string, string> = { compliant: "var(--moss)", risky: "var(--warn)", violation: "var(--ember)", neutral: "var(--text-3)" };
 
 export function StoryFlow({ data, highlight, onEdge, onNode, compact = false, byVerdict = false }:
   { data: MapData; highlight?: Hl; onEdge?: (id: string) => void; onNode?: (id: string) => void; compact?: boolean; byVerdict?: boolean }) {
@@ -93,7 +93,7 @@ export function StoryFlow({ data, highlight, onEdge, onNode, compact = false, by
 
   return (
     <svg role="img" aria-label="故事流向：线越粗走的人越多，颜色是在同一个分岔点里被选中的占比" viewBox={`0 0 ${W} ${L.H + top + 24}`} className="block h-auto w-full">
-      <g fontFamily="IBM Plex Mono, monospace" fontSize={10} letterSpacing={1.5} textAnchor="middle" style={{ fill: "var(--text-3)" }}>
+      <g fontFamily="Inter, Noto Sans SC, sans-serif" fontSize={10} letterSpacing={1.5} textAnchor="middle" style={{ fill: "var(--text-3)" }}>
         {L.cols.map((_, c) => (
           <text key={c} x={Math.min(W - L.CW, c * L.step) + L.CW / 2} y={12}>
             {c === 0 ? "START" : c === L.n - 1 ? "ENDINGS" : String(c).padStart(2, "0")}
@@ -135,11 +135,11 @@ export function StoryFlow({ data, highlight, onEdge, onNode, compact = false, by
           return (
             <g key={n.id} onClick={() => onNode?.(n.id)} style={{ cursor: onNode ? "pointer" : undefined }}>
               <title>{n.title}</title>
-              <rect x={p.x} y={p.y - CH / 2} width={L.CW} height={CH} rx={2} style={{ fill: "var(--bg-1)", stroke: border, strokeWidth: 1 }} />
+              <rect x={p.x} y={p.y - CH / 2} width={L.CW} height={CH} rx={10} style={{ fill: "var(--glass-solid)", stroke: border, strokeWidth: 1 }} />
               {n.is_ending && <rect x={p.x} y={p.y - CH / 2} width={L.CW} height={2} style={{ fill: n.ending_type === "bad" ? "var(--ember)" : n.ending_type === "good" ? "var(--moss)" : "var(--text-3)" }} />}
               {lines.map((ln, i) => (
                 <text key={i} x={p.x + L.CW / 2} y={p.y + (i - (lines.length - 1) / 2) * 16 + 4.5} textAnchor="middle"
-                  fontFamily="Noto Serif SC, serif" fontSize={12} fontWeight={600} style={{ fill: "var(--text-1)" }}>{ln}</text>
+                  fontFamily="Inter, Noto Sans SC, sans-serif" fontSize={12} fontWeight={600} style={{ fill: "var(--text-1)" }}>{ln}</text>
               ))}
             </g>
           );
@@ -151,11 +151,11 @@ export function StoryFlow({ data, highlight, onEdge, onNode, compact = false, by
           const my = (a.y + b.y) / 2 - 31;
           return (
             <g pointerEvents="none">
-              <rect x={mx} y={my} width={196} height={62} rx={2} style={{ fill: "var(--bg-0)", stroke: "var(--gold-text)", strokeWidth: 1 }} />
-              <text x={mx + 14} y={my + 24} fontFamily="Noto Serif SC, serif" fontSize={13} fontWeight={600} style={{ fill: "var(--gold-text)" }}>
+              <rect x={mx} y={my} width={196} height={62} rx={12} style={{ fill: "var(--glass-solid)", stroke: "var(--line-2)", strokeWidth: 1 }} />
+              <text x={mx + 14} y={my + 24} fontFamily="Inter, Noto Sans SC, sans-serif" fontSize={13} fontWeight={600} style={{ fill: "var(--text-1)" }}>
                 {Array.from(hov.label as string).slice(0, 12).join("")}{Array.from(hov.label as string).length > 12 ? "…" : ""}
               </text>
-              <text x={mx + 14} y={my + 47} fontFamily="IBM Plex Mono, monospace" fontSize={11} style={{ fill: "var(--text-2)" }}>
+              <text x={mx + 14} y={my + 47} fontFamily="Inter, Noto Sans SC, sans-serif" fontSize={11} style={{ fill: "var(--text-2)" }}>
                 {int(hovStat.choices)} 次 · 起点内 {pct(hovStat.share_in_node)} · 之后完成 {pct(hovStat.completion_after)}
               </text>
             </g>
@@ -191,12 +191,12 @@ export function TrendLine({ days, height = 220, single }: { days: { date: string
         <>
           <line x1={peak[0]} x2={peak[0]} y1={peak[1]} y2={B} style={{ stroke: "var(--gold-text)", strokeWidth: 1, strokeDasharray: "2 3" }} />
           <circle cx={peak[0]} cy={peak[1]} r={4} style={{ fill: "var(--bg-0)", stroke: "var(--gold-text)", strokeWidth: 1.5 }} />
-          <text x={Math.min(TW - 170, peak[0] + 12)} y={Math.max(14, peak[1] - 6)} fontFamily="IBM Plex Mono, monospace" fontSize={12} style={{ fill: "var(--gold-text)" }}>
+          <text x={Math.min(TW - 170, peak[0] + 12)} y={Math.max(14, peak[1] - 6)} fontFamily="Inter, Noto Sans SC, sans-serif" fontSize={12} style={{ fill: "var(--gold-text)" }}>
             {days[peakI].date.slice(5).replace("-", "/")} · {int(vals[peakI])} {single ? "次" : "局"} · PEAK
           </text>
         </>
       )}
-      <g fontFamily="IBM Plex Mono, monospace" fontSize={10} style={{ fill: "var(--text-3)" }}>
+      <g fontFamily="Inter, Noto Sans SC, sans-serif" fontSize={10} style={{ fill: "var(--text-3)" }}>
         {ticks.map((i) => (
           <text key={i} x={Math.min(TW - 36, pts[i]?.[0] ?? 0)} y={TH - 12} textAnchor={i === 0 ? "start" : "middle"}>{days[i]?.date.slice(5).replace("-", "/")}</text>
         ))}
@@ -212,8 +212,8 @@ export function Bars({ groups, threshold = 0.6 }: { groups: { label: string; val
       {groups.map((g) => (
         <div key={g.label}>
           <div className="mb-2 flex items-baseline justify-between">
-            <span className="font-serif text-base text-t1" style={{ fontWeight: 700 }}>{g.label}</span>
-            <span className="font-mono text-xs text-t3">掌握度 {g.value === null ? "—" : pct(g.value)}</span>
+            <span className="text-sm font-semibold text-t1">{g.label}</span>
+            <span className="text-xs text-t3">掌握度 {g.value === null ? "—" : pct(g.value)}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             {g.items.map((it) => {
@@ -221,11 +221,11 @@ export function Bars({ groups, threshold = 0.6 }: { groups: { label: string; val
               return (
                 <div key={it.label} className="grid items-center gap-3" style={{ gridTemplateColumns: "minmax(140px, 220px) 1fr 64px" }}>
                   <span className="truncate text-[13px] text-t2" title={it.label}>{it.label}</span>
-                  <span className="relative h-2.5 bg-[var(--line)]">
-                    {it.value !== null && <span className="absolute inset-y-0 left-0" style={{ width: `${Math.max(2, it.value * 100)}%`, background: low ? "var(--ember)" : "var(--moss)" }} />}
+                  <span className="relative h-2.5 rounded-full bg-sunk">
+                    {it.value !== null && <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(2, it.value * 100)}%`, background: low ? "linear-gradient(90deg, color-mix(in srgb, var(--ember) 45%, transparent), color-mix(in srgb, var(--ember) 80%, transparent))" : "linear-gradient(90deg, color-mix(in srgb, var(--moss) 45%, transparent), color-mix(in srgb, var(--moss) 80%, transparent))" }} />}
                     <span aria-hidden className="absolute inset-y-[-3px] w-px bg-t3" style={{ left: `${threshold * 100}%` }} />
                   </span>
-                  <span className={clsx("text-right font-mono text-xs", low ? "text-bad" : "text-t2")}>{it.value === null ? (it.note ?? "—") : pct(it.value)}</span>
+                  <span className={clsx("num text-right text-xs", low ? "text-bad" : "text-t2")}>{it.value === null ? (it.note ?? "—") : pct(it.value)}</span>
                 </div>
               );
             })}
@@ -241,15 +241,15 @@ export function StackBar({ parts }: { parts: { label: string; value: number; col
   const total = parts.reduce((a, b) => a + b.value, 0);
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex h-5 w-full overflow-hidden bg-[var(--line)]">
+      <div className="flex h-4 w-full gap-0.5 overflow-hidden rounded-full bg-sunk">
         {total > 0 && parts.filter((p) => p.value > 0).map((p) => (
-          <span key={p.label} title={`${p.label} ${p.value}`} style={{ width: `${(p.value / total) * 100}%`, background: p.color }} />
+          <span key={p.label} title={`${p.label} ${p.value}`} style={{ width: `${(p.value / total) * 100}%`, background: p.color, opacity: 0.7 }} />
         ))}
       </div>
-      <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-[11px] text-t3">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-t3">
         {parts.map((p) => (
           <span key={p.label} className="flex items-center gap-2">
-            <span aria-hidden className="h-2 w-2" style={{ background: p.color }} />{p.label} {int(p.value)}{total ? ` · ${pct(p.value / total)}` : ""}
+            <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: p.color, opacity: 0.7 }} />{p.label} {int(p.value)}{total ? ` · ${pct(p.value / total)}` : ""}
           </span>
         ))}
       </div>

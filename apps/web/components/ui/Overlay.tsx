@@ -16,13 +16,13 @@ export function Drawer({ open, onClose, title, children, footer, width = 420, mo
           onInteractOutside={(e) => !modal && e.preventDefault()}
           onOpenAutoFocus={(e) => !modal && e.preventDefault()}
           onCloseAutoFocus={(e) => !modal && e.preventDefault()}
-          className="fixed bottom-0 right-0 top-0 z-50 flex flex-col border-l border-line bg-bg1 outline-none"
-          style={{ width, animation: "drawerin 240ms var(--ease) both" }}
+          className="fixed bottom-4 right-4 top-4 z-50 flex flex-col overflow-hidden rounded-[22px] border border-[var(--glass-line)] bg-[var(--glass-solid)] outline-none"
+          style={{ width, animation: "drawerin 240ms var(--ease) both", boxShadow: "0 24px 60px var(--shadow)" }}
         >
           <div className="flex items-center justify-between border-b border-line px-6 py-4">
-            <Dialog.Title className="font-serif text-lg text-t1">{title}</Dialog.Title>
+            <Dialog.Title className="text-[17px] font-semibold text-t1">{title}</Dialog.Title>
             <Dialog.Close asChild>
-              <button aria-label="关闭" className="text-t3 transition-colors hover:text-t1"><X size={18} strokeWidth={1.5} /></button>
+              <button aria-label="关闭" className="inline-flex h-9 w-9 items-center justify-center rounded-[11px] border border-[var(--field-line)] bg-chip text-t2 transition-colors hover:text-t1"><X size={16} strokeWidth={1.6} /></button>
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">{typeof title === "string" ? title : "详情"}</Dialog.Description>
@@ -43,13 +43,13 @@ export function Modal({ open, onClose, title, children, width = 420, footer }:
         {/* 居中用外层 grid，不用 translate（浮现动画会覆盖 transform） */}
         <Dialog.Overlay className="fixed inset-0 z-50 grid place-items-center bg-[rgba(var(--scrim-rgb),0.6)] backdrop-blur-[6px] fade-in">
         <Dialog.Content
-          className="max-h-[88vh] overflow-y-auto border border-line bg-bg1 outline-none rise"
-          style={{ width }}
+          className="max-h-[88vh] overflow-y-auto rounded-[24px] border border-[var(--glass-line)] bg-[var(--glass-solid)] outline-none rise"
+          style={{ width, boxShadow: "0 30px 80px var(--shadow)" }}
         >
           <div className="flex items-center justify-between px-7 pt-6">
-            <Dialog.Title className="font-serif text-xl text-t1">{title}</Dialog.Title>
+            <Dialog.Title className="text-xl font-semibold text-t1">{title}</Dialog.Title>
             <Dialog.Close asChild>
-              <button aria-label="关闭" className="text-t3 transition-colors hover:text-t1"><X size={18} strokeWidth={1.5} /></button>
+              <button aria-label="关闭" className="inline-flex h-9 w-9 items-center justify-center rounded-[11px] border border-[var(--field-line)] bg-chip text-t2 transition-colors hover:text-t1"><X size={16} strokeWidth={1.6} /></button>
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">{typeof title === "string" ? title : "对话框"}</Dialog.Description>

@@ -58,7 +58,7 @@ export function TreatmentPanel() {
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
           <span className="kicker">THE STORY · 文字版故事</span>
-          <h2 id="treatment-title" className="m-0 font-serif text-xl text-t1" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>故事会这样展开</h2>
+          <h2 id="treatment-title" className="m-0 font-serif text-xl text-t1" style={{ fontWeight: 600 }}>故事会这样展开</h2>
         </div>
         {t && !editing && !waiting && (
           <div className="flex shrink-0 gap-2">
@@ -87,7 +87,7 @@ export function TreatmentPanel() {
               <p key={i} className="m-0 mb-3 font-serif text-[15px] leading-[1.95] text-t2">{para}</p>
             ))}
           </div>
-          <p className="m-0 font-mono text-[11px] text-t4" style={{ letterSpacing: "0.08em" }}>
+          <p className="m-0 font-mono text-[11px] text-t4">
             {t.source === "user" ? "你修改过的版本" : "AI 写的版本"} · {Array.from(t.text).length} 字 ·
             {storylineStarted ? " 修改后，重新生成故事线时生效" : " 确认角色后，故事线会按它来写"}
           </p>
@@ -96,7 +96,7 @@ export function TreatmentPanel() {
       {editing && (
         <>
           <textarea ref={ref} value={draft} maxLength={3000} onChange={(e) => setDraft(e.target.value)} aria-label="文字版故事"
-            className="min-h-[240px] w-full resize-none border border-line2 bg-transparent p-4 font-serif text-[15px] leading-[1.9] text-t1 outline-none focus:border-gold" />
+            className="min-h-[240px] w-full resize-none rounded-2xl border border-line bg-field p-4 text-[15px] leading-[1.9] text-t1 outline-none focus:border-gold" />
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] text-t4">{Array.from(draft).length} / 3000 · 段落之间空一行</span>
             <div className="flex gap-2">
@@ -140,9 +140,9 @@ export function StoryParamsPanel() {
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
           <span className="kicker">THE SCALE · 故事线参数</span>
-          <h2 id="params-title" className="m-0 font-serif text-xl text-t1" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>故事有多大</h2>
+          <h2 id="params-title" className="m-0 font-serif text-xl text-t1" style={{ fontWeight: 600 }}>故事有多大</h2>
         </div>
-        <span className={clsx("font-mono text-[10px]", saved ? "text-t4" : "text-goldtext")} style={{ letterSpacing: "0.14em" }}>
+        <span className={clsx("font-mono text-[10px]", saved ? "text-t4" : "text-goldtext")}>
           {saved ? "SAVED" : "SAVING…"}
         </span>
       </div>

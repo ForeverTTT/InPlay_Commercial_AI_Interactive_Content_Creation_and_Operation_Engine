@@ -364,7 +364,7 @@ export function Player({ storyId }: { storyId: string }) {
     return (
       <div data-theme="dark" className="h-screen bg-bg0">
         <EmptyState className="h-screen" title={error === "gone" ? "这个故事已经下架" : error === "notfound" ? "找不到这个故事" : "连接中断，请检查网络后再试"}>
-          <Link href="/" className="text-sm text-goldtext hover:text-goldhi">返回大厅</Link>
+          <Link href="/" className="text-sm font-medium text-teal hover:text-t1">返回大厅</Link>
         </EmptyState>
       </div>
     );
@@ -392,14 +392,14 @@ export function Player({ storyId }: { storyId: string }) {
       {(st.phase === "lines" || st.phase === "choices") && cur && (
         <>
           <Backdrop url={cur.image_url} seed={cur.id} palette={g.story.palette} />
-          <div className="absolute inset-x-0 bottom-0 h-[45%]" style={{ background: "linear-gradient(to bottom, rgba(var(--scrim-rgb),0) 0%, rgba(var(--scrim-rgb),0.75) 40%, rgba(var(--scrim-rgb),0.94) 100%)" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(10,13,22,0.55) 0%, rgba(10,13,22,0) 16%, rgba(10,13,22,0) 42%, rgba(10,13,22,0.72) 74%, rgba(10,13,22,0.93) 100%)" }} />
           <TopIcons preview={preview} auto={auto} onMenu={() => setMenu(true)} onMap={() => setMap(true)} onExit={toEdit} />
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-12 px-[7vw] pb-[8vh]">
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-12 px-[5.5vw] pb-[8vh]">
             <div className="min-h-[120px] flex-1">
               {seg && <Dialogue seg={seg} chars={g.characters} typing={typing && st.phase === "lines"} onTyped={() => setTyping(false)} />}
-              {st.phase === "lines" && !typing && !auto && <p className="mt-4 font-mono text-[11px] text-t3 fade-in" style={{ letterSpacing: "0.12em" }}>点击或按空格继续</p>}
+              {st.phase === "lines" && !typing && !auto && <p className="m-0 mt-4 text-xs text-[rgba(255,255,255,0.55)] fade-in">点击或按空格继续</p>}
             </div>
-            <div className={clsx("shrink-0", feedback ? "w-[500px]" : "w-[420px]")}>
+            <div className={clsx("shrink-0", feedback ? "w-[500px]" : "w-[440px]")}>
               {st.phase === "choices" && (feedback
                 ? <VerdictCard key={feedback.edgeId} note={feedback} onContinue={() => go(feedback.edgeId)} />
                 : cur.interaction

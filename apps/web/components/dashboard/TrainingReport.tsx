@@ -13,9 +13,9 @@ import { DataTable, Ledger } from "./Parts";
 
 function Chapter({ no, title, children }: { no: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="break-inside-avoid border-b border-line pb-12 pt-12">
-      <h2 className="m-0 mb-6 flex items-baseline gap-4 font-serif text-[26px] text-t1" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>
-        <span className="font-display text-sm text-goldtext" style={{ letterSpacing: "0.3em" }}>{no}</span>{title}
+    <section className="panel mt-[18px] break-inside-avoid px-6 pb-6 pt-[22px]">
+      <h2 className="m-0 mb-5 flex items-center gap-3 text-[19px] font-semibold text-t1">
+        <span className="num rounded-full bg-sunk px-2 py-0.5 text-xs font-medium text-t2">{no}</span>{title}
       </h2>
       {children}
     </section>
@@ -24,8 +24,13 @@ function Chapter({ no, title, children }: { no: string; title: string; children:
 
 function AiText({ children, empty }: { children: React.ReactNode; empty: boolean }) {
   return empty
-    ? <p className="m-0 text-sm text-t3">还没有分析文字。点右上角"生成分析"，AI 会根据上面的统计写出结论（只发送汇总数字，不含任何个人信息）。</p>
-    : <div className="glass-flat border-l-2 !border-l-gold px-6 py-4 text-[15px] leading-[1.9] text-t2">{children}</div>;
+    ? <p className="m-0 flex items-center gap-2.5 text-sm text-t3"><span aria-hidden className="fluid h-6 w-6" />还没有分析文字。点右上角"生成分析"，AI 会根据上面的统计写出结论（只发送汇总数字，不含任何个人信息）。</p>
+    : (
+      <div className="ai-ring"><div className="ai-in flex gap-3.5 px-5 py-4">
+        <span aria-hidden className="fluid mt-0.5 h-8 w-8" />
+        <div className="min-w-0 flex-1 text-[15px] leading-[1.85] text-t2">{children}</div>
+      </div></div>
+    );
 }
 
 export function TrainingReport({ storyId, title, version, range, map }: { storyId: string; title: string; version: string | null; range: Range; map: MapData | undefined }) {
@@ -49,41 +54,41 @@ export function TrainingReport({ storyId, title, version, range, map }: { storyI
     } catch (e) { setErr(e instanceof Error && !("code" in e) ? e.message : friendly(e)); } finally { setBusy(false); }
   };
 
-  if (q.isLoading) return <Skeleton className="mt-10 h-60" />;
+  if (q.isLoading) return <Skeleton className="h-60 !rounded-[22px]" />;
   const r = q.data;
-  if (!r?.stats) return <p className="py-20 text-center text-sm text-t3">这个故事没有引入知识库，没有培训报告。</p>;
+  if (!r?.stats) return <p className="panel m-0 py-16 text-center text-sm text-t3">这个故事没有引入知识库，没有培训报告。</p>;
   const st = r.stats, t = r.text;
   const points = st.categories.flatMap((c) => c.points);
   const weak = [...points].filter((p) => p.correct_rate !== null).sort((a, b) => (a.correct_rate ?? 0) - (b.correct_rate ?? 0)).slice(0, 5);
 
   return (
     <div className="print-report">
-      <header className="flex flex-wrap items-end justify-between gap-6 pt-10">
-        <div className="flex flex-col gap-2">
+      <header className="flex flex-wrap items-end justify-between gap-6 px-1 pt-1">
+        <div className="flex flex-col gap-1">
           <span className="kicker">TRAINING REPORT · 培训分析报告</span>
-          <h1 className="m-0 font-serif text-[34px] text-t1" style={{ fontWeight: 900 }}>{title}</h1>
-          <span className="font-mono text-[11px] text-t3">{st.domain || "企业培训"} · {range === "all" ? "全部时间" : range === "today" ? "今天" : `近 ${range.replace("d", "")} 天`}
+          <h1 className="m-0 text-2xl font-semibold text-t1">{title}</h1>
+          <span className="text-xs text-t3">{st.domain || "企业培训"} · {range === "all" ? "全部时间" : range === "today" ? "今天" : `近 ${range.replace("d", "")} 天`}
             {r.generated_at && ` · 分析生成于 ${r.generated_at.slice(0, 16).replace("T", " ")}`}</span>
         </div>
         <div className="flex items-center gap-3 print:hidden">
-          {r.stale && t && <span className="font-mono text-[11px] text-goldtext">数据有变化，分析文字可能过时</span>}
+          {r.stale && t && <span className="rounded-full bg-[var(--soft-warn)] px-2.5 py-0.5 text-xs text-warn">数据有变化，分析文字可能过时</span>}
           {err && <span className="text-xs text-bad">{err}</span>}
           <Button onClick={() => window.print()}>打印 / 导出 PDF</Button>
-          <Button variant="solid" busy={busy} onClick={() => void regenerate()}>{t ? "重新分析" : "生成分析"}</Button>
+          <button type="button" disabled={busy} onClick={() => void regenerate()} className={busy ? "btn-ai h-10 px-5 text-sm shimmer" : "btn-ai h-10 px-5 text-sm"}>{t ? "重新分析" : "生成分析"}</button>
         </div>
       </header>
       {!st.sample.enough && (
-        <p className="mt-6 border-l-2 border-gold pl-4 text-sm text-goldtext">样本不足：目前只有 {st.sample.plays} 局（少于 10 局），以下结论仅供参考。</p>
+        <p className="m-0 mt-4 rounded-2xl bg-[var(--soft-warn)] px-4 py-2.5 text-sm text-warn">样本不足：目前只有 {st.sample.plays} 局（少于 10 局），以下结论仅供参考。</p>
       )}
 
       <Chapter no="01" title="概览">
-        <section className="grid border-b border-line" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+        <section className="inset grid overflow-hidden" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
           <Ledger first size={48} label="PLAYS · 游玩" value={int(st.sample.plays)} sub={`已结束 ${st.sample.finished} 局`} />
           <Ledger size={48} label="COMPLETION · 完成率" value={pct(st.sample.completion_rate)} sub="只算已经结束的局" />
           <Ledger size={48} label="GAME OVER · 出局率" value={pct(st.sample.gameover_rate)} sub={`重试改正率 ${pct(st.retry_fix_rate)}`} />
           <Ledger size={48} label="RUNTIME · 平均时长" value={st.sample.avg_duration_s === null ? "—" : duration(st.sample.avg_duration_s * 1000)} sub={`补救成功率 ${pct(st.recovery_rate)}`} />
         </section>
-        <div className="mt-6"><AiText empty={!t}>{t?.overview}</AiText></div>
+        <div className="mt-4"><AiText empty={!t}>{t?.overview}</AiText></div>
       </Chapter>
 
       <Chapter no="02" title="分类与知识点掌握度">
@@ -103,7 +108,7 @@ export function TrainingReport({ storyId, title, version, range, map }: { storyI
         ]} />
         {!!st.top_mistakes.length && (
           <div className="mt-6">
-            <span className="tag mb-2 block">最常见的错误选择</span>
+            <span className="mb-2 block text-xs text-t3">最常见的错误选择</span>
             <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
               {st.top_mistakes.map((m, i) => (
                 <li key={i} className="text-t2">「{m.scene}」选了 <span className="text-t1">「{m.option}」</span> · 占该场景选择的 {pct(m.rate)}{m.rationale && <span className="text-t3"> —— {m.rationale}</span>}</li>
@@ -114,11 +119,11 @@ export function TrainingReport({ storyId, title, version, range, map }: { storyI
         {t && t.weaknesses.length > 0 && (
           <div className="mt-6 flex flex-col gap-3">
             {t.weaknesses.map((w, i) => (
-              <div key={i} className="glass-flat px-5 py-4">
-                <p className="m-0 font-serif text-base text-t1" style={{ fontWeight: 700 }}>{w.point} <span className="text-xs text-t3">{w.category}</span></p>
+              <div key={i} className="inset px-5 py-4">
+                <p className="m-0 text-base font-semibold text-t1">{w.point} <span className="text-xs font-normal text-t3">{w.category}</span></p>
                 <p className="m-0 mt-1 text-[13px] text-t2">依据：{w.evidence}</p>
                 <p className="m-0 mt-1 text-[13px] text-t2">诊断：{w.diagnosis}</p>
-                <p className="m-0 mt-1 text-[13px] text-goldtext">建议：{w.recommendation}</p>
+                <p className="m-0 mt-1 text-[13px] font-medium text-t1">建议：{w.recommendation}</p>
               </div>
             ))}
           </div>
@@ -127,15 +132,15 @@ export function TrainingReport({ storyId, title, version, range, map }: { storyI
 
       <Chapter no="04" title="决策路径与出局">
         {map?.graph ? <StoryFlow data={map} byVerdict /> : <Skeleton className="h-60" />}
-        <div className="mt-3 flex gap-6 font-mono text-[11px] text-t3">
+        <div className="mt-3 flex gap-6 text-xs text-t3">
           {(["compliant", "risky", "violation"] as const).map((v) => (
-            <span key={v} className="flex items-center gap-2"><span aria-hidden className="h-0.5 w-5" style={{ background: VERDICT_COLOR[v] }} />{{ compliant: "合规", risky: "有风险", violation: "违规" }[v]}</span>
+            <span key={v} className="flex items-center gap-2"><span aria-hidden className="h-1 w-5 rounded-full" style={{ background: VERDICT_COLOR[v] }} />{{ compliant: "合规", risky: "有风险", violation: "违规" }[v]}</span>
           ))}
           <span>线越粗走的人越多</span>
         </div>
         {!!st.gameover_reasons.length && (
           <div className="mt-6">
-            <span className="tag mb-2 block">出局原因</span>
+            <span className="mb-2 block text-xs text-t3">出局原因</span>
             <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-t2">
               {st.gameover_reasons.map((g, i) => <li key={i}>{pct(g.share)} · {g.reason}</li>)}
             </ul>
@@ -167,8 +172,8 @@ export function TrainingReport({ storyId, title, version, range, map }: { storyI
         </AiText>
       </Chapter>
 
-      <section className="pt-10 text-xs leading-relaxed text-t3">
-        <span className="tag mb-2 block">附：方法与样本</span>
+      <section className="px-1 pt-6 text-xs leading-relaxed text-t3">
+        <span className="mb-2 block text-xs font-medium text-t2">附：方法与样本</span>
         样本：{st.sample.plays} 局正式游玩（不含作者试玩和"回到分岔点"重开的局）。判定来自故事里每个选项标注的知识点和判定（合规 / 有风险 / 违规），
         填写题在玩家本机判分、只上报是否答对和命中的要点。AI 分析只接收汇总数字，不含玩家信息和原文。本报告是原型，结论仅供培训设计参考。
       </section>

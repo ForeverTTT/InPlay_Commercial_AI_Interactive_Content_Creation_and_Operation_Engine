@@ -17,7 +17,7 @@ export function Dots({ path, count, color, dur = 3, r = 2 }: { path: string; cou
   return (
     <>
       {Array.from({ length: count }).map((_, i) => (
-        <circle key={i} r={r} className="flow-dot" style={{ fill: color, filter: `drop-shadow(0 0 3px ${color})` }}>
+        <circle key={i} r={r} className="flow-dot" style={{ fill: color }}>
           <animateMotion dur={`${dur}s`} repeatCount="indefinite" path={path} begin={`${(-i * dur) / count}s`} />
         </circle>
       ))}
@@ -30,14 +30,15 @@ export const FlowEdge = memo(function FlowEdge(p: EdgeProps<Edge<FlowEdgeData, "
     sourcePosition: p.sourcePosition, targetPosition: p.targetPosition });
   const d = p.data!;
   const lit = d.hot || p.selected || d.hover;
-  const color = d.error ? "var(--ember)" : "var(--teal)";
+  // v4：普通的线是浅蓝细线，选中 / 悬停的线用主色加粗；出错的线是低饱和红
+  const color = d.error ? "var(--ember)" : lit ? "var(--gold)" : "var(--teal)";
   return (
     <>
       <BaseEdge id={p.id} path={path} markerEnd={`url(#${d.error ? "arrow-ember" : lit ? "arrow-teal-hi" : "arrow-teal"})`}
-        style={{ stroke: color, strokeWidth: lit ? 1.6 : 1, strokeOpacity: lit ? 1 : 0.55 }} interactionWidth={16} />
-      <Dots path={path} count={lit ? 3 : 1} color={color} />
+        style={{ stroke: color, strokeWidth: lit ? 2.4 : 1.8, strokeOpacity: lit ? 0.9 : 0.45 }} interactionWidth={16} />
+      {lit && <Dots path={path} count={2} color={color} />}
       {d.fresh && (
-        <circle r={2.5} className="flow-dot" style={{ fill: "var(--gold-hi)", filter: "drop-shadow(0 0 6px var(--gold))" }}>
+        <circle r={2.5} className="flow-dot" style={{ fill: "var(--teal)" }}>
           <animateMotion dur="0.6s" repeatCount="1" path={path} fill="freeze" />
           <animate attributeName="opacity" values="1;1;0" dur="0.9s" fill="freeze" />
         </circle>

@@ -1,10 +1,10 @@
 "use client";
-// 首页（界面设计第 5 节）：品牌首屏 → 本周精选 → 创作台 → 社区故事。剧照区块通栏、上下渐隐，滚动时画面连续。
+// 首页（界面设计 v4）：应用窗口 + 左侧栏；品牌首屏（字标 + 扇形三联剧照）→ NOW SHOWING → 本周精选 → 创作台（AI 模块）→ 社区故事。
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FitTitle, LogoMark, Photo, Wordmark } from "@/components/ui/Brand";
+import { FitTitle, Photo } from "@/components/ui/Brand";
 import { Modal } from "@/components/ui/Overlay";
 import { community } from "@/lib/api";
 import { roman } from "@/lib/format";
@@ -12,7 +12,7 @@ import type { CommunityCard } from "@/lib/types";
 import { CommunityWall } from "./CommunityWall";
 import { IdeaInput } from "./IdeaInput";
 import { zoomTo } from "./StoryCard";
-import { TopBar } from "./TopBar";
+import { AppFrame } from "./AppFrame";
 
 const ROTATE_MS = 12_000;
 
@@ -59,16 +59,21 @@ export function Home({ hot: initial }: { hot: CommunityCard[] }) {
   }, [featured]);
 
   return (
-    <main className="relative overflow-hidden fade-in">
-      <TopBar overlay />
-      <BrandHero stills={stills} featured={featured} current={idx} />
-      {cur && (
-        <Featured list={featured} idx={idx} setIdx={(i) => { setIdx(i); setPaused(true); }} card={cur} />
-      )}
-      <CreateSection still={stills[1]?.src ?? stills[0]?.src ?? null} />
-      <CommunityWall />
-      <Footer />
-    </main>
+    <AppFrame>
+      <main className="relative flex flex-col gap-[18px] px-[30px] pb-10 pt-[26px] fade-in">
+        <div className="flex items-center justify-between">
+          <span className="text-[13px] text-t3">InPlay / <b className="font-medium text-t1">发现</b></span>
+          <a href="#featured" className="btn-glass h-[34px] px-3 text-[13px]">看看本周精选</a>
+        </div>
+        <BrandHero stills={stills} featured={featured} current={idx} />
+        {cur && (
+          <Featured list={featured} idx={idx} setIdx={(i) => { setIdx(i); setPaused(true); }} card={cur} />
+        )}
+        <CreateSection />
+        <CommunityWall />
+        <Footer />
+      </main>
+    </AppFrame>
   );
 }
 
@@ -76,93 +81,79 @@ type Still = { src: string | null; label: string; id: string | null; title: stri
 
 function BrandHero({ stills, featured, current }: { stills: Still[]; featured: CommunityCard[]; current: number }) {
   const router = useRouter();
-  const [hover, setHover] = useState<number | null>(null);
+  const bg = stills.find((s) => s.src)?.src ?? null;
   return (
-    <section aria-label="InPlay 介绍" className="relative h-[820px] overflow-hidden">
-      {/* 三联剧照：鼠标移到哪一幕，那一幕就展开、提亮，其他两幕让开；点击进入游玩 */}
-      <div className="absolute bottom-0 left-[40%] right-0 top-0 flex gap-1.5" onMouseLeave={() => setHover(null)}>
-        {stills.map((s, i) => {
-          const on = hover === i;
-          const Tag = s.id ? "button" : "div";
-          return (
-            <Tag key={i} type={s.id ? "button" : undefined} aria-label={s.id ? `游玩《${s.title}》` : undefined}
-              onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)}
-              onClick={s.id ? () => router.push(`/play/${s.id}?src=community`) : undefined}
-              className={clsx("group relative min-w-0 overflow-hidden text-left outline-none", s.id && "cursor-pointer")}
-              style={{ marginTop: i * 64, flexGrow: on ? 2.3 : hover === null ? 1 : 0.75, flexBasis: 0,
-                transition: "flex-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1)" }}>
-              <Photo src={s.src} className="absolute inset-0" position="50% 35%"
-                imgClassName="transition-[transform,filter] duration-[900ms] ease-out"
-                style={{ transform: on ? "scale(1.04)" : "scale(1)", filter: on ? "brightness(1.12)" : hover !== null ? "brightness(0.7)" : undefined,
-                  transition: "transform 900ms ease-out, filter 700ms ease-out" }} />
-              {s.label && (
-                <span className="absolute bottom-[132px] left-4 right-4 z-20 flex flex-col gap-2">
-                  <span className="font-mono text-[10px]" style={{ letterSpacing: "0.16em", color: "#d9d0bf" }}>
-                    REEL {String(i + 1).padStart(2, "0")} · {s.label}
+    <>
+      <section aria-label="InPlay 介绍" className="panel relative grid h-[580px] items-center overflow-hidden !p-0" style={{ gridTemplateColumns: "minmax(0,0.9fr) minmax(0,1.1fr)" }}>
+        {/* 背景：第一张剧照大面积虚化，左侧渐变成窗口底色，文字区保持干净 */}
+        {bg && (
+          <div aria-hidden className="pointer-events-none absolute -inset-10" style={{ backgroundImage: `url(${bg})`, backgroundSize: "cover", backgroundPosition: "center", filter: "blur(46px) saturate(1.15)", opacity: 0.62 }} />
+        )}
+        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(90deg, rgb(var(--scrim-rgb)) 28%, rgba(var(--scrim-rgb),0.5) 58%, rgba(var(--scrim-rgb),0.05))" }} />
+        <div className="relative flex flex-col gap-3.5 pl-[52px]">
+          <span className="text-xs text-t3">Interactive Story Studio</span>
+          <h1 className="m-0 my-1.5 flex items-end text-t1" style={{ lineHeight: 0.82 }}>
+            <span style={{ fontSize: 118, fontWeight: 700, letterSpacing: "-7px" }}>In</span>
+            <span className="font-logo" style={{ fontSize: 138, fontStyle: "italic", fontWeight: 500, letterSpacing: "-3px", marginLeft: 4 }}>Play</span>
+            <i aria-hidden className="mb-[18px] ml-3 h-0 w-0" style={{ borderLeft: "22px solid var(--gold)", borderTop: "14px solid transparent", borderBottom: "14px solid transparent" }} />
+          </h1>
+          <p className="m-0 text-[30px] font-semibold text-t1" style={{ letterSpacing: "-0.4px" }}>每一幕，都由你决定</p>
+          <p className="m-0 text-[15px] text-t2">一句开场，五分钟变成一部可以玩的互动影像。</p>
+          <p className="m-0 flex flex-wrap gap-2">
+            <span className="chip">互动故事</span><span className="chip on">企业培训</span><span className="chip">品牌宣传</span><span className="chip">文旅导览</span>
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2.5">
+            <a href="#create" className="btn-gold h-12 px-6">
+              <span className="text-[15px]">开始创作</span>
+              <span className="kbd">CREATE</span>
+            </a>
+            <a href="#featured" className="btn-glass h-12 px-5 text-[15px]">看看本周精选</a>
+          </div>
+        </div>
+        {/* 三联剧照：扇形叠放；鼠标移到哪一张，那一张转正、上浮、放大到最前面；点击进入游玩 */}
+        <div className="reels relative flex h-full items-center justify-center pr-6">
+          {stills.map((s, i) => {
+            const Tag = s.id ? "button" : "div";
+            return (
+              <Tag key={i} type={s.id ? "button" : undefined} aria-label={s.id ? `游玩《${s.title}》` : undefined}
+                onClick={s.id ? () => router.push(`/play/${s.id}?src=community`) : undefined}
+                className={clsx("reel text-left", `r${i + 1}`)}>
+                <Photo src={s.src} className="absolute inset-0" position="50% 35%" imgClassName="reel-img" />
+                {s.label && (
+                  <span className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 px-4 pb-3.5 pt-11" style={{ background: "linear-gradient(180deg, transparent, rgba(14,19,32,0.82))" }}>
+                    <span className="text-[11px]" style={{ color: "rgba(255,255,255,0.72)" }}>REEL {String(i + 1).padStart(2, "0")} · {s.label}</span>
+                    {s.id && (
+                      <span className="flex items-center justify-between gap-2">
+                        <b className="truncate text-[17px] font-semibold text-white">{s.title}</b>
+                        <span className="shrink-0 text-xs" style={{ color: "rgba(255,255,255,0.85)" }}>PLAY ›</span>
+                      </span>
+                    )}
                   </span>
-                  {s.id && (
-                    <span className="flex items-center gap-3 transition-[opacity,transform] duration-500"
-                      style={{ opacity: on ? 1 : 0, transform: on ? "translateY(0)" : "translateY(8px)" }}>
-                      <span className="truncate font-serif text-[22px] text-[#f3ecdf]" style={{ fontWeight: 900, letterSpacing: "0.06em", textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}>{s.title}</span>
-                      <span className="shrink-0 font-display text-[11px] text-[#e3c27f]" style={{ fontWeight: 700, letterSpacing: "0.3em" }}>PLAY ›</span>
-                    </span>
-                  )}
-                </span>
-              )}
-              <span aria-hidden className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-500"
-                style={{ opacity: on ? 1 : 0, boxShadow: "inset 0 0 0 1px rgba(201,163,91,0.55)" }} />
-            </Tag>
-          );
-        })}
-      </div>
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to right, rgb(var(--scrim-rgb)) 0%, rgb(var(--scrim-rgb)) 40%, rgba(var(--scrim-rgb),0.55) 52%, rgba(var(--scrim-rgb),0.1) 72%, rgba(var(--scrim-rgb),0.25) 100%)" }} />
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(var(--scrim-rgb),0.85) 0%, rgba(var(--scrim-rgb),0) 16%, rgba(var(--scrim-rgb),0) 58%, rgb(var(--scrim-rgb)) 100%)" }} />
-
-      <div className="absolute left-16 top-[168px] flex max-w-[640px] flex-col gap-[22px]">
-        <div className="flex items-center gap-4">
-          <span className="kicker" style={{ fontSize: 12 }}>INTERACTIVE STORY STUDIO</span>
-          <span aria-hidden className="h-px w-14 bg-gold" />
+                )}
+              </Tag>
+            );
+          })}
         </div>
-        <h1 className="m-0 flex items-center gap-[18px] text-t1">
-          <LogoMark size={60} glow />
-          <span className="font-logo" style={{ fontSize: 96, fontWeight: 700, lineHeight: 1, letterSpacing: "0.03em" }}>InPlay</span>
-        </h1>
-        <p className="m-0 mt-1.5 font-serif text-[40px] text-t1" style={{ fontWeight: 900, letterSpacing: "0.12em" }}>每一幕，都由你决定</p>
-        <div aria-hidden className="flare w-[560px] max-w-full" />
-        <p className="m-0 max-w-[560px] text-md text-t2">写下一句开场，InPlay 为你整理角色、搭好分支剧情、画出每一幕场景，五分钟变成一部可以玩的互动影像。发布之后，每位玩家的选择都会回到你的看板上。</p>
-        <p className="m-0 flex flex-wrap gap-x-[26px] gap-y-2 font-mono text-xs text-t3" style={{ letterSpacing: "0.14em" }}>
-          <span>互动故事</span><span>企业培训</span><span>品牌宣传</span><span>文旅导览</span>
-        </p>
-        <div className="mt-2 flex flex-wrap gap-3.5">
-          <a href="#create" className="btn-gold h-14 pl-[30px] pr-[22px]">
-            <span className="text-lg">开始创作</span>
-            <span className="font-display text-[11px]" style={{ fontWeight: 700, letterSpacing: "0.3em", opacity: 0.6 }}>CREATE</span>
-          </a>
-          <a href="#featured" className="btn-glass h-14 px-[26px] text-[15px]" style={{ boxShadow: "inset 0 1px 0 var(--glass-hi), 0 14px 34px var(--shadow)" }}>看看本周精选</a>
-        </div>
-      </div>
-
-      {/* z-[25]：盖住剧照悬停时的金边（z-10）和标签（z-20），但仍在固定顶栏（z-30）下面 */}
-      <div className="glass absolute bottom-[22px] left-12 right-12 z-[25] flex h-[72px] items-center gap-10 px-[26px]"
-        style={{ boxShadow: "inset 0 1px 0 var(--glass-hi), 0 24px 60px var(--shadow)" }}>
+      </section>
+      {/* NOW SHOWING：和本周精选一致，当前轮播到的那一部加深 */}
+      <div className="panel flex h-[54px] items-center gap-[26px] !rounded-[18px] px-5">
         <span className="kicker">NOW SHOWING</span>
-        {/* 和本周精选一致：精选里的全部作品，金边跟着精选当前轮播到的那一部走 */}
         {featured.map((c, i) => (
-          <a key={c.id} href="#featured" className="flex min-w-0 items-center gap-3.5">
-            <span className="h-8 w-14 shrink-0 overflow-hidden transition-shadow duration-mid" style={{ boxShadow: `0 0 0 1px ${i === current ? "var(--gold)" : "var(--line-2)"}` }}>
+          <a key={c.id} href="#featured" className="flex min-w-0 items-center gap-2.5">
+            <span className="h-7 w-10 shrink-0 overflow-hidden rounded-lg transition-shadow duration-mid" style={{ boxShadow: i === current ? "0 0 0 2px var(--gold)" : undefined }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {c.cover_url && <img src={c.cover_url} alt="" className="photo h-full w-full object-cover" />}
             </span>
-            <span className={clsx("truncate font-serif text-[15px] transition-colors duration-mid", i === current ? "text-t1" : "text-t2")} style={{ fontWeight: 700 }}>{c.title}</span>
+            <span className={clsx("truncate text-sm transition-colors duration-mid", i === current ? "font-medium text-t1" : "text-t2")}>{c.title}</span>
           </a>
         ))}
         <span className="flex-1" />
-        <a href="#featured" className="flex items-center gap-2.5 font-mono text-[11px] text-t3" style={{ letterSpacing: "0.2em" }}>
+        <a href="#featured" className="flex items-center gap-1.5 text-xs text-t3">
           SCROLL
-          <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.25}><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+          <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M12 5v14M6 13l6 6 6-6" /></svg>
         </a>
       </div>
-    </section>
+    </>
   );
 }
 
@@ -177,97 +168,97 @@ function Featured({ list, idx, setIdx, card }: { list: CommunityCard[]; idx: num
   const kicker = [card.genre, card.tagline?.toUpperCase()].filter(Boolean).join(" · ") || card.tone;
 
   return (
-    <section id="featured" aria-labelledby="featured-title" className="relative h-[900px] overflow-hidden">
-      <div ref={coverRef} className="absolute bottom-0 left-[22%] right-0 top-0">
-        {list.map((c, i) => (
-          <div key={c.id} className="absolute inset-0 transition-opacity ease-cine" style={{ opacity: i === idx ? 1 : 0, transitionDuration: "1600ms" }}>
-            <Photo src={c.cover_url} alt={i === idx ? c.title : ""} className="absolute inset-0" position="50% 30%" imgClassName={i === idx ? "kenburns" : undefined} />
-          </div>
-        ))}
-      </div>
-      <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(to right, rgb(var(--scrim-rgb)) 0%, rgb(var(--scrim-rgb)) 24%, rgba(var(--scrim-rgb),0.82) 36%, rgba(var(--scrim-rgb),0.08) 62%, rgba(var(--scrim-rgb),0.3) 100%)" }} />
-      <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgb(var(--scrim-rgb)) 0%, rgba(var(--scrim-rgb),0) 24%, rgba(var(--scrim-rgb),0) 66%, rgb(var(--scrim-rgb)) 100%)" }} />
-
-      <div className="absolute left-16 right-16 top-[104px] flex flex-wrap items-end justify-between gap-6">
-        <div className="flex flex-col gap-3">
-          <span className="kicker" style={{ fontSize: 12 }}>NOW SHOWING</span>
-          <h2 id="featured-title" className="m-0 font-serif text-2xl text-t1" style={{ fontWeight: 900, letterSpacing: "0.06em" }}>本周精选</h2>
+    <section id="featured" aria-labelledby="featured-title" className="mt-[22px] flex scroll-mt-6 flex-col gap-[18px]">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-col gap-1">
+          <span className="kicker">NOW SHOWING</span>
+          <h2 id="featured-title" className="m-0 text-[24px] font-semibold text-t1">本周精选</h2>
         </div>
         <span className="slate">社区里最热的作品 · 每周更新 · 2.39:1</span>
       </div>
-
-      <div key={card.id} className="absolute bottom-[170px] left-16 flex w-[600px] flex-col gap-[18px] fade-in">
-        <span className="slate">№ {roman(idx + 1)}{card.start_title ? ` · SC.01 ${card.start_title}` : ""}</span>
-        {kicker && <span className="kicker">{kicker}</span>}
-        <FitTitle text={card.title} max={84} />
-        <div aria-hidden className="flare w-[440px]" />
-        {card.logline && <p className="m-0 text-base leading-[1.9] text-t2">{card.logline}</p>}
-        <p className="m-0 flex flex-wrap gap-x-[22px] gap-y-2 font-mono text-xs text-t3" style={{ letterSpacing: "0.12em" }}>
-          <span>约 {card.minutes || 5} 分钟</span>
-          {card.nodes ? <span>{card.nodes} 个场景</span> : null}
-          {card.endings ? <span>{card.endings} 个结局</span> : null}
-        </p>
-        <div className="mt-1.5 flex flex-wrap gap-3.5">
-          <button type="button" onClick={go} className="btn-gold h-[54px] pl-[30px] pr-[22px]">
-            <span className="text-[17px]">开始游玩</span>
-            <span className="font-display text-[11px]" style={{ fontWeight: 700, letterSpacing: "0.3em", opacity: 0.6 }}>PLAY</span>
-            <span className="kbd">ENTER</span>
-          </button>
-          <button type="button" onClick={() => setDetail(true)} className="btn-glass h-[54px] px-6 text-sm">作品详情</button>
-        </div>
-      </div>
-
-      {cast.length > 0 && (
-        <aside aria-label="登场角色" className="glass absolute bottom-[170px] right-16 flex flex-col items-end gap-3 px-[18px] pb-3.5 pt-[18px] fade-in"
-          style={{ boxShadow: "inset 0 1px 0 var(--glass-hi), 0 24px 60px var(--shadow)" }}>
-          <span className="kicker">CAST</span>
-          {cast.slice(0, 3).map((c, i) => (
-            <div key={c.id} className="flex items-center gap-3">
-              <span className="text-right">
-                <span className="block font-serif text-sm text-t1" style={{ fontWeight: 700 }}>{c.name}</span>
-                <span className="font-mono text-[10px] text-t3" style={{ letterSpacing: "0.12em" }}>{c.role}</span>
-              </span>
-              <span className="h-[68px] w-[52px] overflow-hidden" style={{ boxShadow: `0 0 0 1px ${i === 0 ? "var(--gold)" : "var(--line-2)"}` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {c.avatar_url && <img src={c.avatar_url} alt={c.name} className="photo h-full w-full object-cover" />}
-              </span>
+      <div className="panel grid !p-2.5" style={{ gridTemplateColumns: "minmax(0,1.2fr) minmax(0,1fr)" }}>
+        <div ref={coverRef} className="relative h-[440px] overflow-hidden rounded-2xl">
+          {list.map((c, i) => (
+            <div key={c.id} className="absolute inset-0 transition-opacity ease-cine" style={{ opacity: i === idx ? 1 : 0, transitionDuration: "1600ms" }}>
+              <Photo src={c.cover_url} alt={i === idx ? c.title : ""} className="absolute inset-0" position="50% 30%" imgClassName={i === idx ? "kenburns" : undefined} />
             </div>
           ))}
-          {more > 0 && <span className="font-mono text-[10px] text-t3" style={{ letterSpacing: "0.14em" }}>+ {more} 位</span>}
-        </aside>
-      )}
-
-      <div className="absolute bottom-14 left-16 right-16 flex items-center gap-11 border-t border-line pt-6">
-        {list.map((c, i) => (
-          <button key={c.id} type="button" onClick={() => setIdx(i)} aria-current={i === idx ? "true" : undefined}
-            className="flex min-w-[260px] items-center gap-4 text-left">
-            <span className={clsx("font-display text-[22px]", i === idx ? "text-goldtext" : "text-t4")} style={{ fontWeight: 700 }}>{roman(i + 1)}</span>
-            {i !== idx && (
-              <span className="h-9 w-16 overflow-hidden" style={{ boxShadow: "0 0 0 1px var(--line-2)" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {c.cover_url && <img src={c.cover_url} alt="" className="photo h-full w-full object-cover" />}
-              </span>
-            )}
-            <span className="flex flex-1 flex-col gap-2">
-              <span className={clsx("font-serif text-[15px]", i === idx ? "text-t1" : "text-t2")} style={{ fontWeight: 700 }}>{c.title}</span>
-              {i === idx && (
-                <span aria-hidden className="h-px bg-line2">
-                  <span key={`${c.id}-${idx}`} className="block h-full bg-gold" style={{ boxShadow: "0 0 8px var(--gold)", animation: `featured-progress ${ROTATE_MS}ms linear forwards` }} />
+        </div>
+        <div key={card.id} className="flex min-w-0 flex-col gap-3 py-[22px] pl-[30px] pr-[26px] fade-in">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="slate">№ {roman(idx + 1)}{card.start_title ? ` · SC.01 ${card.start_title}` : ""}</span>
+            {kicker && <span className="rounded-full bg-sunk px-2 py-0.5 text-[11px] font-medium text-t2">{kicker}</span>}
+          </div>
+          <FitTitle text={card.title} max={34} min={24} />
+          {card.logline && <p className="m-0 line-clamp-4 text-sm leading-[1.75] text-t2">{card.logline}</p>}
+          <p className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-t2">
+            <span>约 {card.minutes || 5} 分钟</span>
+            {card.nodes ? <span>{card.nodes} 个场景</span> : null}
+            {card.endings ? <span>{card.endings} 个结局</span> : null}
+          </p>
+          <div className="flex flex-wrap gap-2.5">
+            <button type="button" onClick={go} className="btn-gold h-11 px-5">
+              <span className="text-[15px]">开始游玩</span>
+              <span className="kbd">PLAY</span>
+              <span className="kbd">ENTER</span>
+            </button>
+            <button type="button" onClick={() => setDetail(true)} className="btn-glass h-11 px-5 text-sm">作品详情</button>
+          </div>
+          {cast.length > 0 && (
+            <>
+              <div className="my-1.5 h-px bg-line" />
+              <span className="kicker">CAST</span>
+              <div aria-label="登场角色" className="grid grid-cols-2 gap-2.5">
+                {cast.slice(0, 3).map((c) => (
+                  <div key={c.id} className="flex min-w-0 items-center gap-2.5">
+                    <span className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-bg2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {c.avatar_url && <img src={c.avatar_url} alt={c.name} className="photo h-full w-full object-cover" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-t1">{c.name}</span>
+                      <span className="block truncate text-xs text-t3">{c.role}</span>
+                    </span>
+                  </div>
+                ))}
+                {more > 0 && <span className="flex items-center text-xs text-t3">+ {more} 位</span>}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-2.5">
+        <div className="panel grid flex-1 gap-1 !rounded-[18px] !p-[5px]" style={{ gridTemplateColumns: `repeat(${Math.max(1, list.length)}, minmax(0,1fr))` }}>
+          {list.map((c, i) => (
+            <button key={c.id} type="button" onClick={() => setIdx(i)} aria-current={i === idx ? "true" : undefined}
+              className={clsx("flex min-w-0 items-center gap-2.5 rounded-[13px] px-3 py-2 text-left text-sm transition-colors", i === idx ? "bg-on font-medium text-t1 shadow-[var(--on-shadow)]" : "text-t2 hover:text-t1")}>
+              <span className="text-xs text-t3">{roman(i + 1)}</span>
+              {i !== idx && (
+                <span className="h-[22px] w-[34px] shrink-0 overflow-hidden rounded-md">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {c.cover_url && <img src={c.cover_url} alt="" className="photo h-full w-full object-cover" />}
                 </span>
               )}
-            </span>
-          </button>
-        ))}
-        <span className="flex-1" />
+              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span className="truncate">{c.title}</span>
+                {i === idx && (
+                  <span aria-hidden className="h-0.5 overflow-hidden rounded-full bg-line2">
+                    <span key={`${c.id}-${idx}`} className="block h-full rounded-full bg-gold" style={{ animation: `featured-progress ${ROTATE_MS}ms linear forwards` }} />
+                  </span>
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
         {list.length > 1 && (
-          <div className="flex gap-2">
-            <button type="button" aria-label="上一部" onClick={() => setIdx((idx - 1 + list.length) % list.length)} className="btn-glass h-11 w-11 text-t2">
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.25}><path d="M15 5l-7 7 7 7" /></svg>
+          <>
+            <button type="button" aria-label="上一部" onClick={() => setIdx((idx - 1 + list.length) % list.length)} className="btn-glass h-9 w-9 text-t2">
+              <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M15 5l-7 7 7 7" /></svg>
             </button>
-            <button type="button" aria-label="下一部" onClick={() => setIdx((idx + 1) % list.length)} className="btn-glass h-11 w-11 text-t2">
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.25}><path d="M9 5l7 7-7 7" /></svg>
+            <button type="button" aria-label="下一部" onClick={() => setIdx((idx + 1) % list.length)} className="btn-glass h-9 w-9 text-t2">
+              <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M9 5l7 7-7 7" /></svg>
             </button>
-          </div>
+          </>
         )}
       </div>
       <style>{`@keyframes featured-progress { from { width: 0 } to { width: 100% } }`}</style>
@@ -276,7 +267,7 @@ function Featured({ list, idx, setIdx, card }: { list: CommunityCard[]; idx: num
         footer={<button type="button" onClick={() => { setDetail(false); go(); }} className="btn-gold h-11 px-6"><span className="text-[15px]">开始游玩</span></button>}>
         <div className="flex flex-col gap-5">
           {card.logline && <p className="m-0 text-base leading-[1.9] text-t2">{card.logline}</p>}
-          <p className="m-0 font-mono text-xs text-t3" style={{ letterSpacing: "0.12em" }}>
+          <p className="m-0 text-xs text-t3">
             约 {card.minutes || 5} 分钟 · {card.nodes} 个场景 · {card.endings} 个结局 · 作者 {card.author}
             {card.cast_count > cast.length ? ` · 共 ${card.cast_count} 位角色` : ""}
           </p>
@@ -284,12 +275,12 @@ function Featured({ list, idx, setIdx, card }: { list: CommunityCard[]; idx: num
             <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0">
               {cast.map((c) => (
                 <li key={c.id} className="flex gap-3">
-                  <span className="h-[60px] w-[46px] shrink-0 overflow-hidden" style={{ boxShadow: "0 0 0 1px var(--line-2)" }}>
+                  <span className="h-[52px] w-[52px] shrink-0 overflow-hidden rounded-[12px] bg-bg2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {c.avatar_url && <img src={c.avatar_url} alt={c.name} className="photo h-full w-full object-cover" />}
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-serif text-sm text-t1" style={{ fontWeight: 700 }}>{c.name} <span className="font-mono text-[10px] text-t3">{c.role}</span></span>
+                    <span className="block text-sm font-medium text-t1">{c.name} <span className="text-xs font-normal text-t3">{c.role}</span></span>
                     {c.bio && <span className="line-clamp-2 text-xs text-t2">{c.bio}</span>}
                   </span>
                 </li>
@@ -302,44 +293,37 @@ function Featured({ list, idx, setIdx, card }: { list: CommunityCard[]; idx: num
   );
 }
 
-function CreateSection({ still }: { still: string | null }) {
+function CreateSection() {
   const steps = ["设定与角色", "分支故事线", "场景画面", "发布与数据"];
   return (
-    <div className="relative overflow-hidden border-y border-line bg-bg1">
-      {/* 背景剧照固定高度：创作台内容变高（预览、高级设置展开）时图片不跟着缩放，只在底部淡出 */}
-      <div aria-hidden className="absolute right-0 top-0 h-[860px] w-[58%]">
-        <Photo src={still} className="absolute inset-0" position="60% 40%" />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(to right, var(--bg-1) 0%, rgba(var(--scrim-rgb),0.55) 45%, rgba(var(--scrim-rgb),0.25) 100%)" }} />
-        <div className="absolute inset-x-0 bottom-0 h-40" style={{ background: "linear-gradient(to bottom, transparent, var(--bg-1))" }} />
+    <section id="create" aria-labelledby="create-title" className="mt-[22px] flex scroll-mt-6 flex-col gap-[18px]">
+      <div className="flex flex-col gap-1">
+        <span className="kicker">THE WRITERS&apos; ROOM</span>
+        <h2 id="create-title" className="m-0 text-[24px] font-semibold text-t1">从一句话，到一部可以玩的故事</h2>
       </div>
-      <section id="create" aria-labelledby="create-title" className="relative mx-auto grid max-w-[1440px] scroll-mt-20 items-start gap-x-24 gap-y-16 px-16 pb-28 pt-[120px]"
-        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))" }}>
-        <div className="flex flex-col gap-7">
-          <span className="kicker" style={{ fontSize: 12 }}>THE WRITERS&apos; ROOM</span>
-          <h2 id="create-title" className="m-0 font-serif text-[48px] leading-[1.32] text-t1" style={{ fontWeight: 900, letterSpacing: "0.04em" }}>
-            从一句话，<br />到一部可以玩的故事
-          </h2>
-          <p className="m-0 max-w-[460px] text-base leading-[1.9] text-t2">InPlay 会整理设定和角色，搭出分支故事线，再为每一幕画出场景。每一步都能停下来改，大约五分钟就可以试玩。</p>
-          <ol className="m-0 mt-3.5 grid list-none grid-cols-4 border-t border-line2 p-0">
+      <div className="grid items-start gap-[18px]" style={{ gridTemplateColumns: "minmax(0,0.8fr) minmax(0,1.2fr)" }}>
+        <div className="panel flex flex-col gap-4 p-6">
+          <p className="m-0 text-sm leading-[1.75] text-t2">InPlay 会整理设定和角色，搭出分支故事线，再为每一幕画出场景。每一步都能停下来改，大约五分钟就可以试玩。</p>
+          <ol className="m-0 flex list-none flex-col gap-2 p-0">
             {steps.map((s, i) => (
-              <li key={s} className="flex flex-col gap-1.5 pr-3 pt-[18px]">
-                <span className="font-display text-xl text-goldtext" style={{ fontWeight: 700 }}>{roman(i + 1)}</span>
-                <span className="text-sm text-t1" style={{ fontWeight: 400 }}>{s}</span>
+              <li key={s} className="inset flex items-center justify-between px-4 py-3.5">
+                <span className="text-sm font-medium text-t1">{s}</span>
+                <span className="text-xs text-t3">{roman(i + 1)}</span>
               </li>
             ))}
           </ol>
         </div>
         <IdeaInput />
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
 
 function Footer() {
   return (
-    <footer className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-line px-16 pb-[52px] pt-9">
-      <Wordmark size={18} href={null} className="!text-t2" />
-      <span className="font-mono text-[11px] text-t3" style={{ letterSpacing: "0.1em" }}>故事由 AI 辅助生成 · 玩家的选择会被匿名记录，用于帮助作者改进故事</span>
+    <footer className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-[18px]">
+      <span className="text-sm font-semibold text-t1">InPlay</span>
+      <span className="text-xs text-t3">故事由 AI 辅助生成 · 玩家的选择会被匿名记录，用于帮助作者改进故事</span>
     </footer>
   );
 }
