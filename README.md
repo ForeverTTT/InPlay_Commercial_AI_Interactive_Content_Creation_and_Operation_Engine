@@ -1,15 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="doc/design/v3/screens/hero-light.jpg">
-  <img src="doc/design/v3/screens/hero-dark.jpg" alt="InPlay：每一幕，都由你决定" width="100%">
-</picture>
+<img src="doc/pre/screenshot/main%20page2.png" alt="InPlay 首页：每一幕，都由你决定" width="100%">
 
 # InPlay
 
 **每一幕，都由你决定**
 
-写下一句开场，AI 整理角色、搭出分支剧情、画出每一幕，几分钟变成一部可以玩的互动影像；<br>发布之后，每位玩家的选择都会实时回到作者的故事地图上。
+写下一句开场，AI 整理角色、搭出分支剧情、画出每一幕，几分钟变成一部可以玩的互动影像；<br>发布之后，每位玩家的选择都会实时回到作者的故事地图上。企业培训还可以挂上自己的制度文档，让对错带出处。
 
 ![Next.js](https://img.shields.io/badge/Next.js-14-0b0d10?logo=nextdotjs)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-0b0d10?logo=fastapi)
@@ -20,7 +17,7 @@
 
 课程项目 · IBA6316 / MDS5370 · Group 6
 
-[项目介绍](#项目介绍) · [快速开始](#快速开始) · [项目结构](#项目结构) · [功能与玩法](#功能与玩法) · [界面预览](#界面预览) · [整体架构](#整体架构) · [Agent 架构](#agent-架构) · [技术栈](#技术栈) · [文档](#文档)
+[项目介绍](#项目介绍) · [快速开始](#快速开始) · [项目结构](#项目结构) · [功能与玩法](#功能与玩法) · [界面预览](#界面预览) · [整体架构](#整体架构) · [Agent 架构](#agent-架构) · [私有知识库](#私有知识库) · [技术栈](#技术栈) · [文档](#文档)
 
 </div>
 
@@ -34,10 +31,10 @@ AI 让图文内容变得廉价又雷同；互动内容更吸引人，但做一�
 |---|---|---|
 | 个人创作者 | 悬疑、恋爱、冒险等分支故事 | 玩家最爱走哪条线、在哪里离开 |
 | 留学机构 | "出国第一周"式的情景故事 | 学生最容易在哪一步做错 |
-| 企业培训 | 入职、合规、反诈的情景决策练习 | 完成率、关键情景下的选择 |
+| 企业培训 | 入职、合规、采购等情景决策，可挂上自己的制度文档 | 完成率、违规点、按知识点汇总的培训报告 |
 | 文旅 / 品牌 | 地标传说、品牌故事 | 玩家更认可哪个地点、哪种卖点 |
 
-**几个关键数字**（真实模型实测，见 [评估](#生成效果)）：一个故事约 16 个场景、4–5 个结局；文字部分约 3.6 分钟、约 1 元；加上全部画面约 5–6 分钟、约 4 元。
+**几个关键数字**（真实模型实测，见 [评估](#生成效果)）：一个故事约 16 个场景、4–5 个结局；文字部分约 3.6 分钟、约 1.15 元。加上全部画面，OpenAI 大约 1 美元，OpenRouter 大约 0.6 美元。人工评分平均 4.18 / 5。
 
 ---
 
@@ -246,7 +243,7 @@ pnpm dev
 3. 等终端里出现 **`[web] ✓ Ready in ...`** 和 **`[api] ... Application startup complete.`** 两行。API 日志里的 `api ready (LLM=real via openai, image=openai)` 表示文字和生图都在用 OpenAI。
 4. 用浏览器打开 <http://localhost:3000>。第一次打开页面要编译 10–20 秒，稍等即可。
 5. 点右上角"注册"：用户名、任意格式正确的邮箱、密码（8 位以上，包含字母和数字）。验证码会**自动填入**，不用真的收邮件。
-6. 在首页"开场"写一句想法，就能走一遍 角色 → 文字版故事 → 故事线 → 画面 → 发布，再去游玩和看数据。
+6. 在首页"开场"写一句想法，就能走一遍 角色 → 文字版故事 → 故事线 → 画面 → 发布，再去游玩和看数据。侧栏「知识库」可以上传一份 TXT 制度；创作时勾选知识点，故事就会带上出处。不选则仍是自由创作。
 7. 停止：在终端按 **Ctrl + C**，全部进程会一起停掉。
 
 > **费用**：真实模型每生成一个完整故事约 1 美元（OpenAI，文字约 0.4–0.5，图片约 0.5–0.6）；只重写一个场景或重画一张图只花几分钱。额度用完时任务会立刻停下，提示"模型额度用完了"。各调用点用的模型和价格见 [模型切换方案](doc/InPlay_模型切换方案.md)。
@@ -301,7 +298,7 @@ pnpm dev --fake
 ```
 apps/web               Next.js 前端
 apps/api               FastAPI 接口 + arq worker
-packages/engine        生成引擎 inplay_engine（LangGraph 多 agent）
+packages/engine        生成引擎 inplay_engine（LangGraph 多 agent、知识库检索）
 packages/story-schema  契约导出的 JSON Schema、TS 类型、图规则共享用例
 db/                    SQL 迁移 · 示范故事
 eval/                  评估：测试想法、baseline、消融配置、报告
@@ -317,7 +314,7 @@ infra/  scripts/       docker-compose · dev / bootstrap / seed 等脚本
 
 | 步骤 | 你做什么 | AI 做什么 |
 |---|---|---|
-| 开场 | 在首页创作台写一句想法 | 理解题材、用途、基调，做内容安全检查 |
+| 开场 | 在首页创作台写一句想法，也可以勾选知识库 | 理解题材、用途、基调，做内容安全检查；勾了知识点就把它们写进设定 |
 | Ⅰ 角色 | 改名字、性格、外貌，增删角色，确认后锁定 | 生成设定卡和 3–5 个角色，并画出头像 |
 | Ⅱ 故事线 | 在地图上拖动、加节点、连选项、改对白 | 按幕生成分支故事地图，自动校验并修复结构，再并行写好每一幕 |
 | Ⅲ 画面 | 挑出要重绘的场景 | 用角色头像作参考图，为每一幕画出风格统一的场景 |
@@ -325,43 +322,59 @@ infra/  scripts/       docker-compose · dev / bootstrap / seed 等脚本
 
 **游玩**：不用登录就能玩社区故事和分享链接。全屏剧照、逐字对白，用数字键 1–4 做选择，走到不同结局。
 
-**数据**：作者在故事地图上直接看到每条选择的占比（颜色）和人数（粗细）。数据看板里有故事流向、结局分布、流失位置和每日趋势。
+**数据**：作者在故事地图上直接看到每条选择的占比（颜色）和人数（粗细）。数据看板里有故事流向、结局分布、场景到达和每日趋势。挂了知识库的故事还可以看培训报告：按知识点的做对率、违规和出局。
 
-**账号**：用户名 + 邮箱验证码 + 密码注册。每个人只能看到自己作品的后台，别人的作品一律当作不存在处理。
+**知识库**：作者上传 TXT，系统切块、向量化，并整理成「分类 → 知识点」。一份文件处理一次，多个故事复用。创建故事时自己勾选要用哪些知识点。
+
+**账号**：用户名 + 邮箱验证码 + 密码注册。每个人只能看到自己作品和知识库，别人的作品一律当作不存在处理。
 
 ---
 
 ## 界面预览
 
-> 下面是前端设计稿 v3（视觉语言"首映之夜 / 首映手册"）。可以直接打开 [`doc/design/v3/index.html`](doc/design/v3/index.html) 查看，规范写在 [界面设计](doc/InPlay_界面设计.md) 里。图中数字是示例数据。
+下面是当前产品界面。早期设计稿仍在 [`doc/design/v3`](doc/design/v3/index.html)，规范写在 [界面设计](doc/InPlay_界面设计.md) 里。图中数字来自演示故事。
 
-**首页**：品牌首屏 → 本周精选 → 创作台 → 社区故事
+**首页**：发现、创作、看板、知识库。一句开场开始，也可以从本周精选进入已发布的故事。
 
-| 深色 · 首映之夜 | 浅色 · 首映手册 |
-|:---:|:---:|
-| <img src="doc/design/v3/screens/Main.jpg" alt="首页 深色"> | <img src="doc/design/v3/screens/MainLight.jpg" alt="首页 浅色"> |
+<img src="doc/pre/screenshot/main%20page.png" alt="首页" width="100%">
 
-**数据看板 · 单个作品**：作品横幅、片尾字幕式数字、故事流向图、结局图鉴、洞察与趋势
+**创作 · 角色**：设定、角色卡和文字版故事。确认角色后才会生成故事线。
 
-| 深色 | 浅色 |
-|:---:|:---:|
-| <img src="doc/design/v3/screens/Board.jpg" alt="单个作品看板 深色"> | <img src="doc/design/v3/screens/BoardLight.jpg" alt="单个作品看板 浅色"> |
+<img src="doc/pre/screenshot/story.png" alt="角色与文字版故事" width="100%">
 
-**数据看板 · 全部作品**
+**故事地图**：按幕分栏。节点标出知识点，选项标出合规或违规；右侧抽屉改这一幕的对白和去向。
 
-| 深色 | 浅色 |
-|:---:|:---:|
-| <img src="doc/design/v3/screens/Works.jpg" alt="全部作品 深色"> | <img src="doc/design/v3/screens/WorksLight.jpg" alt="全部作品 浅色"> |
+<img src="doc/pre/screenshot/plan.png" alt="故事地图与知识点" width="100%">
 
-**故事工坊 · 故事地图**：按幕分栏、选中后展开选项去向、悬停预览、结构提示
+**游玩**：全屏剧照。选错硬性规定时立即出示判定、依据和原文。
 
-| 深色 | 浅色 |
-|:---:|:---:|
-| <img src="doc/design/v3/screens/Map.jpg" alt="故事地图 深色"> | <img src="doc/design/v3/screens/MapLight.jpg" alt="故事地图 浅色"> |
+<img src="doc/pre/screenshot/play1.png" alt="游玩中的违规判定" width="100%">
 
-**游玩 · 结局画面**：你的路线、结局图鉴、回到上一个分岔点（游玩画面始终深色）
+**出局**：说明违反了哪一条，并复盘这一路每个选择。可以回到上一个分岔点重选。
 
-<img src="doc/design/v3/screens/Ending.jpg" alt="结局画面" width="100%">
+<img src="doc/pre/screenshot/play2.png" alt="出局与复盘" width="100%">
+
+**我的作品**：公开作品和私有链接，以及还在制作中的草稿。
+
+<img src="doc/pre/screenshot/function1.png" alt="我的作品" width="100%">
+
+**数据看板**：游玩、完成率、故事流向和结局占比。
+
+<img src="doc/pre/screenshot/function2.png" alt="单个作品看板" width="100%">
+
+**场景到达**：每一幕的到达人数、停留和流失。
+
+<img src="doc/pre/screenshot/function3.png" alt="场景到达表" width="100%">
+
+**知识库**：上传 TXT 后整理成分类和知识点，硬性规定可以点回原文。
+
+<img src="doc/pre/screenshot/knowledge.png" alt="私有知识库" width="100%">
+
+**培训报告**：按知识点的掌握度、薄弱点、决策路径和风险分布。分析文字只根据汇总数字生成。
+
+<img src="doc/pre/screenshot/function4.png" alt="培训报告：掌握度与薄弱点" width="100%">
+
+<img src="doc/pre/screenshot/function5.png" alt="培训报告：决策路径与风险分布" width="100%">
 
 ---
 
@@ -371,12 +384,12 @@ infra/  scripts/       docker-compose · dev / bootstrap / seed 等脚本
 
 InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到两个云服务。
 
-- **前端（Next.js 14）**：大厅、故事工坊、游玩、数据看板四个界面。`/api/*` 转发给后端；通过 SSE 实时接收生成进度；上报游玩埋点。前端不持有任何密钥，也不直接连数据库。
-- **API（FastAPI）**：负责登录（httpOnly 会话 cookie）、所有读写、服务端图规则校验、发布版本快照、埋点入库和数据统计。除了发布时的内容审核，API 不调用任何模型。
-- **Worker（arq，两个队列）**：运行 LangGraph 生成引擎。`bulk` 队列跑整段任务（`intent_characters`、`storyline`、`visual`）；`fast` 队列跑单项任务（一个头像、一个场景、一次重绘），小修改不用排在长任务后面。
+- **前端（Next.js 14）**：发现、创作工坊、知识库、游玩、数据看板。`/api/*` 转发给后端；通过 SSE 接收生成进度；上报游玩埋点。填写题在浏览器里按规则判分。前端不持有任何密钥，也不直接连数据库。
+- **API（FastAPI）**：登录（httpOnly 会话 cookie）、故事和知识库的读写、服务端图规则校验、发布版本快照、埋点入库、数据统计和培训报告的读取。生成和建库都进队列；API 本身只在发布时做内容审核。
+- **Worker（arq，两个队列）**：运行 LangGraph 生成引擎。`bulk` 跑整段任务（`intent_characters`、`storyline`、`visual`、知识库索引 `run_kb_index`）；`fast` 跑单项任务（文字版故事、补一个角色、一张头像、一个场景、一次重绘、培训报告）。小修改不用排在长任务后面。
 - **Redis**：任务队列、SSE 背后的事件流和锁。不存任何必须保留的数据。
-- **Supabase Postgres**：唯一的数据来源，图片也以 WebP 字节存在库里。所有写入先写 Postgres、再写 Redis，所以 Redis 丢了只会中断正在推送的进度。
-- **模型服务商**：`LLM_BACKEND` 选择，默认 OpenAI（文字 GPT-5.5 / GPT-4.1 / GPT-4.1-mini，生图 gpt-image-1.5 / gpt-image-1-mini），可切到 OpenRouter（DeepSeek v4 + Qwen Image 2.1）。服务商差异只在 `llm/router.py` 和 `tools/image.py`，其余代码不变。
+- **Supabase Postgres 17 + pgvector**：故事、故事图、知识库切块和向量、发布快照、游玩事件都在这里，图片也以 WebP 字节存在库里。所有写入先写 Postgres、再写 Redis，所以 Redis 丢了只会中断正在推送的进度。
+- **模型服务商**：`LLM_BACKEND` 选择，默认 OpenAI（文字 gpt-5.5 / gpt-4.1 / gpt-4.1-mini，生图 gpt-image-1.5 / gpt-image-1-mini，向量 text-embedding-3-small），可切到 OpenRouter（DeepSeek v4 + Qwen Image）。服务商差异只在 `llm/router.py` 和 `tools/image.py`，其余代码不变。
 
 生成引擎（`inplay_engine`）只依赖端口接口（`StoryStore`、`AssetStore`、`EventSink`）。API 和 worker 注入 Postgres 实现，测试和评估脚本注入内存实现。引擎、API 和前端共用同一套 Pydantic 契约（导出成 TypeScript 类型）。
 
@@ -390,7 +403,7 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
 
 <p align="center"><img src="doc/diagrams/agent-pipeline.png" alt="Agent pipeline overview" width="70%"></p>
 
-四个 LangGraph 子系统分成三个后台任务运行。**每个阶段之间由作者确认**，人始终在环里，中途离开几天再回来也可以。每次运行开始时从 Postgres 读取最新产物，结束时写回，内存里不挂起任何东西。
+四个 LangGraph 子系统分成三个后台任务运行。故事可以带上作者选中的知识点；不选知识库时，这条流水线与自由创作相同。**每个阶段之间由作者确认**，人始终在环里，中途离开几天再回来也可以。每次运行开始时从 Postgres 读取最新产物，结束时写回，内存里不挂起任何东西。发布之后，挂了知识库的故事还可以生成培训报告。
 
 - **子系统之间靠产物衔接，不靠消息。** 每个子系统产出一份带版本的 Pydantic 产物（StoryBrief → 角色 → 故事地图 → 画面），存进 Postgres，下游只读取。
 - **子系统内部，各 agent 共享一份有类型的图状态。** "写 → 审 → 改"的循环是带硬性轮数上限的条件边。
@@ -411,7 +424,7 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
   - 各个角色同时写，并且每写完一个就画他的头像；
   - 头像和"文字版故事"同时进行；
   - 每一幕的地图建好就开写这一幕的场景，同时建下一幕；
-  - 所有场景的图同时画（最多 16 张，先画封面）。
+  - 所有场景的图同时画（先画封面；默认同时最多 10 张）。
 - **必须等**：
   - 三个任务之间各有一个作者确认点；
   - 规划故事线大纲是一次全局调用；
@@ -429,7 +442,7 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
 
 <p align="center"><img src="doc/diagrams/character-system.png" alt="Character System" width="56%"></p>
 
-生成 **3–5 个角色**和头像。`cast_planner` 决定角色席位，以及哪个席位负责落实哪项必须包含的内容。`character_writer` 每个席位跑一次，**并行执行**（LangGraph `Send`）。`cast_assembler` 合并角色、建立关系图，并把每张角色卡实时推到工坊。`avatar_generator` 用固定种子并行画出所有头像。运行结束后，作者的修改走普通 API；fast 队列的小任务负责补空字段（绝不覆盖作者写的内容）或重画一张头像。确认角色后，数据库触发器**锁定角色**，并把故事线任务放进队列。
+生成 **3–5 个角色**和头像。`cast_planner` 决定角色席位，以及哪个席位负责落实哪项必须包含的内容。`character_writer` 每个席位跑一次，**并行执行**（LangGraph `Send`）。`cast_assembler` 合并角色、建立关系图，并把每张角色卡实时推到工坊。`avatar_generator` 用固定种子并行画出所有头像。挂了知识库时，角色身份会贴合对应的企业场景。运行结束后，作者的修改走普通 API；fast 队列的小任务负责补空字段（绝不覆盖作者写的内容）或重画一张头像。确认角色后，数据库触发器**锁定角色**，并把故事线任务放进队列。
 
 ### ③ 故事系统（Story System）
 
@@ -437,17 +450,33 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
 
 一个任务里跑两个子图。
 
-**故事线架构**搭骨架。`plot_planner`（强模型）规划冲突、分幕、分支与汇合、结局，以及每一幕的深度上限。`graph_builder` **按幕逐段**生成地图，作者能看着它一幕幕展开。纯确定性的 `graph_validator`（和前端同一套规则）检查：无环、唯一起点、每个场景 2–4 个选项、至少两个结局、所有节点可达。有错误时先让 LLM `graph_repairer` 修一轮（只打最小补丁，不重写），仍不通过再用确定性的机械修复兜底。
+**故事线架构**搭骨架。`plot_planner`（强模型）规划冲突、分幕、分支与汇合、结局，以及每一幕的深度上限。挂了知识库时，它还会为每一幕分配知识点，并决定选错后是进入更难的情节还是直接出局。`graph_builder` **按幕逐段**生成地图，作者能看着它一幕幕展开。纯确定性的 `graph_validator`（和前端同一套规则）检查：无环、唯一起点、每个场景 2–4 个选项、至少两个结局、所有节点可达；知识库模式下再加一组规则，例如违规选项不能通向好结局。有错误时先让 LLM `graph_repairer` 修一轮（只打最小补丁，不重写），仍不通过再用确定性的机械修复兜底。
 
-**场景制作**写内容。`dag_writer` 在**一个场景的所有前序场景都写完后**立即开写，所以很多 `scene_writer` 能并行，同时每个场景都能看到之前真正发生了什么。每个场景产出旁白、对白（只能由已锁定的角色说）、选项文字和画面说明。
+**场景制作**写内容。`dag_writer` 在**一个场景的所有前序场景都写完后**立即开写，所以很多 `scene_writer` 能并行，同时每个场景都能看到之前真正发生了什么。每个场景产出旁白、对白（只能由已锁定的角色说）、选项文字和画面说明。知识库模式下，写作前只检索这一幕选中的知识点，并给制度原话标上出处。详见 [私有知识库](#私有知识库)。
 
 ### ④ 画面系统（Visual System）
 
 <p align="center"><img src="doc/diagrams/visual-system.png" alt="Visual System" width="40%"></p>
 
-为每个场景画一张图。`select_dirty_nodes` 只挑画面过期的场景：新场景，或者描述、出场角色、画面说明改过的场景；只改标题、对白或选项文字不会触发重绘。`prompt_builder` 用代码模板（不调用大模型）把画面说明变成生图提示词，并找出画面里出现的角色。`image_generator` 调用 Qwen Image，带上故事画风、**最多四张角色头像作参考图**和固定种子，让同一个角色在不同场景里长相一致。规划中（P1）：用视觉模型做 `image_checker`，人物和头像差太多时重画一次。
+为每个场景画一张图。`select_dirty_nodes` 只挑画面过期的场景：新场景，或者描述、出场角色、画面说明改过的场景；只改标题、对白或选项文字不会触发重绘。`prompt_builder` 用代码模板（不调用大模型）把画面说明变成生图提示词，并找出画面里出现的角色。`image_generator` 默认调用 gpt-image-1-mini，带上故事画风和**最多四张角色头像作参考图**，让同一个角色在不同场景里长相一致；切到 OpenRouter 时改为 Qwen Image。规划中（P1）：用视觉模型做 `image_checker`，人物和头像差太多时重画一次。
 
-**成本控制**：模型分强 / 中 / 便宜三档路由，每个循环都有硬性轮数上限，每次调用都记进成本账本。一个完整故事约 4 元，在 5 元目标以内。
+**成本控制**：模型分强 / 中 / 便宜三档路由，每个循环都有硬性轮数上限，每次调用都记进成本账本。OpenAI 下一个完整故事大约 1 美元，OpenRouter 大约 0.6 美元。游玩本身不调用模型。
+
+---
+
+## 私有知识库
+
+企业培训可以给故事挂上作者自己的制度文档。不选知识库时，创作、游玩和看板保持自由创作的路径。
+
+<p align="center"><img src="doc/diagrams/rag-architecture.png" alt="知识库：索引、限定范围检索、游玩与培训报告" width="100%"></p>
+
+作者上传 TXT，一份文件只处理一次，之后所有故事复用。系统按章节切块，用 `text-embedding-3-small` 向量化，再整理成「分类 → 知识点」。作者可以改分类和硬性规定，重新索引不会覆盖改过的内容。建故事时自己勾选要用的知识点，可以挂多个知识库，也可以一个都不用。
+
+生成时只在这一幕选中的知识点里检索，不会把整库塞进提示词。写进场景的制度原话必须能在原文里对上，对不上就删掉重写。违反硬性规定的选项不能通向好结局：要么进入更难的情节，要么直接出局，并给出违反的那一条和出处。游玩时不调用模型；填写题在浏览器里按规则判分。
+
+发布时把用到的知识点和引用原文放进快照，之后再改知识库，已经发出去的故事不变。看板上的培训报告按知识点统计做对率、违规和出局；需要时再让模型根据这些汇总数字写几句分析，不发送玩家原文和个人信息。
+
+两个演示方向是商业道德（礼品、利益冲突、客户信息）和月底关账前的采购付款（异常发票、改收款账户、拆单）。演示用的是虚构制度，正式文件换成 TXT 上传即可。方案全文见 [ToB 知识库与专业报告](doc/11.21更新%20私有知识库/InPlay_ToB知识库与专业报告方案.md)。
 
 ---
 
@@ -461,8 +490,8 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
 | 后端 | Python 3.12 · FastAPI · Pydantic 2 · asyncpg（直接写 SQL）· Pillow |
 | 任务与推送 | arq（bulk / fast 两个队列）· Redis（任务队列 + Streams 事件流） |
 | 生成引擎 | LangGraph · OpenAI SDK（OpenAI 或 OpenRouter，按 `LLM_BACKEND`）· Jinja2 提示词模板 |
-| 模型 | 文字 `deepseek/deepseek-v4-pro`（关闭思考）· 审核 `deepseek-v4-flash` · 生图 `qwen/qwen-image-2.1-turbo` |
-| 数据库 | Supabase Postgres 17（只当数据库用，RLS 全开）· 自写迁移脚本 |
+| 模型 | 默认 OpenAI：gpt-5.5 / gpt-4.1 / gpt-4.1-mini · gpt-image-1.5 / gpt-image-1-mini · text-embedding-3-small。可切 OpenRouter：DeepSeek v4 · Qwen Image |
+| 数据库 | Supabase Postgres 17 + pgvector（只当数据库用，RLS 全开）· 自写迁移脚本 |
 | 工程 | pnpm workspace + uv workspace · Vitest · pytest · ruff · Docker（Redis、测试库） |
 
 ---
@@ -477,7 +506,8 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
 | 违规想法拦截 · 误拒 | 1 / 1 · 0 |
 | 平均规模 | 16 个场景 · 4.7 个结局 |
 | 文字部分耗时 · 成本 | 平均 219 秒 · 约 1.15 元 |
-| 还没达标 | 最长路线 8–11 步（目标 ≤ 7）；想法要求的落实率约 76%（目标 90%） |
+| 人工评分 | 10 个故事、2 位评分者、80 条评分，平均 4.18 / 5；要求落实最高，4.40 |
+| 还没达标 | 最长路线 8–11 步（目标 4–7）；想法要求的词汇落实率约 76%（目标 90%） |
 
 场景图用角色头像作参考图，主角在不同场景中的长相和衣着保持一致。
 
@@ -495,5 +525,6 @@ InPlay 由一条命令（`pnpm dev`）在本机拉起四个进程，另外用到
 | [界面设计](doc/InPlay_界面设计.md) | 视觉规范（深色 / 浅色）、四个界面的布局和交互 |
 | [前端设计方案 v3](doc/InPlay_前端设计方案_v3.md) · [设计稿](doc/design/v3/) | v3 设计过程和导出的设计稿 |
 | [配置指南](doc/InPlay_配置指南.md) · [验收对照](doc/InPlay_MVP验收对照.md) | 环境配置 · 逐条验收结果 |
+| [ToB 知识库与专业报告](doc/11.21更新%20私有知识库/InPlay_ToB知识库与专业报告方案.md) | 私有知识库、出处、选错后果、培训报告 |
 
 <div align="center"><sub>故事由 AI 辅助生成 · 玩家的选择会被匿名记录，用于帮助作者改进故事</sub></div>
