@@ -1,0 +1,1072 @@
+{
+ "fps": 30,
+ "total": 2129,
+ "voice": "en-US-AvaMultilingualNeural",
+ "rate": "+15%",
+ "shots": [
+  {
+   "shot": 1,
+   "from": 0,
+   "frames": 183,
+   "text": "Every year, your team clicks through the same training slides. Read. Signed. Passed.",
+   "vo": {
+    "src": "vo/s01.mp3",
+    "from": 4,
+    "speech": 5.6
+   },
+   "words": [
+    {
+     "w": "Every",
+     "at": 2,
+     "end": 9
+    },
+    {
+     "w": "year",
+     "at": 9,
+     "end": 18
+    },
+    {
+     "w": "your",
+     "at": 29,
+     "end": 31
+    },
+    {
+     "w": "team",
+     "at": 32,
+     "end": 40
+    },
+    {
+     "w": "clicks",
+     "at": 40,
+     "end": 51
+    },
+    {
+     "w": "through",
+     "at": 52,
+     "end": 55
+    },
+    {
+     "w": "the",
+     "at": 55,
+     "end": 58
+    },
+    {
+     "w": "same",
+     "at": 58,
+     "end": 68
+    },
+    {
+     "w": "training",
+     "at": 68,
+     "end": 78
+    },
+    {
+     "w": "slides",
+     "at": 78,
+     "end": 95
+    },
+    {
+     "w": "Read",
+     "at": 104,
+     "end": 118
+    },
+    {
+     "w": "Signed",
+     "at": 128,
+     "end": 143
+    },
+    {
+     "w": "Passed",
+     "at": 153,
+     "end": 168
+    }
+   ]
+  },
+  {
+   "shot": 2,
+   "from": 183,
+   "frames": 105,
+   "text": "But when a real decision comes, will they get it right?",
+   "vo": {
+    "src": "vo/s02.mp3",
+    "from": 187,
+    "speech": 2.75
+   },
+   "words": [
+    {
+     "w": "But",
+     "at": 2,
+     "end": 7
+    },
+    {
+     "w": "when",
+     "at": 8,
+     "end": 11
+    },
+    {
+     "w": "a",
+     "at": 11,
+     "end": 13
+    },
+    {
+     "w": "real",
+     "at": 14,
+     "end": 23
+    },
+    {
+     "w": "decision",
+     "at": 23,
+     "end": 35
+    },
+    {
+     "w": "comes",
+     "at": 35,
+     "end": 48
+    },
+    {
+     "w": "will",
+     "at": 59,
+     "end": 63
+    },
+    {
+     "w": "they",
+     "at": 63,
+     "end": 66
+    },
+    {
+     "w": "get",
+     "at": 67,
+     "end": 70
+    },
+    {
+     "w": "it",
+     "at": 71,
+     "end": 74
+    },
+    {
+     "w": "right",
+     "at": 74,
+     "end": 82
+    }
+   ]
+  },
+  {
+   "shot": 3,
+   "from": 288,
+   "frames": 118,
+   "text": "Meet InPlay — the AI-native studio for interactive stories.",
+   "vo": {
+    "src": "vo/s03.mp3",
+    "from": 292,
+    "speech": 3.42
+   },
+   "words": [
+    {
+     "w": "Meet",
+     "at": 2,
+     "end": 9
+    },
+    {
+     "w": "InPlay",
+     "at": 9,
+     "end": 23
+    },
+    {
+     "w": "the",
+     "at": 29,
+     "end": 32
+    },
+    {
+     "w": "AI-native",
+     "at": 34,
+     "end": 51
+    },
+    {
+     "w": "studio",
+     "at": 51,
+     "end": 65
+    },
+    {
+     "w": "for",
+     "at": 65,
+     "end": 70
+    },
+    {
+     "w": "interactive",
+     "at": 72,
+     "end": 86
+    },
+    {
+     "w": "stories",
+     "at": 86,
+     "end": 103
+    }
+   ]
+  },
+  {
+   "shot": 4,
+   "from": 406,
+   "frames": 165,
+   "text": "Built for compliance training — and just as ready for onboarding, city tours and brand stories.",
+   "vo": {
+    "src": "vo/s04.mp3",
+    "from": 410,
+    "speech": 4.97
+   },
+   "words": [
+    {
+     "w": "Built",
+     "at": 2,
+     "end": 8
+    },
+    {
+     "w": "for",
+     "at": 8,
+     "end": 13
+    },
+    {
+     "w": "compliance",
+     "at": 13,
+     "end": 26
+    },
+    {
+     "w": "training",
+     "at": 26,
+     "end": 37
+    },
+    {
+     "w": "and",
+     "at": 49,
+     "end": 53
+    },
+    {
+     "w": "just",
+     "at": 53,
+     "end": 61
+    },
+    {
+     "w": "as",
+     "at": 61,
+     "end": 65
+    },
+    {
+     "w": "ready",
+     "at": 65,
+     "end": 71
+    },
+    {
+     "w": "for",
+     "at": 71,
+     "end": 76
+    },
+    {
+     "w": "onboarding",
+     "at": 76,
+     "end": 91
+    },
+    {
+     "w": "city",
+     "at": 97,
+     "end": 105
+    },
+    {
+     "w": "tours",
+     "at": 105,
+     "end": 119
+    },
+    {
+     "w": "and",
+     "at": 120,
+     "end": 124
+    },
+    {
+     "w": "brand",
+     "at": 124,
+     "end": 132
+    },
+    {
+     "w": "stories",
+     "at": 132,
+     "end": 149
+    }
+   ]
+  },
+  {
+   "shot": 5,
+   "from": 571,
+   "frames": 259,
+   "text": "Type one sentence and attach your policies. AI reads your intent, writes the brief, and casts every character — portraits included.",
+   "vo": {
+    "src": "vo/s05.mp3",
+    "from": 575,
+    "speech": 8.11
+   },
+   "words": [
+    {
+     "w": "Type",
+     "at": 3,
+     "end": 10
+    },
+    {
+     "w": "one",
+     "at": 11,
+     "end": 17
+    },
+    {
+     "w": "sentence",
+     "at": 17,
+     "end": 32
+    },
+    {
+     "w": "and",
+     "at": 39,
+     "end": 47
+    },
+    {
+     "w": "attach",
+     "at": 49,
+     "end": 59
+    },
+    {
+     "w": "your",
+     "at": 59,
+     "end": 61
+    },
+    {
+     "w": "policies",
+     "at": 61,
+     "end": 80
+    },
+    {
+     "w": "AI",
+     "at": 91,
+     "end": 100
+    },
+    {
+     "w": "reads",
+     "at": 101,
+     "end": 108
+    },
+    {
+     "w": "your",
+     "at": 109,
+     "end": 111
+    },
+    {
+     "w": "intent",
+     "at": 112,
+     "end": 126
+    },
+    {
+     "w": "writes",
+     "at": 138,
+     "end": 144
+    },
+    {
+     "w": "the",
+     "at": 144,
+     "end": 146
+    },
+    {
+     "w": "brief",
+     "at": 147,
+     "end": 157
+    },
+    {
+     "w": "and",
+     "at": 168,
+     "end": 172
+    },
+    {
+     "w": "casts",
+     "at": 172,
+     "end": 183
+    },
+    {
+     "w": "every",
+     "at": 186,
+     "end": 193
+    },
+    {
+     "w": "character",
+     "at": 193,
+     "end": 206
+    },
+    {
+     "w": "portraits",
+     "at": 218,
+     "end": 229
+    },
+    {
+     "w": "included",
+     "at": 230,
+     "end": 243
+    }
+   ]
+  },
+  {
+   "shot": 6,
+   "from": 830,
+   "frames": 185,
+   "text": "Then it builds a branching storyline, act by act, and paints a cinematic scene for every moment.",
+   "vo": {
+    "src": "vo/s06.mp3",
+    "from": 834,
+    "speech": 5.64
+   },
+   "words": [
+    {
+     "w": "Then",
+     "at": 2,
+     "end": 7
+    },
+    {
+     "w": "it",
+     "at": 7,
+     "end": 9
+    },
+    {
+     "w": "builds",
+     "at": 9,
+     "end": 16
+    },
+    {
+     "w": "a",
+     "at": 17,
+     "end": 19
+    },
+    {
+     "w": "branching",
+     "at": 19,
+     "end": 30
+    },
+    {
+     "w": "storyline",
+     "at": 30,
+     "end": 48
+    },
+    {
+     "w": "act",
+     "at": 58,
+     "end": 64
+    },
+    {
+     "w": "by",
+     "at": 65,
+     "end": 68
+    },
+    {
+     "w": "act",
+     "at": 68,
+     "end": 80
+    },
+    {
+     "w": "and",
+     "at": 89,
+     "end": 95
+    },
+    {
+     "w": "paints",
+     "at": 98,
+     "end": 106
+    },
+    {
+     "w": "a",
+     "at": 106,
+     "end": 108
+    },
+    {
+     "w": "cinematic",
+     "at": 109,
+     "end": 123
+    },
+    {
+     "w": "scene",
+     "at": 123,
+     "end": 134
+    },
+    {
+     "w": "for",
+     "at": 134,
+     "end": 141
+    },
+    {
+     "w": "every",
+     "at": 146,
+     "end": 154
+    },
+    {
+     "w": "moment",
+     "at": 154,
+     "end": 169
+    }
+   ]
+  },
+  {
+   "shot": 7,
+   "from": 1015,
+   "frames": 136,
+   "text": "Change anything, anytime. Five minutes later, you're playtesting.",
+   "vo": {
+    "src": "vo/s07.mp3",
+    "from": 1019,
+    "speech": 4.03
+   },
+   "words": [
+    {
+     "w": "Change",
+     "at": 2,
+     "end": 14
+    },
+    {
+     "w": "anything",
+     "at": 18,
+     "end": 30
+    },
+    {
+     "w": "anytime",
+     "at": 35,
+     "end": 50
+    },
+    {
+     "w": "Five",
+     "at": 63,
+     "end": 71
+    },
+    {
+     "w": "minutes",
+     "at": 71,
+     "end": 79
+    },
+    {
+     "w": "later",
+     "at": 79,
+     "end": 88
+    },
+    {
+     "w": "you're",
+     "at": 98,
+     "end": 101
+    },
+    {
+     "w": "playtesting",
+     "at": 101,
+     "end": 121
+    }
+   ]
+  },
+  {
+   "shot": 8,
+   "from": 1151,
+   "frames": 150,
+   "text": "Your people don't read the rules — they live them. Every choice has a consequence.",
+   "vo": {
+    "src": "vo/s08.mp3",
+    "from": 1155,
+    "speech": 3.89
+   },
+   "words": [
+    {
+     "w": "Your",
+     "at": 2,
+     "end": 5
+    },
+    {
+     "w": "people",
+     "at": 6,
+     "end": 14
+    },
+    {
+     "w": "don't",
+     "at": 14,
+     "end": 19
+    },
+    {
+     "w": "read",
+     "at": 20,
+     "end": 24
+    },
+    {
+     "w": "the",
+     "at": 24,
+     "end": 25
+    },
+    {
+     "w": "rules",
+     "at": 26,
+     "end": 39
+    },
+    {
+     "w": "they",
+     "at": 43,
+     "end": 46
+    },
+    {
+     "w": "live",
+     "at": 47,
+     "end": 54
+    },
+    {
+     "w": "them",
+     "at": 54,
+     "end": 61
+    },
+    {
+     "w": "Every",
+     "at": 71,
+     "end": 79
+    },
+    {
+     "w": "choice",
+     "at": 79,
+     "end": 92
+    },
+    {
+     "w": "has",
+     "at": 92,
+     "end": 96
+    },
+    {
+     "w": "a",
+     "at": 96,
+     "end": 97
+    },
+    {
+     "w": "consequence",
+     "at": 98,
+     "end": 117
+    }
+   ]
+  },
+  {
+   "shot": 9,
+   "from": 1301,
+   "frames": 160,
+   "text": "Make the wrong call, and InPlay shows exactly which policy was broken — word for word.",
+   "vo": {
+    "src": "vo/s09.mp3",
+    "from": 1305,
+    "speech": 4.82
+   },
+   "words": [
+    {
+     "w": "Make",
+     "at": 2,
+     "end": 7
+    },
+    {
+     "w": "the",
+     "at": 7,
+     "end": 9
+    },
+    {
+     "w": "wrong",
+     "at": 9,
+     "end": 17
+    },
+    {
+     "w": "call",
+     "at": 17,
+     "end": 27
+    },
+    {
+     "w": "and",
+     "at": 39,
+     "end": 43
+    },
+    {
+     "w": "InPlay",
+     "at": 44,
+     "end": 55
+    },
+    {
+     "w": "shows",
+     "at": 55,
+     "end": 66
+    },
+    {
+     "w": "exactly",
+     "at": 66,
+     "end": 80
+    },
+    {
+     "w": "which",
+     "at": 80,
+     "end": 86
+    },
+    {
+     "w": "policy",
+     "at": 86,
+     "end": 97
+    },
+    {
+     "w": "was",
+     "at": 97,
+     "end": 101
+    },
+    {
+     "w": "broken",
+     "at": 101,
+     "end": 113
+    },
+    {
+     "w": "word",
+     "at": 125,
+     "end": 130
+    },
+    {
+     "w": "for",
+     "at": 131,
+     "end": 135
+    },
+    {
+     "w": "word",
+     "at": 135,
+     "end": 144
+    }
+   ]
+  },
+  {
+   "shot": 10,
+   "from": 1461,
+   "frames": 186,
+   "text": "Upload your handbook once. It becomes a knowledge base, so every verdict is grounded in your own source.",
+   "vo": {
+    "src": "vo/s10.mp3",
+    "from": 1465,
+    "speech": 5.67
+   },
+   "words": [
+    {
+     "w": "Upload",
+     "at": 2,
+     "end": 12
+    },
+    {
+     "w": "your",
+     "at": 12,
+     "end": 15
+    },
+    {
+     "w": "handbook",
+     "at": 15,
+     "end": 28
+    },
+    {
+     "w": "once",
+     "at": 29,
+     "end": 42
+    },
+    {
+     "w": "It",
+     "at": 52,
+     "end": 53
+    },
+    {
+     "w": "becomes",
+     "at": 54,
+     "end": 64
+    },
+    {
+     "w": "a",
+     "at": 64,
+     "end": 65
+    },
+    {
+     "w": "knowledge",
+     "at": 65,
+     "end": 76
+    },
+    {
+     "w": "base",
+     "at": 76,
+     "end": 87
+    },
+    {
+     "w": "so",
+     "at": 94,
+     "end": 101
+    },
+    {
+     "w": "every",
+     "at": 103,
+     "end": 111
+    },
+    {
+     "w": "verdict",
+     "at": 111,
+     "end": 122
+    },
+    {
+     "w": "is",
+     "at": 122,
+     "end": 126
+    },
+    {
+     "w": "grounded",
+     "at": 127,
+     "end": 140
+    },
+    {
+     "w": "in",
+     "at": 141,
+     "end": 144
+    },
+    {
+     "w": "your",
+     "at": 144,
+     "end": 149
+    },
+    {
+     "w": "own",
+     "at": 149,
+     "end": 154
+    },
+    {
+     "w": "source",
+     "at": 155,
+     "end": 170
+    }
+   ]
+  },
+  {
+   "shot": 11,
+   "from": 1647,
+   "frames": 150,
+   "text": "Once it's live, see where people hesitate, which paths they take, and where they drop out.",
+   "vo": {
+    "src": "vo/s11.mp3",
+    "from": 1651,
+    "speech": 4.46
+   },
+   "words": [
+    {
+     "w": "Once",
+     "at": 2,
+     "end": 8
+    },
+    {
+     "w": "it's",
+     "at": 8,
+     "end": 11
+    },
+    {
+     "w": "live",
+     "at": 12,
+     "end": 24
+    },
+    {
+     "w": "see",
+     "at": 30,
+     "end": 38
+    },
+    {
+     "w": "where",
+     "at": 38,
+     "end": 43
+    },
+    {
+     "w": "people",
+     "at": 43,
+     "end": 51
+    },
+    {
+     "w": "hesitate",
+     "at": 51,
+     "end": 65
+    },
+    {
+     "w": "which",
+     "at": 67,
+     "end": 72
+    },
+    {
+     "w": "paths",
+     "at": 73,
+     "end": 82
+    },
+    {
+     "w": "they",
+     "at": 82,
+     "end": 85
+    },
+    {
+     "w": "take",
+     "at": 85,
+     "end": 96
+    },
+    {
+     "w": "and",
+     "at": 106,
+     "end": 109
+    },
+    {
+     "w": "where",
+     "at": 109,
+     "end": 113
+    },
+    {
+     "w": "they",
+     "at": 113,
+     "end": 117
+    },
+    {
+     "w": "drop",
+     "at": 117,
+     "end": 125
+    },
+    {
+     "w": "out",
+     "at": 125,
+     "end": 134
+    }
+   ]
+  },
+  {
+   "shot": 12,
+   "from": 1797,
+   "frames": 150,
+   "text": "Reports pinpoint the rules your team keeps missing — and AI suggests the fix.",
+   "vo": {
+    "src": "vo/s12.mp3",
+    "from": 1801,
+    "speech": 4.45
+   },
+   "words": [
+    {
+     "w": "Reports",
+     "at": 1,
+     "end": 13
+    },
+    {
+     "w": "pinpoint",
+     "at": 13,
+     "end": 26
+    },
+    {
+     "w": "the",
+     "at": 26,
+     "end": 28
+    },
+    {
+     "w": "rules",
+     "at": 28,
+     "end": 38
+    },
+    {
+     "w": "your",
+     "at": 38,
+     "end": 41
+    },
+    {
+     "w": "team",
+     "at": 41,
+     "end": 52
+    },
+    {
+     "w": "keeps",
+     "at": 52,
+     "end": 59
+    },
+    {
+     "w": "missing",
+     "at": 59,
+     "end": 71
+    },
+    {
+     "w": "and",
+     "at": 83,
+     "end": 89
+    },
+    {
+     "w": "AI",
+     "at": 91,
+     "end": 103
+    },
+    {
+     "w": "suggests",
+     "at": 106,
+     "end": 118
+    },
+    {
+     "w": "the",
+     "at": 118,
+     "end": 120
+    },
+    {
+     "w": "fix",
+     "at": 120,
+     "end": 133
+    }
+   ]
+  },
+  {
+   "shot": 13,
+   "from": 1947,
+   "frames": 182,
+   "text": "Stop training for the test. Start training for the moment. InPlay.",
+   "vo": {
+    "src": "vo/s13.mp3",
+    "from": 1951,
+    "speech": 3.7
+   },
+   "words": [
+    {
+     "w": "Stop",
+     "at": 2,
+     "end": 11
+    },
+    {
+     "w": "training",
+     "at": 12,
+     "end": 22
+    },
+    {
+     "w": "for",
+     "at": 22,
+     "end": 25
+    },
+    {
+     "w": "the",
+     "at": 25,
+     "end": 27
+    },
+    {
+     "w": "test",
+     "at": 27,
+     "end": 41
+    },
+    {
+     "w": "Start",
+     "at": 51,
+     "end": 59
+    },
+    {
+     "w": "training",
+     "at": 59,
+     "end": 70
+    },
+    {
+     "w": "for",
+     "at": 70,
+     "end": 73
+    },
+    {
+     "w": "the",
+     "at": 73,
+     "end": 74
+    },
+    {
+     "w": "moment",
+     "at": 74,
+     "end": 87
+    },
+    {
+     "w": "InPlay",
+     "at": 97,
+     "end": 111
+    }
+   ]
+  }
+ ]
+}

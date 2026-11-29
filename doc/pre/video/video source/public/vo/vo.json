@@ -1,0 +1,119 @@
+[
+  {
+    "shot": 1,
+    "from": 4,
+    "frames": 153,
+    "rate": 35,
+    "seconds": 5.09,
+    "window": 3.73,
+    "text": "Every year, your team clicks through the same training slides. Read. Signed. Passed."
+  },
+  {
+    "shot": 2,
+    "from": 124,
+    "frames": 94,
+    "rate": 5,
+    "seconds": 3.12,
+    "window": 3.23,
+    "text": "But when a real decision comes, will they get it right?"
+  },
+  {
+    "shot": 3,
+    "from": 229,
+    "frames": 98,
+    "rate": 35,
+    "seconds": 3.26,
+    "window": 2.23,
+    "text": "Meet InPlay — the AI-native studio for interactive stories."
+  },
+  {
+    "shot": 4,
+    "from": 304,
+    "frames": 137,
+    "rate": 35,
+    "seconds": 4.54,
+    "window": 3.73,
+    "text": "Built for compliance training — and just as ready for onboarding, city tours and brand stories."
+  },
+  {
+    "shot": 5,
+    "from": 424,
+    "frames": 216,
+    "rate": 35,
+    "seconds": 7.18,
+    "window": 6.73,
+    "text": "Type one sentence and attach your policies. AI reads your intent, writes the brief, and casts every character — portraits included."
+  },
+  {
+    "shot": 6,
+    "from": 634,
+    "frames": 171,
+    "rate": 20,
+    "seconds": 5.69,
+    "window": 5.73,
+    "text": "Then it builds a branching storyline, act by act, and paints a cinematic scene for every moment."
+  },
+  {
+    "shot": 7,
+    "from": 814,
+    "frames": 103,
+    "rate": 35,
+    "seconds": 3.41,
+    "window": 2.73,
+    "text": "Change anything, anytime. Five minutes later, you're playtesting."
+  },
+  {
+    "shot": 8,
+    "from": 904,
+    "frames": 135,
+    "rate": 5,
+    "seconds": 4.49,
+    "window": 4.73,
+    "text": "Your people don't read the rules — they live them. Every choice has a consequence."
+  },
+  {
+    "shot": 9,
+    "from": 1054,
+    "frames": 140,
+    "rate": 30,
+    "seconds": 4.66,
+    "window": 4.73,
+    "text": "Make the wrong call, and InPlay shows exactly which policy was broken — word for word."
+  },
+  {
+    "shot": 10,
+    "from": 1204,
+    "frames": 168,
+    "rate": 25,
+    "seconds": 5.57,
+    "window": 5.73,
+    "text": "Upload your handbook once. It becomes a knowledge base, so every verdict is grounded in your own source."
+  },
+  {
+    "shot": 11,
+    "from": 1384,
+    "frames": 137,
+    "rate": 20,
+    "seconds": 4.56,
+    "window": 4.73,
+    "text": "Once it's live, see where people hesitate, which paths they take, and where they drop out."
+  },
+  {
+    "shot": 12,
+    "from": 1534,
+    "frames": 137,
+    "rate": 20,
+    "seconds": 4.56,
+    "window": 4.73,
+    "text": "Reports pinpoint the rules your team keeps missing — and AI suggests the fix."
+  },
+  {
+    "shot": 13,
+    "from": 1684,
+    "frames": 107,
+    "rate": 30,
+    "seconds": 3.55,
+    "window": 3.73,
+    "text": "Stop training for the test. Start training for the moment. InPlay."
+  }
+]

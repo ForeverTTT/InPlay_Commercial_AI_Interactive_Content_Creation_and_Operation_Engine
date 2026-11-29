@@ -1,0 +1,271 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3700,
+      "title": "首页 · 发现与创作",
+      "expand": "fill"
+    },
+    {
+      "file": "Login.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "登录"
+    },
+    {
+      "file": "Register.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "title": "注册"
+    },
+    {
+      "file": "Forgot.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "重设密码"
+    },
+    {
+      "file": "About.dc.html",
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 1500,
+      "title": "关于 InPlay（弹窗）"
+    },
+    {
+      "file": "UserPanel.dc.html",
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "个人侧栏"
+    },
+    {
+      "file": "Knowledge.dc.html",
+      "x": 0,
+      "y": 4100,
+      "w": 1440,
+      "h": 2500,
+      "title": "知识库",
+      "expand": "fill"
+    },
+    {
+      "file": "StudioCharacters.dc.html",
+      "x": 1520,
+      "y": 4100,
+      "w": 1440,
+      "h": 1560,
+      "title": "工坊 · I 角色"
+    },
+    {
+      "file": "StudioMap.dc.html",
+      "x": 3040,
+      "y": 4100,
+      "w": 1440,
+      "h": 900,
+      "title": "工坊 · 故事地图 + 场景抽屉"
+    },
+    {
+      "file": "StudioPublish.dc.html",
+      "x": 4560,
+      "y": 4100,
+      "w": 1440,
+      "h": 900,
+      "title": "工坊 · 发布"
+    },
+    {
+      "file": "StudioWaiting.dc.html",
+      "x": 6080,
+      "y": 4100,
+      "w": 1440,
+      "h": 900,
+      "title": "工坊 · 生成等待 + 任务中心"
+    },
+    {
+      "file": "Dashboard.dc.html",
+      "x": 0,
+      "y": 7000,
+      "w": 1440,
+      "h": 1100,
+      "title": "看板 · 我的作品",
+      "expand": "fill"
+    },
+    {
+      "file": "DashStory.dc.html",
+      "x": 1520,
+      "y": 7000,
+      "w": 1440,
+      "h": 2700,
+      "title": "看板 · 作品概览",
+      "expand": "fill"
+    },
+    {
+      "file": "DashFlow.dc.html",
+      "x": 3040,
+      "y": 7000,
+      "w": 1440,
+      "h": 1900,
+      "title": "看板 · 选择流量",
+      "expand": "fill"
+    },
+    {
+      "file": "DashScenes.dc.html",
+      "x": 4560,
+      "y": 7000,
+      "w": 1440,
+      "h": 1250,
+      "title": "看板 · 场景",
+      "expand": "fill"
+    },
+    {
+      "file": "DashReport.dc.html",
+      "x": 6080,
+      "y": 7000,
+      "w": 1440,
+      "h": 3300,
+      "title": "看板 · 培训报告",
+      "expand": "fill"
+    },
+    {
+      "file": "PlayRecord.dc.html",
+      "x": 7600,
+      "y": 7000,
+      "w": 1440,
+      "h": 2000,
+      "title": "看板 · 我的游玩记录",
+      "expand": "fill"
+    },
+    {
+      "file": "PlayerTitle.dc.html",
+      "x": 0,
+      "y": 10700,
+      "w": 1440,
+      "h": 900,
+      "title": "游玩 · 片头"
+    },
+    {
+      "file": "PlayerScene.dc.html",
+      "x": 1520,
+      "y": 10700,
+      "w": 1440,
+      "h": 900,
+      "title": "游玩 · 场景与选项"
+    },
+    {
+      "file": "PlayerVerdict.dc.html",
+      "x": 3040,
+      "y": 10700,
+      "w": 1440,
+      "h": 900,
+      "title": "游玩 · 判定提示"
+    },
+    {
+      "file": "PlayerEnding.dc.html",
+      "x": 4560,
+      "y": 10700,
+      "w": 1440,
+      "h": 900,
+      "title": "游玩 · 结局与复盘"
+    },
+    {
+      "file": "Sidebar.dc.html",
+      "x": 0,
+      "y": 11900,
+      "w": 248,
+      "h": 868,
+      "title": "组件 · 侧栏导航"
+    },
+    {
+      "file": "StudioSide.dc.html",
+      "x": 328,
+      "y": 11900,
+      "w": 280,
+      "h": 868,
+      "title": "组件 · 工坊侧栏"
+    },
+    {
+      "file": "SideCollapsed.dc.html",
+      "x": 0,
+      "y": 12968,
+      "w": 1440,
+      "h": 900,
+      "title": "侧栏 · 收起状态（发现）"
+    },
+    {
+      "file": "StudioCollapsed.dc.html",
+      "x": 1520,
+      "y": 12968,
+      "w": 1440,
+      "h": 900,
+      "title": "侧栏 · 收起状态（工坊）"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "row1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 8000,
+      "text": "首页与账号",
+      "kind": "title1"
+    },
+    {
+      "id": "row2",
+      "x": 0,
+      "y": 3800,
+      "w": 240,
+      "maxW": 8000,
+      "text": "知识库与创作工坊",
+      "kind": "title1"
+    },
+    {
+      "id": "row3",
+      "x": 0,
+      "y": 6700,
+      "w": 240,
+      "maxW": 8000,
+      "text": "数据看板",
+      "kind": "title1"
+    },
+    {
+      "id": "row4",
+      "x": 0,
+      "y": 10400,
+      "w": 240,
+      "maxW": 8000,
+      "text": "游玩",
+      "kind": "title1"
+    },
+    {
+      "id": "row5",
+      "x": 0,
+      "y": 11600,
+      "w": 240,
+      "maxW": 8000,
+      "text": "共用组件",
+      "kind": "title1"
+    },
+    {
+      "id": "row9",
+      "x": 0,
+      "y": 12668,
+      "w": 240,
+      "maxW": 8000,
+      "text": "侧栏收起状态（点击品牌旁的按钮切换展开 / 收起）",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

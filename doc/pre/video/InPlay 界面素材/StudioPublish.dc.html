@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>工坊 · 发布</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 900px; position: relative">
+ <div class="win" style="height: 868px">
+  <aside class="side" style="width: 280px"><dc-import name="StudioSide" step="{{ four }}" hint-size="280px,868px"></dc-import></aside>
+  <main class="main" style="padding: 18px 20px"><div class="panel" style="flex: 1"></div></main>
+ </div>
+ <div class="scrim" style="position: absolute; inset: 16px; border-radius: 28px"></div>
+ <div role="dialog" aria-label="发布" class="panel" style="position: absolute; left: 330px; top: 80px; width: 820px; border-radius: 28px; background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(255,255,255,.86)); box-shadow: 0 30px 80px rgba(40, 55, 90, 0.22); overflow: hidden">
+    <div class="between" style="padding: 22px 26px; border-bottom: 1px solid var(--line)"><div class="stack" style="gap: 2px"><span class="small">Publish</span><h1 class="h1" style="font-size: 22px">发布新版本</h1></div><button class="iconbtn" aria-label="关闭">✕</button></div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr)">
+      <div class="stack" style="padding: 22px 26px; gap: 15px; border-right: 1px solid var(--line)">
+        <div class="field"><span class="label">封面</span>
+          <div class="g4" style="gap: 8px">
+            <img class="img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="启程" style="width: 100%; height: 68px; border-radius: 12px; outline: 2px solid var(--navy); outline-offset: 2px">
+            <img class="img" src="./assets/a1ff24a1b0b4a9e6c441b95901e64624.webp" alt="第一个难题" style="width: 100%; height: 68px; border-radius: 12px">
+            <img class="img" src="./assets/05e8de5d945c07c5a475229154f07e09.webp" alt="意外的消息" style="width: 100%; height: 68px; border-radius: 12px">
+            <img class="img" src="./assets/eda15feeadbbfb3b648fbcc164cb6437.webp" alt="求助" style="width: 100%; height: 68px; border-radius: 12px">
+          </div></div>
+        <div class="field"><label class="label" for="p-t">标题</label><input class="input" id="p-t" value="关账前四十八小时"></div>
+        <div class="field"><label class="label" for="p-l">一句话简介</label><input class="input" id="p-l" value="新入职的采购专员在月底关账前连续遇到合规考验。"></div>
+        <div class="field"><span class="label">可见性</span>
+          <label class="inset row" style="padding: 12px 14px; font-size: 14px; gap: 10px"><span style="width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line2); background: #fff"></span>公开到社区</label>
+          <label class="inset row" style="padding: 12px 14px; font-size: 14px; font-weight: 500; gap: 10px; box-shadow: 0 0 0 1.5px var(--navy)"><span style="width: 16px; height: 16px; border-radius: 50%; border: 5px solid var(--navy); background: #fff"></span>不公开（只能通过链接进入）</label></div>
+      </div>
+      <div class="stack" style="padding: 22px 26px; gap: 12px">
+        <span class="label">发布前检查</span>
+        <div class="stack" style="gap: 10px; font-size: 14px">
+          <span class="row"><span class="tag tag-good">✓</span>结构规则</span>
+          <span class="row"><span class="tag tag-good">✓</span>每个节点都有内容</span>
+          <span class="row"><span class="tag tag-good">✓</span>每个节点都有画面</span>
+          <span class="row"><span class="tag tag-good">✓</span>没有待重绘的节点</span>
+        </div>
+        <div class="divider"></div>
+        <span class="small">发布时会依次完成</span>
+        <div class="stack" style="gap: 8px; font-size: 13px; color: var(--ink2)">
+          <span class="row"><span class="small" style="width: 14px">1</span>同步标题和简介</span>
+          <span class="row"><span class="small" style="width: 14px">2</span>内容安全复核</span>
+          <span class="row"><span class="small" style="width: 14px">3</span>保存版本快照</span>
+          <span class="row"><span class="small" style="width: 14px">4</span>生成分享链接</span>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="padding: 16px 26px; justify-content: flex-end; border-top: 1px solid var(--line)"><button class="btn">再想想</button><button class="btn btn-primary">发布</button></div>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return { four: 4 }; }
+}
+</script>
+</body>
+</html>

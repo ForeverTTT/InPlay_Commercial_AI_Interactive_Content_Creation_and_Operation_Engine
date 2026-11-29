@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>看板 · 培训报告</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2f56c8}a:hover{color:#1c2541}
+</style>
+</helmet>
+<div class="app">
+ <div class="win">
+  <aside class="side"><dc-import name="Sidebar" active="board" hint-size="248px,868px"></dc-import></aside>
+  <main class="main">
+    <div class="between"><span class="crumb">ANALYTICS / 全部作品 / <b style="color: var(--ink); font-weight: 500">本作</b></span><span class="kicker">Reel 01 · V1 · 7 Days</span></div>
+    <div class="panel" style="padding: 22px 24px 0">
+      <div class="between" style="align-items: flex-start">
+        <div class="row" style="gap: 18px"><img class="img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="封面" style="width: 96px; height: 70px; border-radius: 14px"><div class="stack" style="gap: 6px"><h1 class="h1" style="font-size: 26px">关账前四十八小时</h1><span class="small">第 1 版 · 不公开（只能通过链接）　2026-11-25 发布　13 个场景 · 3 个结局</span></div></div>
+        <div class="row" style="gap: 8px"><div class="seg"><span>今天</span><span class="on">7 天</span><span>30 天</span><span>全部</span></div><span class="btn btn-sm">版本　v1（当前）▾</span><a class="btn btn-sm" href="#">在工坊打开</a><a class="btn btn-sm btn-primary" href="#">复制分享链接</a></div>
+      </div>
+      <div role="tablist" aria-label="分页" class="row" style="gap: 26px; font-size: 14px; margin-top: 16px">
+        <span role="tab" style="padding: 12px 0; color: var(--ink2)">概览</span><span role="tab" style="padding: 12px 0; color: var(--ink2)">选择流量</span><span role="tab" style="padding: 12px 0; color: var(--ink2)">场景</span><span role="tab" aria-selected="true" style="padding: 12px 0; font-weight: 600; border-bottom: 2px solid var(--navy)">培训报告</span><span role="tab" aria-disabled="true" style="padding: 12px 0; color: var(--ink4)">路线 · 下一期</span><span role="tab" aria-disabled="true" style="padding: 12px 0; color: var(--ink4)">版本对比 · 下一期</span>
+      </div>
+    </div>
+
+    <!-- 报告抬头 -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; padding: 4px 4px 0">
+      <div style="display: flex; flex-direction: column; gap: 6px"><span class="kicker">Training Report · 培训分析报告</span><h2 class="h2" style="font-size: 26px">关账前四十八小时</h2><span class="small"><span class="tag">金融合规</span> · 近 7 天</span></div>
+      <div style="display: flex; gap: 10px"><button class="btn">打印 / 导出 PDF</button><button class="btn btn-ai">生成分析</button></div>
+    </div>
+
+    <!-- 01 概览 -->
+    <section class="panel" style="padding: 22px 26px; display: flex; flex-direction: column; gap: 16px">
+      <span style="display: flex; gap: 10px; align-items: center"><span class="tag tag-blue">01</span><span class="h3">概览</span></span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <div style="background: rgba(255,255,255,.6); border-radius: 14px; padding: 16px 18px"><div class="kicker">Plays · 游玩</div><div class="big num">14</div><div class="small">已结束 12 局</div></div>
+        <div style="background: rgba(255,255,255,.6); border-radius: 14px; padding: 16px 18px"><div class="kicker">Completion · 完成率</div><div class="big num" style="color: var(--good)">100%</div><div class="small">只算已经结束的局</div></div>
+        <div style="background: var(--bad-soft); border-radius: 14px; padding: 16px 18px"><div class="kicker" style="color: var(--bad)">Game Over · 出局率</div><div class="big num" style="color: var(--bad)">14%</div><div class="small">重试改正率 —</div></div>
+        <div style="background: rgba(255,255,255,.6); border-radius: 14px; padding: 16px 18px"><div class="kicker">Runtime · 平均时长</div><div class="big num">0:01</div><div class="small">补救成功率 41%</div></div>
+      </div>
+      <div class="ai-ring" style="border-radius: 18px"><div class="ai-in" style="border-radius: 16.5px; padding: 16px 18px; display: flex; gap: 14px; align-items: center"><span class="fluid" style="width: 40px; height: 40px"></span><span class="p">还没有分析文字。点右上角"生成分析"，AI 会根据上面的统计写出结论（只发送汇总数字，不含任何个人信息）。</span></div></div>
+    </section>
+
+    <!-- 02 掌握度 -->
+    <section class="panel" style="padding: 22px 26px; display: flex; flex-direction: column; gap: 16px">
+      <span style="display: flex; gap: 10px; align-items: center"><span class="tag tag-blue">02</span><span class="h3">分类与知识点掌握度</span></span>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between"><b style="font-size: 14px">利益冲突</b><span class="small">掌握度 <b style="color: var(--bad)">42%</b></span></div>
+        <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 13px; color: var(--ink2)"><span>定义</span><div class="bar" style="height: 10px"><i style="width: 43%; background: linear-gradient(90deg, #eab9b6, #d99996)"></i></div><span class="num" style="text-align: right; color: var(--bad)">43%</span></div>
+        <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 13px; color: var(--ink2)"><span>申报与回避</span><div class="bar" style="height: 10px"><i style="width: 40%; background: linear-gradient(90deg, #eab9b6, #d99996)"></i></div><span class="num" style="text-align: right; color: var(--bad)">40%</span></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between"><b style="font-size: 14px">礼品与招待</b><span class="small">掌握度 <b style="color: var(--bad)">56%</b></span></div>
+        <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 13px; color: var(--ink2)"><span>基本原则</span><div class="bar" style="height: 10px"><i style="width: 58%; background: linear-gradient(90deg, #eab9b6, #d99996)"></i></div><span class="num" style="text-align: right; color: var(--bad)">58%</span></div>
+        <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 13px; color: var(--ink2)"><span>价值限额与申报</span><div class="bar" style="height: 10px"><i style="width: 80%; background: linear-gradient(90deg, #b9d8c9, #7fb39b)"></i></div><span class="num" style="text-align: right; color: var(--good)">80%</span></div>
+        <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 13px; color: var(--ink2)"><span>红旗信号</span><div class="bar" style="height: 10px"><i style="width: 43%; background: linear-gradient(90deg, #eab9b6, #d99996)"></i></div><span class="num" style="text-align: right; color: var(--bad)">43%</span></div>
+        <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 13px; color: var(--ink2)"><span>处理方式</span><div class="bar" style="height: 10px"><i style="width: 44%; background: linear-gradient(90deg, #eab9b6, #d99996)"></i></div><span class="num" style="text-align: right; color: var(--bad)">44%</span></div>
+      </div>
+      <span class="small">做对率 = 该知识点的考查中选择合规选项或填写题答对的比例；低于 60% 标红。分类掌握度按遇到次数加权。</span>
+    </section>
+
+    <!-- 03 薄弱点 -->
+    <section class="panel" style="padding: 22px 0 18px; display: flex; flex-direction: column; gap: 14px">
+      <span style="display: flex; gap: 10px; align-items: center; padding: 0 26px"><span class="tag tag-blue">03</span><span class="h3">薄弱点</span></span>
+      <table class="tbl"><thead><tr><th style="padding-left: 26px">知识点</th><th>分类</th><th class="r">遇到</th><th class="r">做对率</th><th class="r">违规率</th><th class="r" style="padding-right: 26px">思考时长</th></tr></thead>
+        <tbody>
+          <tr><td style="padding-left: 26px; color: var(--ink)">申报与回避</td><td>利益冲突</td><td class="r num">5</td><td class="r num" style="color: var(--bad)">40%</td><td class="r num">60%</td><td class="r num" style="padding-right: 26px">10.2 秒</td></tr>
+          <tr><td style="padding-left: 26px; color: var(--ink)">定义</td><td>利益冲突</td><td class="r num">8</td><td class="r num" style="color: var(--bad)">43%</td><td class="r num">57%</td><td class="r num" style="padding-right: 26px">6.1 秒</td></tr>
+          <tr><td style="padding-left: 26px; color: var(--ink)">红旗信号</td><td>礼品与招待</td><td class="r num">7</td><td class="r num" style="color: var(--bad)">43%</td><td class="r num">57%</td><td class="r num" style="padding-right: 26px">7.9 秒</td></tr>
+          <tr><td style="padding-left: 26px; color: var(--ink)">处理方式</td><td>礼品与招待</td><td class="r num">9</td><td class="r num" style="color: var(--bad)">44%</td><td class="r num">56%</td><td class="r num" style="padding-right: 26px">8.3 秒</td></tr>
+          <tr><td style="padding-left: 26px; color: var(--ink)">基本原则</td><td>礼品与招待</td><td class="r num">19</td><td class="r num" style="color: var(--bad)">58%</td><td class="r num">42%</td><td class="r num" style="padding-right: 26px">7.9 秒</td></tr>
+        </tbody></table>
+      <div style="margin: 0 26px; background: rgba(255,255,255,.6); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink2)">
+        <b style="color: var(--ink)">最常见的错误选择</b>
+        <span>「第一个难题」选了 「自己冒险试试」 · 占该场景选择的 56% —— <span style="color: var(--bad)">这样做违反了制度</span></span>
+        <span>「启程」选了 「先打听消息」 · 占该场景选择的 36% —— <span style="color: var(--bad)">这样做违反了制度</span></span>
+        <span>「转机」选了 「放手让别人决定」 · 占该场景选择的 57% —— <span style="color: var(--bad)">这样做违反了制度</span></span>
+        <span>「冒险一试」选了 「见好就收」 · 占该场景选择的 60%</span>
+        <span>「意外的消息」选了 「直接去问清楚」 · 占该场景选择的 60% —— <span style="color: var(--bad)">这样做违反了制度</span></span>
+      </div>
+    </section>
+
+    <!-- 04 决策路径 -->
+    <section class="panel" style="padding: 22px 26px; display: flex; flex-direction: column; gap: 14px">
+      <span style="display: flex; gap: 10px; align-items: center"><span class="tag tag-blue">04</span><span class="h3">决策路径与出局</span></span>
+      <svg role="img" aria-label="按判定着色的决策路径" width="1240" height="300" viewBox="0 0 1240 300" style="width: 100%; height: auto; font-family: inherit">
+        <g font-size="11" fill="#737d91"><text x="0" y="12">START</text><text x="290" y="12">01</text><text x="580" y="12">02</text><text x="870" y="12">03</text><text x="1150" y="12">ENDINGS</text></g>
+        <g fill="none" stroke-opacity=".6">
+          <path d="M90 176 C190 176 190 126 290 126" stroke="#7fb39b" stroke-width="14"></path><path d="M90 176 C190 176 190 226 290 226" stroke="#d99996" stroke-width="8"></path>
+          <path d="M380 126 C480 126 480 126 580 126" stroke="#d99996" stroke-width="8"></path><path d="M380 126 C480 126 480 56 580 56" stroke="#7fb39b" stroke-width="6.4"></path>
+          <path d="M380 226 C480 226 480 266 580 266" stroke="#d99996" stroke-width="4.8"></path><path d="M380 226 C480 226 480 196 580 196" stroke="#7fb39b" stroke-width="3.2"></path>
+          <path d="M670 56 C770 56 770 126 870 126" stroke="#7fb39b" stroke-width="3.2"></path><path d="M670 56 C770 56 770 196 870 196" stroke="#d99996" stroke-width="1.6"></path>
+          <path d="M670 126 C770 126 770 196 870 196" stroke="#d99996" stroke-width="4.8"></path><path d="M670 126 C770 126 770 126 870 126" stroke="#7fb39b" stroke-width="3.2"></path>
+          <path d="M670 196 C770 196 770 126 870 126" stroke="#7fb39b" stroke-width="3.2"></path><path d="M670 266 C770 266 770 126 870 126" stroke="#7fb39b" stroke-width="1.6"></path><path d="M670 266 C770 266 770 196 870 196" stroke="#d99996" stroke-width="1.6"></path>
+          <path d="M960 126 C1060 126 1060 126 1150 126" stroke="#d99996" stroke-width="6.4"></path><path d="M960 126 C1060 126 1060 56 1150 56" stroke="#7fb39b" stroke-width="4.8"></path>
+          <path d="M960 196 C1060 196 1060 126 1150 126" stroke="#7fb39b" stroke-width="3.2"></path><path d="M960 196 C1060 196 1060 266 1150 266" stroke="#d99996" stroke-width="3.2"></path><path d="M960 196 C1060 196 1060 196 1150 196" stroke="#d99996" stroke-width="1.6"></path>
+        </g>
+        <g font-size="12" fill="#18202f" text-anchor="middle">
+          <rect x="0" y="160" width="90" height="32" rx="8" fill="#fff" stroke="#d3dae6"></rect><text x="45" y="180">启程</text>
+          <rect x="290" y="110" width="90" height="32" rx="8" fill="#fff" stroke="#d3dae6"></rect><text x="335" y="130">第一个难题</text>
+          <rect x="290" y="210" width="90" height="32" rx="8" fill="#fff" stroke="#d3dae6"></rect><text x="335" y="230">意外的消息</text>
+          <rect x="580" y="40" width="90" height="32" rx="8" fill="#fff" stroke="#d3dae6"></rect><text x="625" y="60">求助</text>
+          <rect x="580" y="110" width="90" height="32" rx="8" fill="#fff" stroke="#d3dae6"></rect><text x="625" y="130">冒险一试</text>
+          <rect x="580" y="180" width="90" height="32" rx="8" fill="#fff" stroke="#d3dae6"></rect><text x="625" y="200">暗中观察</text>
+          <rect x="580" y="250" width="90" height="32" rx="8" fill="#fff" stroke="#d3dae6"></rect><text x="625" y="270">正面交涉</text>
+          <rect x="870" y="110" width="90" height="32" rx="8" fill="#fff" stroke="#d3dae6"></rect><text x="915" y="130">转机</text>
+          <rect x="870" y="180" width="90" height="32" rx="8" fill="#fff" stroke="#d3dae6"></rect><text x="915" y="200">代价</text>
+          <rect x="1150" y="40" width="90" height="32" rx="8" fill="#e3f4ea" stroke="#7fb39b"></rect><text x="1195" y="60">归途</text>
+          <rect x="1150" y="110" width="90" height="32" rx="8" fill="#fff" stroke="#a3abbb"></rect><text x="1195" y="130">各自的路</text>
+          <rect x="1150" y="180" width="90" height="32" rx="8" fill="#fde8e8" stroke="#d99996"></rect><text x="1195" y="200">迷失</text>
+          <rect x="1150" y="250" width="90" height="32" rx="8" fill="#fde8e8" stroke="#d99996"></rect><text x="1195" y="270">出局</text>
+        </g>
+      </svg>
+      <div style="display: flex; gap: 18px; align-items: center" class="small"><span style="display: flex; gap: 6px; align-items: center"><span style="width: 14px; height: 3px; background: var(--good)"></span>合规</span><span style="display: flex; gap: 6px; align-items: center"><span style="width: 14px; height: 3px; background: var(--warn)"></span>有风险</span><span style="display: flex; gap: 6px; align-items: center"><span style="width: 14px; height: 3px; background: var(--bad)"></span>违规</span><span>线越粗走的人越多</span></div>
+      <div style="background: var(--bad-soft); border-radius: 14px; padding: 12px 16px; font-size: 13px"><b style="color: var(--bad)">出局原因</b>　100% · 你在明知规定的情况下仍然这样做，违反了公司制度。</div>
+    </section>
+
+    <!-- 05 风险行为 -->
+    <section class="panel" style="padding: 22px 26px; display: flex; flex-direction: column; gap: 14px">
+      <span style="display: flex; gap: 10px; align-items: center"><span class="tag tag-blue">05</span><span class="h3">风险行为分布</span></span>
+      <div style="display: flex; height: 16px; border-radius: 8px; overflow: hidden"><span style="width: 52%; background: #9cc6b2"></span><span style="width: 48%; background: #e2aeab"></span></div>
+      <div style="display: flex; gap: 20px; font-size: 13px; color: var(--ink2)"><span style="display: flex; gap: 6px; align-items: center"><span class="dot" style="background: var(--good)"></span>合规 27 · 52%</span><span style="display: flex; gap: 6px; align-items: center"><span class="dot" style="background: var(--warn)"></span>有风险 0 · 0%</span><span style="display: flex; gap: 6px; align-items: center"><span class="dot" style="background: var(--bad)"></span>违规 25 · 48%</span><span style="display: flex; gap: 6px; align-items: center"><span class="dot" style="background: var(--ink4)"></span>中性 0 · 0%</span></div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><div style="background: rgba(255,255,255,.6); border-radius: 12px; padding: 12px 14px; font-size: 13px">填写题：作答 3 次，通过率 <b>67%</b>。</div><div style="background: rgba(255,255,255,.6); border-radius: 12px; padding: 12px 14px; font-size: 13px">「价值限额与申报」漏写要点「申报」 · <b>33%</b></div></div>
+    </section>
+
+    <!-- 06 改进建议 -->
+    <section class="panel" style="padding: 22px 26px; display: flex; flex-direction: column; gap: 14px">
+      <span style="display: flex; gap: 10px; align-items: center"><span class="tag tag-blue">06</span><span class="h3">改进建议</span></span>
+      <div class="ai-ring" style="border-radius: 18px"><div class="ai-in" style="border-radius: 16.5px; padding: 16px 18px; display: flex; gap: 14px; align-items: center"><span class="fluid" style="width: 40px; height: 40px"></span><span class="p">还没有分析文字。点右上角"生成分析"，AI 会根据上面的统计写出结论（只发送汇总数字，不含任何个人信息）。</span></div></div>
+    </section>
+
+    <section style="padding: 4px 6px; display: flex; flex-direction: column; gap: 6px"><b style="font-size: 13px; color: var(--ink2); font-weight: 500">附：方法与样本</b><span class="small" style="line-height: 1.7">样本：14 局正式游玩（不含作者试玩和"回到分岔点"重开的局）。判定来自故事里每个选项标注的知识点和判定（合规 / 有风险 / 违规），填写题在玩家本机判分、只上报是否答对和命中的要点。AI 分析只接收汇总数字，不含玩家信息和原文。本报告是原型，结论仅供培训设计参考。</span></section>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3300}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

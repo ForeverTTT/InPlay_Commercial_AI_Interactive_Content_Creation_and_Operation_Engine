@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>注册</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 1000px">
+ <div class="win" style="height: 968px">
+  <aside class="side" style="width: 420px; padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 16px">
+    <a class="brand" href="#" style="padding-left: 6px"><i><b></b></i>InPlay</a>
+    <img class="img" src="./assets/a1ff24a1b0b4a9e6c441b95901e64624.webp" alt="" style="flex: 1; width: 100%; min-height: 0; border-radius: 20px">
+    <div class="between"><a class="btn btn-sm" href="#">← 返回首页</a><div class="seg"><span class="on">浅色</span><span>深色</span></div></div>
+  </aside>
+  <main class="main" style="align-items: center; justify-content: center; gap: 14px">
+    <div class="panel" style="width: 480px; padding: 32px 34px 28px; display: flex; flex-direction: column; gap: 15px">
+      <div class="stack" style="gap: 6px"><span class="kicker">InPlay · Account</span><h1 class="h1" style="font-size: 26px">注册</h1><p class="p">用邮箱验证码注册，之后用用户名或邮箱登录</p></div>
+      <div class="field"><label class="label" for="r-name">用户名</label><input class="input" id="r-name"><span class="small">3–20 个字：中文、字母、数字、下划线</span></div>
+      <div class="field"><label class="label" for="r-mail">邮箱</label><div class="row" style="gap: 8px"><input class="input" id="r-mail" type="email"><button class="btn" style="height: 44px">发送验证码</button></div></div>
+      <div class="field"><label class="label" for="r-code">验证码</label><input class="input" id="r-code"></div>
+      <div class="field"><label class="label" for="r-pw">密码</label><input class="input" id="r-pw" type="password"><span class="small">8–64 位，同时包含字母和数字</span></div>
+      <div class="field"><label class="label" for="r-pw2">确认密码</label><input class="input" id="r-pw2" type="password"></div>
+      <button class="btn btn-primary" style="height: 46px; margin-top: 4px">注册并登录</button>
+    </div>
+    <div class="panel between" style="width: 480px; padding: 16px 20px">
+      <div><div style="font-size: 14px; font-weight: 500">已经有账号了？</div><div class="small">直接登录，回到你的故事和看板</div></div>
+      <a class="btn btn-sm" href="#">去登录 <span class="kbd-l">SIGN IN</span></a>
+    </div>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

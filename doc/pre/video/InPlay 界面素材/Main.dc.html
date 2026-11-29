@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>首页 · 发现与创作</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+.hero{position:relative;overflow:hidden;padding:0;height:580px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}
+.hero-bg{position:absolute;inset:-40px;background:url(./assets/eda15feeadbbfb3b648fbcc164cb6437.webp) center/cover;filter:blur(46px) saturate(1.15);opacity:.62}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(248,250,253,.97) 28%,rgba(248,250,253,.5) 58%,rgba(248,250,253,.05))}
+.hero-txt{position:relative;padding:0 0 0 52px;display:flex;flex-direction:column;gap:14px}
+.wordmark{display:flex;align-items:flex-end;line-height:.82;color:#141b2d;margin:6px 0 6px}
+.wm-in{font-family:Inter,sans-serif;font-weight:700;font-size:118px;letter-spacing:-7px}
+.wm-play{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:132px;letter-spacing:-3px;margin-left:4px}
+.wm-tri{width:0;height:0;border-left:22px solid #141b2d;border-top:14px solid transparent;border-bottom:14px solid transparent;margin:0 0 18px 12px;font-style:normal}
+.reels{position:relative;height:100%;display:flex;align-items:center;justify-content:center;padding-right:24px}
+.reel{position:relative;display:block;width:262px;height:420px;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;box-shadow:0 22px 48px rgba(20,27,45,.24),0 0 0 1px rgba(255,255,255,.6);transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .55s,filter .55s}
+.reel .img{width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.reel-cap{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;display:flex;flex-direction:column;gap:3px;background:linear-gradient(180deg,transparent,rgba(14,19,32,.82))}
+.reel-cap b{font-size:17px;font-weight:600}.reel-lab{font-size:11px;color:rgba(255,255,255,.72)}.reel-play{font-size:12px;color:rgba(255,255,255,.85)}
+.r1{transform:translateX(46px) rotate(-7deg) translateY(22px);z-index:1}
+.r2{transform:translateY(-14px);z-index:3;width:284px;height:458px}
+.r3{transform:translateX(-46px) rotate(7deg) translateY(22px);z-index:2}
+.reels:hover .reel{filter:saturate(.75) brightness(.96)}
+.reels .reel:hover{z-index:6;color:#fff;filter:none;box-shadow:0 40px 70px rgba(20,27,45,.34),0 0 0 1px rgba(255,255,255,.8)}
+.reels .reel:hover .img{transform:scale(1.08)}
+.reels .r1:hover{transform:translateX(30px) translateY(-26px) rotate(-1deg) scale(1.08)}
+.reels .r2:hover{transform:translateY(-40px) scale(1.06)}
+.reels .r3:hover{transform:translateX(-30px) translateY(-26px) rotate(1deg) scale(1.08)}
+</style>
+</helmet>
+<div class="app">
+ <div class="win">
+  <aside class="side"><dc-import name="Sidebar" active="discover" hint-size="248px,868px"></dc-import></aside>
+  <main class="main">
+    <div class="between"><span class="crumb">InPlay / <b style="color: var(--ink); font-weight: 500">发现</b></span><a class="btn btn-sm" href="#">看看本周精选</a></div>
+
+    <!-- 首屏 -->
+    <section class="panel hero">
+      <div class="hero-bg"></div>
+      <div class="hero-txt">
+        <span class="small" style="letter-spacing: .2px">Interactive Story Studio</span>
+        <div class="wordmark"><span class="wm-in">In</span><span class="wm-play">Play</span><i class="wm-tri"></i></div>
+        <h1 class="h1" style="font-size: 30px; letter-spacing: -0.4px">每一幕，都由你决定</h1>
+        <p class="p" style="font-size: 15px; color: var(--ink2)">一句开场，五分钟变成一部可以玩的互动影像。</p>
+        <div class="row" style="gap: 8px; flex-wrap: wrap"><span class="chip">互动故事</span><span class="chip on">企业培训</span><span class="chip">品牌宣传</span><span class="chip">文旅导览</span></div>
+        <div class="row" style="gap: 10px; margin-top: 8px"><a class="btn btn-primary" href="#" style="height: 48px; padding: 0 24px">开始创作 <span class="kbd">CREATE</span></a><a class="btn" href="#" style="height: 48px">看看本周精选</a></div>
+      </div>
+      <div class="reels">
+        <a href="#" class="reel r1"><img class="img" src="./assets/eda15feeadbbfb3b648fbcc164cb6437.webp" alt="茶铺寻踪剧照"><span class="reel-cap"><span class="reel-lab">REEL 01 · 温情治愈</span><span class="between"><b>茶铺寻踪</b><span class="reel-play">PLAY ›</span></span></span></a>
+        <a href="#" class="reel r2"><img class="img" src="./assets/a445e8f9a1ef6b44b83f42ab4d65b0d6.webp" alt="柜台风暴剧照"><span class="reel-cap"><span class="reel-lab">REEL 02 · 职场</span><span class="between"><b>柜台风暴</b><span class="reel-play">PLAY ›</span></span></span></a>
+        <a href="#" class="reel r3"><img class="img" src="./assets/cc9b19ea6136b582a3c01baed86908ed.webp" alt="钥匙未至剧照"><span class="reel-cap"><span class="reel-lab">REEL 03 · 留学</span><span class="between"><b>钥匙未至</b><span class="reel-play">PLAY ›</span></span></span></a>
+      </div>
+    </section>
+    <div class="panel" style="padding: 12px 20px; display: flex; align-items: center; gap: 26px">
+      <span class="kicker">Now Showing</span>
+      <span class="row" style="font-size: 14px"><img class="img" src="./assets/eda15feeadbbfb3b648fbcc164cb6437.webp" alt="" style="width: 40px; height: 28px; border-radius: 8px">茶铺寻踪</span>
+      <span class="row" style="font-size: 14px"><img class="img" src="./assets/a445e8f9a1ef6b44b83f42ab4d65b0d6.webp" alt="" style="width: 40px; height: 28px; border-radius: 8px">柜台风暴</span>
+      <span class="row" style="font-size: 14px"><img class="img" src="./assets/cc9b19ea6136b582a3c01baed86908ed.webp" alt="" style="width: 40px; height: 28px; border-radius: 8px">钥匙未至</span>
+      <span class="small" style="margin-left: auto">SCROLL ↓</span>
+    </div>
+
+    <!-- 本周精选 -->
+    <div class="between" style="margin-top: 22px; align-items: flex-end"><div class="stack" style="gap: 4px"><span class="kicker">Now Showing</span><h2 class="h1" style="font-size: 24px">本周精选</h2></div><span class="small">社区里最热的作品 · 每周更新 · 2.39:1</span></div>
+    <section class="panel" style="padding: 10px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr)">
+      <img class="img" src="./assets/eda15feeadbbfb3b648fbcc164cb6437.webp" alt="茶铺寻踪封面" style="width: 100%; height: 440px; border-radius: 16px">
+      <div style="padding: 26px 26px 18px 30px; display: flex; flex-direction: column; gap: 12px">
+        <div class="row"><span class="small">№ I · SC.01 旧书店避雨</span><span class="tag">温情治愈</span></div>
+        <h3 style="margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -0.6px">茶铺寻踪</h3>
+        <p class="p">一位在泉州老城迷路的游客，跟随一张褪色旧明信片寻找百年茶铺，途中结识老街手艺人，在茶香与人情中寻回丢失的方向感。</p>
+        <div class="row" style="gap: 16px; font-size: 13px; color: var(--ink2)"><span>约 6 分钟</span><span>15 个场景</span><span>4 个结局</span></div>
+        <div class="row"><a class="btn btn-primary" href="#">开始游玩 <span class="kbd">PLAY</span><span class="kbd">ENTER</span></a><a class="btn" href="#">作品详情</a></div>
+        <div class="divider" style="margin: 6px 0"></div>
+        <span class="kicker">Cast</span>
+        <div class="g2" style="gap: 10px">
+          <div class="row"><img class="img" src="./assets/cc9b19ea6136b582a3c01baed86908ed.webp" alt="" style="width: 36px; height: 36px; border-radius: 50%"><div><div style="font-size: 14px; font-weight: 500">陈念安</div><div class="small">城市设计师</div></div></div>
+          <div class="row"><img class="img" src="./assets/a445e8f9a1ef6b44b83f42ab4d65b0d6.webp" alt="" style="width: 36px; height: 36px; border-radius: 50%"><div><div style="font-size: 14px; font-weight: 500">陈怀信</div><div class="small">古书店老板</div></div></div>
+          <div class="row"><img class="img" src="./assets/fbf50bd815ec5981ebd6d954c795e7a5.webp" alt="" style="width: 36px; height: 36px; border-radius: 50%"><div><div style="font-size: 14px; font-weight: 500">林伯安</div><div class="small">茶铺守门人</div></div></div>
+          <div class="row small">+ 1 位</div>
+        </div>
+      </div>
+    </section>
+    <div class="row" style="gap: 10px">
+      <div class="panel" style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 5px; gap: 4px; border-radius: 18px">
+        <span class="row" style="padding: 8px 12px; border-radius: 13px; background: #fff; font-size: 14px; font-weight: 500"><span class="small">I</span>茶铺寻踪</span>
+        <span class="row" style="padding: 8px 12px; font-size: 14px; color: var(--ink2)"><span class="small">II</span><img class="img" src="./assets/a445e8f9a1ef6b44b83f42ab4d65b0d6.webp" alt="" style="width: 34px; height: 22px; border-radius: 6px">柜台风暴</span>
+        <span class="row" style="padding: 8px 12px; font-size: 14px; color: var(--ink2)"><span class="small">III</span><img class="img" src="./assets/cc9b19ea6136b582a3c01baed86908ed.webp" alt="" style="width: 34px; height: 22px; border-radius: 6px">钥匙未至</span>
+      </div>
+      <button class="iconbtn" aria-label="上一部">‹</button><button class="iconbtn" aria-label="下一部">›</button>
+    </div>
+
+    <!-- 创作：AI 模块 -->
+    <div class="between" style="margin-top: 22px; align-items: flex-end"><div class="stack" style="gap: 4px"><span class="kicker">The Writers' Room</span><h2 class="h1" style="font-size: 24px">从一句话，到一部可以玩的故事</h2></div></div>
+    <section style="display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 18px; align-items: start">
+      <div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <p class="p">InPlay 会整理设定和角色，搭出分支故事线，再为每一幕画出场景。每一步都能停下来改，大约五分钟就可以试玩。</p>
+        <div class="stack" style="gap: 8px">
+          <div class="inset between" style="padding: 14px 16px"><span style="font-size: 14px; font-weight: 500">设定与角色</span><span class="small">I</span></div>
+          <div class="inset between" style="padding: 14px 16px"><span style="font-size: 14px; font-weight: 500">分支故事线</span><span class="small">II</span></div>
+          <div class="inset between" style="padding: 14px 16px"><span style="font-size: 14px; font-weight: 500">场景画面</span><span class="small">III</span></div>
+          <div class="inset between" style="padding: 14px 16px"><span style="font-size: 14px; font-weight: 500">发布与数据</span><span class="small">IV</span></div>
+        </div>
+      </div>
+      <div class="ai-ring"><div class="ai-in" style="padding: 24px 26px; display: flex; flex-direction: column; gap: 16px">
+        <div class="between"><span class="row" style="gap: 12px"><span class="fluid" style="width: 44px; height: 44px"></span><span class="stack" style="gap: 2px"><b style="font-size: 15px; font-weight: 600">你的开场</b><span class="small">Opening Line</span></span></span><span class="small num">0 / 500</span></div>
+        <div style="min-height: 88px; padding: 14px 16px; border-radius: 16px; background: rgba(22, 28, 43, 0.03); border: 1px solid var(--line); font-size: 16px; line-height: 1.7; color: var(--ink4)">一个新入职的银行柜员，第一次独自接待一位情绪激动、坚持要大额转账的老人……</div>
+        <div class="row" style="gap: 12px"><span class="kicker">Try</span><div class="seg"><span class="on">培训</span><span>留学</span><span>文旅</span><span>品牌</span><span>生活</span></div></div>
+        <div class="row" style="gap: 8px; flex-wrap: wrap"><span class="chip">企业合规与商业道德</span><span class="chip">采购与财务合规</span><span class="chip">柜面反诈</span><span class="chip">数据合规</span></div>
+        <span class="small">点一个示例：开场填进输入框，并带入推荐的用途和画风（可以再改）</span>
+        <div class="divider"></div>
+        <div class="between"><span style="font-size: 14px; font-weight: 500">高级设置</span><span class="small">角色数、时长、画风、故事规模、知识库 ⌃</span></div>
+        <div class="stack" style="gap: 12px">
+          <div class="sunk" style="padding: 14px; display: flex; flex-direction: column; gap: 11px">
+            <span class="kicker">Cast · 角色与风格</span>
+            <div class="between"><div><div class="label">角色数量</div><div class="small">包括主角</div></div><span class="row" style="gap: 5px"><span class="stepper"><span>−</span><b>3</b><span>+</span></span>–<span class="stepper"><span>−</span><b>5</b><span>+</span></span><span class="small">个</span></span></div>
+            <div class="between"><div class="label">预计游玩时长</div><span class="row" style="gap: 5px"><span class="stepper"><span>−</span><b>5</b><span>+</span></span>–<span class="stepper"><span>−</span><b>8</b><span>+</span></span><span class="small">分钟</span></span></div>
+            <div class="between"><div class="label">用途</div><div class="seg"><span class="on">自动判断</span><span>娱乐</span><span>教育</span><span>宣传</span></div></div>
+            <div class="field"><div class="between"><span class="label">画风</span><span class="small">不填由 AI 按题材决定</span></div><input class="input" placeholder="例如：电影感写实插画，冷暖对比光线" aria-label="画风"></div>
+            <div class="row" style="gap: 6px; flex-wrap: wrap"><span class="chip">电影感写实插画</span><span class="chip">水彩绘本</span><span class="chip">日系动画</span><span class="chip">黑白漫画分镜</span><span class="chip">复古胶片摄影</span></div>
+          </div>
+          <div class="sunk" style="padding: 14px; display: flex; flex-direction: column; gap: 11px">
+            <span class="kicker">Scale · 故事规模</span>
+            <div class="between"><div class="label">幕数</div><span class="row" style="gap: 5px"><span class="stepper"><span>−</span><b>3</b><span>+</span></span><span class="small">幕</span></span></div>
+            <div class="between"><div><div class="label">场景总数</div><div class="small">包括结局；每个场景一张图</div></div><span class="row" style="gap: 5px"><span class="stepper"><span>−</span><b>12</b><span>+</span></span>–<span class="stepper"><span>−</span><b>18</b><span>+</span></span><span class="small">个</span></span></div>
+            <div class="between"><div class="label">结局数</div><span class="row" style="gap: 5px"><span class="stepper"><span>−</span><b>3</b><span>+</span></span>–<span class="stepper"><span>−</span><b>5</b><span>+</span></span><span class="small">个</span></span></div>
+            <div class="between"><div class="label">每个场景的选项</div><span class="row" style="gap: 5px"><span class="stepper"><span>−</span><b>2</b><span>+</span></span>–<span class="stepper"><span>−</span><b>3</b><span>+</span></span><span class="small">个</span></span></div>
+            <div class="between"><div><div class="label">最长路线</div><div class="small">从开头到结局做几次选择</div></div><span class="row" style="gap: 5px"><span class="stepper"><span>−</span><b>4</b><span>+</span></span>–<span class="stepper"><span>−</span><b>7</b><span>+</span></span><span class="small">步</span></span></div>
+            <div class="between"><div class="label">对白长度</div><div class="seg"><span>简短</span><span class="on">适中</span><span>充分</span></div></div>
+          </div>
+        </div>
+        <div class="sunk" style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <span class="kicker">Knowledge · 引入知识库（企业培训）</span>
+          <div class="inset row" style="padding: 12px 14px; gap: 12px"><span style="width: 18px; height: 18px; border-radius: 6px; background: var(--navy); color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center">✓</span><span style="font-size: 14px; font-weight: 500">示例银行行为准则</span><span class="tag">金融合规</span><span class="small" style="margin-left: auto">18 个知识点</span></div>
+          <a href="#" style="font-size: 13px; text-decoration: none">管理知识库 →</a>
+        </div>
+        <span class="small">预计约 15 个场景、19 张图 · 全部生成约 8 分钟 · 约 ¥3.7</span>
+        <div class="between"><span class="small">约 5 分钟可以试玩</span><a class="btn btn-primary" href="#" style="height: 46px; padding: 0 22px">开始创作 <span class="kbd">CTRL ENTER</span></a></div>
+      </div></div>
+    </section>
+
+    <!-- 社区 -->
+    <div class="between" style="margin-top: 22px; align-items: flex-end"><div class="stack" style="gap: 4px"><span class="kicker">The Community</span><h2 class="h1" style="font-size: 24px">社区故事</h2></div><div class="seg"><span class="on">最热</span><span>最新</span><span>完成率</span></div></div>
+    <section class="g4">
+      <div class="panel" style="padding: 8px; display: flex; flex-direction: column"><img class="img" src="./assets/eda15feeadbbfb3b648fbcc164cb6437.webp" alt="茶铺寻踪" style="width: 100%; height: 160px; border-radius: 15px"><div style="padding: 12px 8px 8px; display: flex; flex-direction: column; gap: 6px"><span class="small">I · REEL 01 · 06:00</span><span class="h3">茶铺寻踪</span><p class="p" style="font-size: 13px">一位在泉州老城迷路的游客，跟随一张褪色旧明信片寻找百年茶铺，途中结识老街手艺人，在茶香与人情中寻回丢失的方向感。</p><div class="between small"><span>4 个结局 · 5 游玩</span><span style="color: var(--ink); font-weight: 500">PLAY ›</span></div></div></div>
+      <div class="panel" style="padding: 8px; display: flex; flex-direction: column"><img class="img" src="./assets/a445e8f9a1ef6b44b83f42ab4d65b0d6.webp" alt="柜台风暴" style="width: 100%; height: 160px; border-radius: 15px"><div style="padding: 12px 8px 8px; display: flex; flex-direction: column; gap: 6px"><span class="small">II · REEL 02 · 04:00</span><span class="h3">柜台风暴</span><p class="p" style="font-size: 13px">新入职柜员首次独立上岗，遇到坚持大额转账的激动老人，必须在流程、同理心与诈骗疑云间作出判断。</p><div class="between small"><span>3 个结局</span><span style="color: var(--ink); font-weight: 500">PLAY ›</span></div></div></div>
+      <div class="panel" style="padding: 8px; display: flex; flex-direction: column"><img class="img" src="./assets/cc9b19ea6136b582a3c01baed86908ed.webp" alt="钥匙未至" style="width: 100%; height: 160px; border-radius: 15px"><div style="padding: 12px 8px 8px; display: flex; flex-direction: column; gap: 6px"><span class="small">III · REEL 03 · 06:00</span><span class="h3">钥匙未至</span><p class="p" style="font-size: 13px">刚到德国的留学生开学首周险陷租房诈骗，必须在几天内辨别真假房源，找到能落脚的住处。</p><div class="between small"><span>5 个结局</span><span style="color: var(--ink); font-weight: 500">PLAY ›</span></div></div></div>
+      <a href="#" style="border: 1.5px dashed rgba(22, 28, 43, 0.15); border-radius: 22px; padding: 26px; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-decoration: none; color: var(--ink); background: rgba(255, 255, 255, 0.3)"><span class="small">IV</span><span style="font-size: 20px; font-weight: 600; line-height: 1.4">下一部，<br>可以是你的</span><span style="font-size: 13px; color: var(--ink2)">写下开场 ›</span></a>
+    </section>
+    <footer class="between" style="margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line)"><span style="font-size: 14px; font-weight: 600">InPlay</span><span class="small">故事由 AI 辅助生成 · 玩家的选择会被匿名记录，用于帮助作者改进故事</span></footer>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3700}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

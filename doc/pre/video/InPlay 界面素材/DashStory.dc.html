@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>看板 · 作品概览</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+</style>
+</helmet>
+<div class="app">
+ <div class="win">
+  <aside class="side"><dc-import name="Sidebar" active="board" hint-size="248px,868px"></dc-import></aside>
+  <main class="main">
+    <div class="between"><span class="crumb">ANALYTICS / 全部作品 / <b style="color: var(--ink); font-weight: 500">本作</b></span><span class="kicker">Reel 01 · V1 · 7 Days</span></div>
+    <div class="panel" style="padding: 22px 24px 0">
+      <div class="between" style="align-items: flex-start">
+        <div class="row" style="gap: 18px"><img class="img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="封面" style="width: 96px; height: 70px; border-radius: 14px"><div class="stack" style="gap: 6px"><h1 class="h1" style="font-size: 26px">关账前四十八小时</h1><span class="small">第 1 版 · 不公开（只能通过链接）　2026-11-25 发布　13 个场景 · 3 个结局</span></div></div>
+        <div class="row" style="gap: 8px"><div class="seg"><span>今天</span><span class="on">7 天</span><span>30 天</span><span>全部</span></div><span class="btn btn-sm">版本　v1（当前）▾</span><a class="btn btn-sm" href="#">在工坊打开</a><a class="btn btn-sm btn-primary" href="#">复制分享链接</a></div>
+      </div>
+      <div role="tablist" aria-label="分页" class="row" style="gap: 26px; font-size: 14px; margin-top: 16px">
+        <span role="tab" aria-selected="true" style="padding: 12px 0; font-weight: 600; border-bottom: 2px solid var(--navy)">概览</span><span role="tab" style="padding: 12px 0; color: var(--ink2)">选择流量</span><span role="tab" style="padding: 12px 0; color: var(--ink2)">场景</span><span role="tab" style="padding: 12px 0; color: var(--ink2)">培训报告</span><span role="tab" aria-disabled="true" style="padding: 12px 0; color: var(--ink4)">路线 · 下一期</span><span role="tab" aria-disabled="true" style="padding: 12px 0; color: var(--ink4)">版本对比 · 下一期</span>
+      </div>
+    </div>
+    <div class="g5">
+      <div class="panel" style="padding: 18px 20px"><div class="small">Plays · 游玩</div><div class="big" style="margin: 8px 0 4px">14</div><div class="small">比上一个 7 天 · 进行中 2 局</div></div>
+      <div class="panel" style="padding: 18px 20px"><div class="small">Completion · 完成率</div><div class="big" style="margin: 8px 0 4px">100%</div><div class="small">只算已经结束的局</div></div>
+      <div class="panel" style="padding: 18px 20px"><div class="small">Runtime · 平均时长</div><div class="big" style="margin: 8px 0 4px">0:01</div><div class="small">每局经过 4.7 个场景</div></div>
+      <div class="panel" style="padding: 18px 20px"><div class="small">Audience · 玩家</div><div class="big" style="margin: 8px 0 4px">14</div><div class="small">社区 29% · 分享 57% · 直接 14%</div></div>
+      <div class="panel" style="padding: 18px 20px"><div class="small">Walkouts · 中途离开</div><div class="big" style="margin: 8px 0 4px">0%</div><div class="small">还没有明显的流失点</div></div>
+    </div>
+    <section class="panel" style="padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+      <div class="between" style="align-items: flex-end"><div class="stack" style="gap: 4px"><span class="small">The Story Flow</span><h2 class="h2">故事流向</h2><span class="small">线越粗，走这条选择的玩家越多；颜色是它在同一个分岔点里被选中的占比。点一条线，在工坊的地图上打开。</span></div><span class="row small" style="gap: 8px">LOW <span style="width: 80px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #d4defb, #3f68dc)"></span> HIGH</span></div>
+      <svg role="img" aria-label="故事流向图" width="1240" height="300" viewBox="0 0 1240 300" style="width: 100%; height: auto; font-family: inherit">
+        <g font-size="11" fill="#7a8396"><text x="0" y="12">START</text><text x="290" y="12">01</text><text x="580" y="12">02</text><text x="870" y="12">03</text><text x="1150" y="12">ENDINGS</text></g>
+        <g fill="none">
+          <path d="M90 176 C190 176 190 126 290 126" stroke="#3f68dc" stroke-opacity=".5" stroke-width="14"></path><path d="M90 176 C190 176 190 226 290 226" stroke="#9cb6fb" stroke-opacity=".7" stroke-width="8"></path>
+          <path d="M380 126 C480 126 480 126 580 126" stroke="#5b84f5" stroke-opacity=".55" stroke-width="8"></path><path d="M380 126 C480 126 480 56 580 56" stroke="#9cb6fb" stroke-opacity=".7" stroke-width="6.4"></path>
+          <path d="M380 226 C480 226 480 266 580 266" stroke="#5b84f5" stroke-opacity=".55" stroke-width="4.8"></path><path d="M380 226 C480 226 480 196 580 196" stroke="#9cb6fb" stroke-opacity=".7" stroke-width="3.2"></path>
+          <path d="M670 56 C770 56 770 126 870 126" stroke="#5b84f5" stroke-opacity=".55" stroke-width="3.2"></path><path d="M670 56 C770 56 770 196 870 196" stroke="#9cb6fb" stroke-opacity=".7" stroke-width="1.6"></path>
+          <path d="M670 126 C770 126 770 196 870 196" stroke="#5b84f5" stroke-opacity=".55" stroke-width="4.8"></path><path d="M670 126 C770 126 770 126 870 126" stroke="#9cb6fb" stroke-opacity=".7" stroke-width="3.2"></path>
+          <path d="M670 196 C770 196 770 126 870 126" stroke="#3f68dc" stroke-opacity=".5" stroke-width="3.2"></path><path d="M670 266 C770 266 770 126 870 126" stroke="#9cb6fb" stroke-opacity=".7" stroke-width="1.6"></path><path d="M670 266 C770 266 770 196 870 196" stroke="#9cb6fb" stroke-opacity=".7" stroke-width="1.6"></path>
+          <path d="M960 126 C1060 126 1060 126 1150 126" stroke="#5b84f5" stroke-opacity=".55" stroke-width="6.4"></path><path d="M960 126 C1060 126 1060 56 1150 56" stroke="#9cb6fb" stroke-opacity=".7" stroke-width="4.8"></path>
+          <path d="M960 196 C1060 196 1060 126 1150 126" stroke="#9cb6fb" stroke-opacity=".7" stroke-width="3.2"></path><path d="M960 196 C1060 196 1060 266 1150 266" stroke="#9cb6fb" stroke-opacity=".7" stroke-width="3.2"></path><path d="M960 196 C1060 196 1060 196 1150 196" stroke="#d4defb" stroke-width="1.6"></path>
+        </g>
+        <g font-size="12" fill="#161c2b" text-anchor="middle">
+          <rect x="0" y="160" width="90" height="32" rx="10" fill="#fff"></rect><text x="45" y="180">启程</text>
+          <rect x="290" y="110" width="90" height="32" rx="10" fill="#fff"></rect><text x="335" y="130">第一个难题</text>
+          <rect x="290" y="210" width="90" height="32" rx="10" fill="#fff"></rect><text x="335" y="230">意外的消息</text>
+          <rect x="580" y="40" width="90" height="32" rx="10" fill="#fff"></rect><text x="625" y="60">求助</text>
+          <rect x="580" y="110" width="90" height="32" rx="10" fill="#fff"></rect><text x="625" y="130">冒险一试</text>
+          <rect x="580" y="180" width="90" height="32" rx="10" fill="#fff"></rect><text x="625" y="200">暗中观察</text>
+          <rect x="580" y="250" width="90" height="32" rx="10" fill="#fff"></rect><text x="625" y="270">正面交涉</text>
+          <rect x="870" y="110" width="90" height="32" rx="10" fill="#fff"></rect><text x="915" y="130">转机</text>
+          <rect x="870" y="180" width="90" height="32" rx="10" fill="#fff"></rect><text x="915" y="200">代价</text>
+          <rect x="1150" y="40" width="90" height="32" rx="10" fill="#fff" stroke="#7fb39b"></rect><text x="1195" y="60">归途</text>
+          <rect x="1150" y="110" width="90" height="32" rx="10" fill="#fff"></rect><text x="1195" y="130">各自的路</text>
+          <rect x="1150" y="180" width="90" height="32" rx="10" fill="#fff" stroke="#d99996"></rect><text x="1195" y="200">迷失</text>
+          <rect x="1150" y="250" width="90" height="32" rx="10" fill="#fff" stroke="#d99996"></rect><text x="1195" y="270">出局</text>
+        </g>
+      </svg>
+    </section>
+    <div class="between" style="align-items: flex-end; margin-top: 6px"><div class="stack" style="gap: 4px"><span class="small">The Endings</span><h2 class="h2">结局图鉴</h2></div><span class="small">已完成的 12 局里，各结局的占比</span></div>
+    <div class="g4">
+      <div class="panel" style="padding: 8px"><div style="position: relative"><img class="img" src="./assets/05e8de5d945c07c5a475229154f07e09.webp" alt="" style="width: 100%; height: 100px; border-radius: 16px"><span class="tag" style="position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.85)">OPEN · 中性结局</span></div><div class="stack" style="padding: 12px 8px 8px; gap: 8px"><b style="font-size: 15px; font-weight: 600">各自的路</b><span class="big">50%</span><div class="bar"><i style="width: 50%"></i></div><span class="small">平均 0:01 到达 · 经过 5.0 个场景 · 6 局</span></div></div>
+      <div class="panel" style="padding: 8px"><div style="position: relative"><img class="img" src="./assets/a1ff24a1b0b4a9e6c441b95901e64624.webp" alt="" style="width: 100%; height: 100px; border-radius: 16px"><span class="tag tag-good" style="position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.85)">GOOD · 好结局</span></div><div class="stack" style="padding: 12px 8px 8px; gap: 8px"><b style="font-size: 15px; font-weight: 600">归途</b><span class="big">25%</span><div class="bar"><i style="width: 25%"></i></div><span class="small">平均 0:01 到达 · 经过 5.0 个场景 · 3 局</span></div></div>
+      <div class="panel" style="padding: 8px"><div style="position: relative"><img class="img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="" style="width: 100%; height: 100px; border-radius: 16px"><span class="tag tag-bad" style="position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.85)">BAD · 坏结局</span></div><div class="stack" style="padding: 12px 8px 8px; gap: 8px"><b style="font-size: 15px; font-weight: 600">出局</b><span class="big">17%</span><div class="bar"><i style="width: 17%"></i></div><span class="small">平均 0:01 到达 · 经过 5.0 个场景 · 2 局</span></div></div>
+      <div class="panel" style="padding: 8px"><div style="position: relative"><img class="img" src="./assets/eda15feeadbbfb3b648fbcc164cb6437.webp" alt="" style="width: 100%; height: 100px; border-radius: 16px"><span class="tag tag-bad" style="position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.85)">BAD · 坏结局</span></div><div class="stack" style="padding: 12px 8px 8px; gap: 8px"><b style="font-size: 15px; font-weight: 600">迷失</b><span class="big">8%</span><div class="bar"><i style="width: 8%"></i></div><span class="small">平均 0:01 到达 · 经过 5.0 个场景 · 1 局</span></div></div>
+    </div>
+    <div class="stack" style="gap: 4px; margin-top: 6px"><span class="small">Director's Notes</span><h2 class="h2">值得注意</h2></div>
+    <div class="g3">
+      <div class="panel stack" style="padding: 20px 22px; gap: 10px"><span class="small">NOTE 01 · 最难抉择的选择</span><b style="font-size: 16px; font-weight: 600; line-height: 1.5">在「第一个难题」，玩家几乎平分成两路</b><div class="row" style="gap: 3px; height: 8px"><span style="width: 56%; height: 8px; border-radius: 4px; background: #5b84f5"></span><span style="width: 44%; height: 8px; border-radius: 4px; background: #c6d4fb"></span></div><div class="between" style="font-size: 13px; color: var(--ink2)"><span>自己冒险试试</span><b class="num" style="font-weight: 500">56%</b></div><div class="between" style="font-size: 13px; color: var(--ink2)"><span>向朋友求助</span><b class="num" style="font-weight: 500">44%</b></div></div>
+      <div class="panel stack" style="padding: 20px 22px; gap: 10px"><span class="small">NOTE 02 · 最多人离开的地方</span><p class="p">游玩的人再多一些，这里就会有结论。</p></div>
+      <div class="panel stack" style="padding: 20px 22px; gap: 10px"><span class="small">NOTE 03 · 最常走的路线</span><b style="font-size: 16px; font-weight: 600; line-height: 1.5">40% 的玩家沿这条路走到「各自的路」</b><div class="row" style="gap: 6px; flex-wrap: wrap; font-size: 12px"><span class="tag">启程</span>›<span class="tag">第一个难题</span>›<span class="tag">冒险一试</span>›<span class="tag">代价</span>›<span class="tag" style="background: var(--navy); color: #fff">各自的路</span></div></div>
+    </div>
+    <section class="panel" style="padding: 22px 24px; display: flex; flex-direction: column; gap: 10px">
+      <div class="between" style="align-items: flex-end"><div class="stack" style="gap: 4px"><span class="small">The Last 7 Days</span><h2 class="h2">近 7 天</h2></div><span class="row small" style="gap: 16px"><span class="row" style="gap: 6px"><span style="width: 14px; height: 3px; border-radius: 2px; background: #5b84f5"></span>每天游玩</span><span class="row" style="gap: 6px"><span style="width: 14px; height: 3px; border-radius: 2px; background: #c6d4fb"></span>完成率</span></span></div>
+      <svg role="img" aria-label="近 7 天每天游玩：11/25 达到 14 局" width="1240" height="200" viewBox="0 0 1240 200" style="width: 100%; height: auto">
+        <defs><linearGradient id="ar7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b84f5" stop-opacity=".35"></stop><stop offset="1" stop-color="#5b84f5" stop-opacity="0"></stop></linearGradient></defs>
+        <g stroke="rgba(22,28,43,.07)"><line x1="0" y1="30" x2="1240" y2="30"></line><line x1="0" y1="95" x2="1240" y2="95"></line><line x1="0" y1="160" x2="1240" y2="160"></line></g>
+        <path d="M10 160 L1030 160 L1230 34 L1230 160 Z" fill="url(#ar7)"></path>
+        <path d="M10 160 L1030 160 L1230 34" fill="none" stroke="#5b84f5" stroke-width="2.5"></path>
+        <circle cx="1230" cy="34" r="5" fill="#fff" stroke="#5b84f5" stroke-width="2.5"></circle>
+        <rect x="1060" y="4" width="150" height="22" rx="11" fill="#141b2d"></rect><text x="1135" y="19" font-size="11" fill="#fff" text-anchor="middle">11/25 · 14 局 · PEAK</text>
+        <g font-size="11" fill="#7a8396"><text x="10" y="186">11/19</text><text x="210" y="186">11/20</text><text x="410" y="186">11/21</text><text x="610" y="186">11/22</text><text x="810" y="186">11/23</text><text x="1010" y="186">11/24</text><text x="1200" y="186">11/25</text></g>
+      </svg>
+    </section>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

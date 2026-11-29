@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>知识库</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+</style>
+</helmet>
+<div class="app">
+ <div class="win">
+  <aside class="side"><dc-import name="Sidebar" active="kb" hint-size="248px,868px"></dc-import></aside>
+  <main class="main">
+    <div class="between"><span class="crumb">知识库 / <b style="color: var(--ink); font-weight: 500">示例银行行为准则</b></span><div class="row"><button class="btn btn-primary btn-sm">上传 TXT</button><button class="iconbtn" aria-label="删除知识库" style="color: var(--bad)">✕</button></div></div>
+    <div style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: start">
+      <!-- 知识库与目录 -->
+      <div class="stack" style="gap: 14px">
+        <div class="panel" style="padding: 14px; display: flex; flex-direction: column; gap: 4px">
+          <span class="small" style="padding: 4px 8px">Library · 我的知识库</span>
+          <a href="#" class="nav-item on" style="height: auto; padding: 10px 12px; flex-direction: column; align-items: flex-start; gap: 2px"><span>示例银行行为准则</span><span class="small" style="font-weight: 400">金融合规 · 已就绪 · 18 个知识点</span></a>
+          <a href="#" class="nav-item">＋ 新建知识库</a>
+        </div>
+        <div class="panel" style="padding: 14px; display: flex; flex-direction: column; gap: 2px">
+          <span class="small" style="padding: 4px 8px">Contents · 目录</span>
+          <a href="#" class="nav-item on"><span class="small" style="width: 16px">壹</span>礼品与招待<span class="cnt">4</span></a>
+          <a href="#" class="nav-item"><span class="small" style="width: 16px">贰</span>利益冲突<span class="cnt">3</span></a>
+          <a href="#" class="nav-item"><span class="small" style="width: 16px">叁</span>客户信息保护<span class="cnt">3</span></a>
+          <a href="#" class="nav-item"><span class="small" style="width: 16px">肆</span>举报与升级<span class="cnt">3</span></a>
+          <a href="#" class="nav-item"><span class="small" style="width: 16px">伍</span>供应商付款控制<span class="cnt">5</span></a>
+        </div>
+      </div>
+      <!-- 主区 -->
+      <div class="stack" style="gap: 16px">
+        <div class="panel" style="padding: 24px 26px; display: flex; flex-direction: column; gap: 20px">
+          <div class="stack" style="gap: 6px"><span class="kicker">Knowledge Base</span><h1 class="h1">示例银行行为准则</h1><span class="small">金融合规 · 来源于 1 份文件</span></div>
+          <div class="g5" style="gap: 10px">
+            <div class="inset" style="padding: 14px 16px"><div class="small">知识分类</div><div class="big">5</div></div>
+            <div class="inset" style="padding: 14px 16px"><div class="small">知识点</div><div class="big">18</div></div>
+            <div class="inset" style="padding: 14px 16px"><div class="small">硬性规定</div><div class="big" style="color: var(--brand)">8</div></div>
+            <div class="inset" style="padding: 14px 16px"><div class="small">原文小节</div><div class="big">19</div></div>
+            <div class="inset" style="padding: 14px 16px"><div class="small">在用故事</div><div class="big">1</div></div>
+          </div>
+        </div>
+        <section class="panel" style="padding: 6px 0">
+          <div class="between" style="padding: 16px 22px"><span class="row" style="gap: 12px"><span class="small">壹</span><span class="h2">礼品与招待</span></span><span class="small">4 个知识点，其中 2 条硬性规定</span></div>
+          <div class="divider"></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 150px; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line)"><span class="small num">01·01</span><div class="stack" style="gap: 6px"><span class="row" style="gap: 8px"><b style="font-size: 15px; font-weight: 600">基本原则</b><span class="tag tag-brand">规定</span></span><p class="p">员工不得索取任何礼品、招待或其他利益。对于主动提供的礼品与招待，只有在价值适度、</p><span style="font-size: 13px; color: var(--ink); border-left: 2px solid var(--brand); padding: 2px 0 2px 10px">硬性规定：员工不得索取任何礼品、招待或其他利益。</span></div><div class="small">礼品与招待 › 基本原则<br>第 9 行</div><div class="row" style="align-items: flex-start"><a class="btn btn-sm" href="#">查看原文</a><a class="btn btn-sm" href="#">编辑</a></div></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 150px; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line)"><span class="small num">01·02</span><div class="stack" style="gap: 6px"><span class="row" style="gap: 8px"><b style="font-size: 15px; font-weight: 600">价值限额与申报</b><span class="tag tag-brand">规定</span></span><p class="p">单件礼品或单次招待的市场价值不超过 500 元人民币的，可以接受，但须在 5 个</p><span style="font-size: 13px; color: var(--ink); border-left: 2px solid var(--brand); padding: 2px 0 2px 10px">硬性规定：单件礼品或单次招待的市场价值不超过 500 元人民币的，可以接受，但须在 5 个工作日内在礼品登记系统中申报。</span></div><div class="small">礼品与招待 › 价值限额与申报<br>第 15 行</div><div class="row" style="align-items: flex-start"><a class="btn btn-sm" href="#">查看原文</a><a class="btn btn-sm" href="#">编辑</a></div></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 150px; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line)"><span class="small num">01·03</span><div class="stack" style="gap: 6px"><span class="row" style="gap: 8px"><b style="font-size: 15px; font-weight: 600">红旗信号</b><span class="tag">定义</span></span><p class="p">供应商在合同评审前夕邀请参加高档宴请或旅行。 对方要求以私人地址收取礼品，或要</p></div><div class="small">礼品与招待 › 红旗信号<br>第 23–27 行</div><div class="row" style="align-items: flex-start"><a class="btn btn-sm" href="#">查看原文</a><a class="btn btn-sm" href="#">编辑</a></div></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 150px; gap: 14px; padding: 16px 22px"><span class="small num">01·04</span><div class="stack" style="gap: 6px"><span class="row" style="gap: 8px"><b style="font-size: 15px; font-weight: 600">处理方式</b><span class="tag">定义</span></span><p class="p">遇到不确定是否可以接受的礼品或招待，应在接受之前咨询直属主管或合规部门。先收下、</p></div><div class="small">礼品与招待 › 处理方式<br>第 31 行</div><div class="row" style="align-items: flex-start"><a class="btn btn-sm" href="#">查看原文</a><a class="btn btn-sm" href="#">编辑</a></div></div>
+        </section>
+        <section class="panel" style="padding: 6px 0">
+          <div class="between" style="padding: 16px 22px"><span class="row" style="gap: 12px"><span class="small">贰</span><span class="h2">利益冲突</span></span><span class="small">3 个知识点</span></div>
+          <div class="divider"></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 150px; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line)"><span class="small num">02·01</span><div class="stack" style="gap: 6px"><span class="row" style="gap: 8px"><b style="font-size: 15px; font-weight: 600">定义</b><span class="tag">定义</span></span><p class="p">利益冲突是指员工的个人利益（包括家庭成员、亲属或密切关系人的利益）可能影响其为银</p></div><div class="small">利益冲突 › 定义<br>第 37 行</div><div class="row" style="align-items: flex-start"><a class="btn btn-sm" href="#">查看原文</a><a class="btn btn-sm" href="#">编辑</a></div></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 150px; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line)"><span class="small num">02·02</span><div class="stack" style="gap: 6px"><span class="row" style="gap: 8px"><b style="font-size: 15px; font-weight: 600">申报与回避</b><span class="tag tag-brand">规定</span></span><p class="p">员工发现自己可能存在利益冲突时，应当在知悉后立即以书面形式向直属主管和合规部门申</p></div><div class="small">利益冲突 › 申报与回避<br>第 41 行</div><div class="row" style="align-items: flex-start"><a class="btn btn-sm" href="#">查看原文</a><a class="btn btn-sm" href="#">编辑</a></div></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 150px; gap: 14px; padding: 16px 22px"><span class="small num">02·03</span><div class="stack" style="gap: 6px"><span class="row" style="gap: 8px"><b style="font-size: 15px; font-weight: 600">常见误区</b><span class="tag">定义</span></span><p class="p">"只要价格合理就没有问题"不是不申报的理由。是否存在冲突，由合规部门判断，而不是</p></div><div class="small">利益冲突 › 常见误区<br>第 49 行</div><div class="row" style="align-items: flex-start"><a class="btn btn-sm" href="#">查看原文</a><a class="btn btn-sm" href="#">编辑</a></div></div>
+        </section>
+        <section class="panel" style="padding: 6px 0">
+          <div class="between" style="padding: 16px 22px"><span class="row" style="gap: 12px"><span class="small">叁</span><span class="h2">客户信息保护</span></span><span class="small">3 个知识点，其中 2 条硬性规定</span></div>
+          <div class="divider"></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 150px; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line)"><span class="small num">03·01</span><div class="stack" style="gap: 6px"><span class="row" style="gap: 8px"><b style="font-size: 15px; font-weight: 600">保密义务</b><span class="tag">定义</span></span><p class="p">员工对在工作中获得的客户信息负有保密义务，包括客户身份、账户、交易、联系方式及业</p></div><div class="small">客户信息保护 › 保密义务<br>第 55 行</div><div class="row" style="align-items: flex-start"><a class="btn btn-sm" href="#">查看原文</a><a class="btn btn-sm" href="#">编辑</a></div></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 150px; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line)"><span class="small num">03·02</span><div class="stack" style="gap: 6px"><span class="row" style="gap: 8px"><b style="font-size: 15px; font-weight: 600">禁止行为</b><span class="tag tag-brand">规定</span></span><p class="p">不得向任何未经授权的内部人员或外部人员提供客户信息，无论对方承诺何种回报，包括介</p><span style="font-size: 13px; color: var(--ink); border-left: 2px solid var(--brand); padding: 2px 0 2px 10px">硬性规定：不得向任何未经授权的内部人员或外部人员提供客户信息，无论对方承诺何种回报，包括介绍业务、提供内部消息或个人好处。</span></div><div class="small">客户信息保护 › 禁止行为<br>第 59–61 行</div><div class="row" style="align-items: flex-start"><a class="btn btn-sm" href="#">查看原文</a><a class="btn btn-sm" href="#">编辑</a></div></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 150px; gap: 14px; padding: 16px 22px"><span class="small num">03·03</span><div class="stack" style="gap: 6px"><span class="row" style="gap: 8px"><b style="font-size: 15px; font-weight: 600">发现泄露时</b><span class="tag tag-brand">规定</span></span><p class="p">员工发现客户信息可能已经泄露，应当立即向直属主管和信息安全部门报告，不得自行联系</p><span style="font-size: 13px; color: var(--ink); border-left: 2px solid var(--brand); padding: 2px 0 2px 10px">硬性规定：员工发现客户信息可能已经泄露，应当立即向直属主管和信息安全部门报告，不得自行联系客户或试图掩盖。</span></div><div class="small">客户信息保护 › 发现泄露时<br>第 65 行</div><div class="row" style="align-items: flex-start"><a class="btn btn-sm" href="#">查看原文</a><a class="btn btn-sm" href="#">编辑</a></div></div>
+        </section>
+        <section class="panel between" style="padding: 16px 22px"><span class="row" style="gap: 12px"><span class="small">肆</span><span class="h2">举报与升级</span><span class="small">报告义务 · 举报人保护 · 不应采取的做法</span></span><span class="small">3 个知识点</span></section>
+        <section class="panel between" style="padding: 16px 22px"><span class="row" style="gap: 12px"><span class="small">伍</span><span class="h2">供应商付款控制</span><span class="small">收款账户变更 · 三单匹配 · 拆分采购 · 职责分离 · 月底关账期间</span></span><span class="small">5 个知识点，其中 4 条硬性规定</span></section>
+        <div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px">
+          <section class="panel" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+            <span class="h3">来源文件</span>
+            <div class="inset row" style="padding: 12px 14px; gap: 12px"><b style="font-size: 14px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">demo_知识库_商业行为准则.txt</b><span class="small" style="white-space: nowrap; flex-shrink: 0">105 行 · 1,784 字 · 19 个小节</span><span class="tag tag-good" style="margin-left: auto; flex-shrink: 0">已处理</span><a href="#" style="font-size: 13px; color: var(--bad); text-decoration: none; white-space: nowrap; flex-shrink: 0">删除</a></div>
+            <span class="small">点击上方「上传 TXT」追加文件。已处理过的内容不会重复计费，你改过的知识点不会被覆盖。</span>
+          </section>
+          <section class="panel" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+            <span class="h3">引用它的故事</span>
+            <a href="#" class="inset between" style="padding: 12px 14px; text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 500">关账前四十八小时 <span>→</span></a>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2500}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

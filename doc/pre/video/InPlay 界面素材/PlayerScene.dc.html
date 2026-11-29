@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>游玩 · 场景与选项</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 900px">
+<div class="pl">
+  <img class="pl-img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="启程场景">
+  <div class="pl-shade"></div>
+  <div class="pl-top"><button class="pl-btn"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><rect x="2" y="2" width="3" height="8" rx="1" fill="#fff"></rect><rect x="7" y="2" width="3" height="8" rx="1" fill="#fff"></rect></svg>暂停</button><span><span class="pl-key">L</span>回看　·　<span class="pl-key">A</span>自动</span></div>
+  <div style="position: absolute; left: 72px; bottom: 72px; width: 700px; display: flex; flex-direction: column; gap: 16px">
+    <span class="pl-label">启程</span>
+    <p class="pl-line pl-serif">空气里有一种说不清的紧张。</p>
+  </div>
+  <div style="position: absolute; right: 56px; bottom: 64px; width: 440px; display: flex; flex-direction: column; gap: 10px">
+    <button class="pl-opt on"><span class="n">01</span>先处理眼前的事<span class="ar">→</span></button>
+    <button class="pl-opt"><span class="n">02</span>先打听消息<span class="ar">→</span></button>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

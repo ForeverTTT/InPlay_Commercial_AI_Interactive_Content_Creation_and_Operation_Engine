@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>看板 · 我的作品</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+</style>
+</helmet>
+<div class="app">
+ <div class="win" style="min-height: 1068px">
+  <aside class="side"><dc-import name="Sidebar" active="board" hint-size="248px,868px"></dc-import></aside>
+  <main class="main">
+    <div class="between" style="align-items: flex-end">
+      <div class="stack" style="gap: 8px"><span class="kicker">The Filmography</span><h1 class="h1">我的作品</h1></div>
+      <div class="row"><div class="seg"><span class="on">我的作品</span><span>我玩过的</span></div><a class="btn btn-primary" href="#">写一个新故事 <span class="kbd">NEW</span></a></div>
+    </div>
+    <div class="g4">
+      <div class="panel" style="padding: 20px 22px"><div class="kicker">Plays</div><div class="big" style="margin-top: 10px">14</div><div class="small">次游玩</div></div>
+      <div class="panel" style="padding: 20px 22px"><div class="kicker">Audience</div><div class="big" style="margin-top: 10px">14</div><div class="small">位玩家</div></div>
+      <div class="panel" style="padding: 20px 22px"><div class="kicker">Completion</div><div class="big" style="margin-top: 10px">100%</div><div class="small">平均完成率</div></div>
+      <div class="panel" style="padding: 20px 22px"><div class="kicker">Titles</div><div class="big" style="margin-top: 10px">1</div><div class="small">部公开 · 1 部草稿</div></div>
+    </div>
+    <section class="panel" style="padding: 6px 0">
+      <div style="display: grid; grid-template-columns: 88px minmax(0, 1.5fr) minmax(0, 1.8fr) 150px 130px; gap: 18px; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--line)">
+        <img class="img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="关账前四十八小时封面" style="width: 88px; height: 66px; border-radius: 14px">
+        <div class="stack" style="gap: 5px"><span class="row small" style="gap: 6px"><span class="dot" style="background: var(--good)"></span>PRIVATE LINK · 不公开 · V1</span><b style="font-size: 17px; font-weight: 600">关账前四十八小时</b><span class="small">13 个场景 · 3 个结局 · 最近一局 1 分钟前</span></div>
+        <div class="g4" style="gap: 8px">
+          <div><div class="kicker" style="font-size: 10px">Plays</div><div style="font-size: 20px; font-weight: 500" class="num">14</div></div>
+          <div><div class="kicker" style="font-size: 10px">Audience</div><div style="font-size: 20px; font-weight: 500" class="num">14</div></div>
+          <div><div class="kicker" style="font-size: 10px">Finish</div><div style="font-size: 20px; font-weight: 500" class="num">100%</div></div>
+          <div><div class="kicker" style="font-size: 10px">Walkout</div><div style="font-size: 20px; font-weight: 500" class="num">0%</div></div>
+        </div>
+        <svg aria-hidden="true" width="150" height="42" viewBox="0 0 150 42"><defs><linearGradient id="sp1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b84f5" stop-opacity=".35"></stop><stop offset="1" stop-color="#5b84f5" stop-opacity="0"></stop></linearGradient></defs><path d="M2 38 L104 38 L148 6 L148 42 L2 42Z" fill="url(#sp1)"></path><path d="M2 38 L104 38 L148 6" fill="none" stroke="#5b84f5" stroke-width="2"></path></svg>
+        <div class="stack" style="gap: 6px; align-items: flex-end"><a class="btn btn-sm btn-primary" href="#">看板 ›</a><span class="small"><a href="#" style="text-decoration: none; color: var(--ink2)">工坊</a> · <a href="#" style="text-decoration: none; color: var(--ink2)">分享</a></span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 88px minmax(0, 1.5fr) minmax(0, 1.8fr) 150px 130px; gap: 18px; align-items: center; padding: 18px 22px">
+        <div class="sunk" style="width: 88px; height: 66px; display: flex; align-items: center; justify-content: center; color: var(--ink3)">II</div>
+        <div class="stack" style="gap: 5px"><span class="row small" style="gap: 6px"><span class="dot" style="background: var(--warn)"></span>IN PRODUCTION · 草稿</span><b style="font-size: 17px; font-weight: 600">一个刚到德国的留学生</b><span class="small">更新于 刚刚</span></div>
+        <div class="stack" style="gap: 8px"><div class="g5" style="gap: 4px"><span style="height: 6px; border-radius: 3px; background: var(--navy)"></span><span style="height: 6px; border-radius: 3px; background: rgba(22,28,43,.08)"></span><span style="height: 6px; border-radius: 3px; background: rgba(22,28,43,.08)"></span><span style="height: 6px; border-radius: 3px; background: rgba(22,28,43,.08)"></span><span style="height: 6px; border-radius: 3px; background: rgba(22,28,43,.08)"></span></div><span class="small">I / V · 下一步：确认角色</span></div>
+        <span class="small">发布后显示数据</span>
+        <div class="stack" style="gap: 6px; align-items: flex-end"><a class="btn btn-sm" href="#">继续创作 ›</a><a href="#" class="small" style="color: var(--bad); text-decoration: none">删除</a></div>
+      </div>
+    </section>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

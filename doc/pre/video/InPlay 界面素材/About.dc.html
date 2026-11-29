@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>关于 InPlay</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 1500px; position: relative">
+ <div class="win" style="height: 1468px">
+  <aside class="side"><dc-import name="Sidebar" active="about" hint-size="248px,868px"></dc-import></aside>
+  <main class="main"></main>
+ </div>
+ <div class="scrim" style="position: absolute; inset: 16px; border-radius: 28px"></div>
+ <div role="dialog" aria-label="关于 InPlay" class="panel" style="position: absolute; left: 400px; top: 56px; width: 780px; border-radius: 28px; background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.82)); overflow: hidden; box-shadow: 0 30px 80px rgba(40, 55, 90, 0.22)">
+    <div class="between" style="padding: 26px 30px 20px; border-bottom: 1px solid var(--line); align-items: flex-start">
+      <div class="stack" style="gap: 4px"><span class="kicker">About · InPlay</span><h1 class="h1" style="font-size: 24px">关于 InPlay</h1><span class="p">每一幕，都由你决定</span></div>
+      <div class="row" style="gap: 14px"><button class="iconbtn" aria-label="关闭">✕</button></div>
+    </div>
+    <div style="padding: 4px 30px 8px; display: flex; flex-direction: column">
+      <section style="display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 20px; padding: 18px 0; border-top: 0"><div class="stack" style="gap: 2px"><span class="small num">01</span><b style="font-size: 14px; font-weight: 600">这是什么</b></div><div class="stack" style="gap: 8px"><p class="p" style="color: var(--ink)">InPlay 是一个互动故事工作室。写下一句开场，AI 会和你一起设计角色、写出完整故事、搭好分支和结局、为每一幕作画；你随时修改、确认，再把它发布成一部人人能玩的故事。</p><p class="p">和一篇静态的推文不同，玩家要亲手做选择、走到不同的结局。你也能看到他们在哪里犹豫、选了什么。</p></div></section>
+      <section style="display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 20px; padding: 18px 0; border-top: 1px solid var(--line)"><div class="stack" style="gap: 2px"><span class="small num">02</span><b style="font-size: 14px; font-weight: 600">一部故事怎么诞生</b></div><div class="stack" style="gap: 8px"><div class="g5" style="gap: 14px"><div class="stack" style="gap: 3px"><span class="small">I</span><b style="font-size: 14px; font-weight: 600">设定</b><span class="small" style="line-height: 1.5">写下开场，选角色数、幕数和结局数</span></div><div class="stack" style="gap: 3px"><span class="small">II</span><b style="font-size: 14px; font-weight: 600">角色</b><span class="small" style="line-height: 1.5">确认角色和头像，读一遍文字版故事</span></div><div class="stack" style="gap: 3px"><span class="small">III</span><b style="font-size: 14px; font-weight: 600">故事线</b><span class="small" style="line-height: 1.5">在故事地图上调整分支和每一幕</span></div><div class="stack" style="gap: 3px"><span class="small">IV</span><b style="font-size: 14px; font-weight: 600">画面</b><span class="small" style="line-height: 1.5">每一幕一张画，不满意就重画</span></div><div class="stack" style="gap: 3px"><span class="small">V</span><b style="font-size: 14px; font-weight: 600">发布</b><span class="small" style="line-height: 1.5">公开到社区，或只通过链接分享</span></div></div></div></section>
+      <section style="display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 20px; padding: 18px 0; border-top: 1px solid var(--line)"><div class="stack" style="gap: 2px"><span class="small num">03</span><b style="font-size: 14px; font-weight: 600">幕后的四位 AI 搭档</b></div><div class="stack" style="gap: 8px"><div class="row" style="gap: 10px"><span class="fluid" style="width: 22px; height: 22px"></span><span class="small">能同时做的事并行处理，生成在后台进行：你可以先去做别的，也可以随时取消。</span></div><div class="g2" style="gap: 12px 24px; margin-top: 4px"><div><b style="font-size: 14px; font-weight: 600">意图 · 读懂你的想法</b><div class="small" style="margin-top: 2px">提炼类型、基调和必须出现的内容，同时做安全检查</div></div><div><b style="font-size: 14px; font-weight: 600">角色 · 让人物立起来</b><div class="small" style="margin-top: 2px">设计性格与关系，画头像，写出完整的文字版故事</div></div><div><b style="font-size: 14px; font-weight: 600">故事 · 搭好每一条路</b><div class="small" style="margin-top: 2px">按幕搭建分支，自动检查死路和孤立场景，再写对白与选项</div></div><div><b style="font-size: 14px; font-weight: 600">画面 · 为每一幕掌镜</b><div class="small" style="margin-top: 2px">参照角色头像作画，让同一个人在每一幕都认得出</div></div></div></div></section>
+      <section style="display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 20px; padding: 18px 0; border-top: 1px solid var(--line)"><div class="stack" style="gap: 2px"><span class="small num">04</span><b style="font-size: 14px; font-weight: 600">你始终说了算</b></div><div class="stack" style="gap: 8px"><div class="g2" style="gap: 6px 24px; font-size: 14px; color: var(--ink2)"><span>· 每个阶段都要你确认才进入下一步，AI 不会替你发布</span><span>· 角色确认后锁定，整部故事里人设前后一致</span><span>· 任何一幕都能单独重写、重画，不用推倒重来</span><span>· 发布后仍可修改，再发布成新版本</span></div></div></section>
+      <section style="display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 20px; padding: 18px 0; border-top: 1px solid var(--line)"><div class="stack" style="gap: 2px"><span class="small num">05</span><b style="font-size: 14px; font-weight: 600">看得懂的数据</b></div><div class="stack" style="gap: 8px"><span style="font-size: 14px; color: var(--ink2)">游玩次数 · 完成率 · 每个选项的选择比例 · 在哪一幕离开 · 结局分布</span><span class="small">数据只给作者本人看；玩家匿名记录，不收集个人信息。</span></div></section>
+      <section style="display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 20px; padding: 18px 0; border-top: 1px solid var(--line)"><div class="stack" style="gap: 2px"><span class="small num">06</span><b style="font-size: 14px; font-weight: 600">适合谁</b></div><div class="stack" style="gap: 8px"><div class="g4" style="gap: 16px"><div><b style="font-size: 14px; font-weight: 600">文旅与城市</b><div class="small" style="margin-top: 3px; line-height: 1.5">把地标和传说做成可以走一遍的故事</div></div><div><b style="font-size: 14px; font-weight: 600">留学与新生</b><div class="small" style="margin-top: 3px; line-height: 1.5">在故事里先演练一遍落户、开户和租房</div></div><div><b style="font-size: 14px; font-weight: 600; color: var(--ink)">企业培训</b><span class="dot" style="background: var(--navy); margin-left: 6px; vertical-align: middle"></span><div class="small" style="margin-top: 3px; line-height: 1.5">把服务与合规情景变成可练习的选择</div></div><div><b style="font-size: 14px; font-weight: 600">品牌推广</b><div class="small" style="margin-top: 3px; line-height: 1.5">让玩家在选择里记住你想说的事</div></div></div></div></section>
+      <section style="display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 20px; padding: 18px 0; border-top: 1px solid var(--line)"><div class="stack" style="gap: 2px"><span class="small num">07</span><b style="font-size: 14px; font-weight: 600">幕后团队</b></div><div class="stack" style="gap: 8px"><div class="g4" style="gap: 10px 14px; font-size: 13px"><div><b style="font-weight: 600">Linhan Li</b><div class="small">Agentic system designer</div></div><div><b style="font-weight: 600">Yitong Guo</b><div class="small">Product manager</div></div><div><b style="font-weight: 600">Yuntian Bao</b><div class="small">Play and analytics lead</div></div><div><b style="font-weight: 600">Yijia Li</b><div class="small">API manager</div></div><div><b style="font-weight: 600">Kexin Wang</b><div class="small">Application and deployment</div></div><div><b style="font-weight: 600">Xin Zhou</b><div class="small">Evaluation lead</div></div><div><b style="font-weight: 600">Yujia Fan</b><div class="small">Content and scenario owner</div></div></div><span class="small">IBA6316 / MDS5370 课程项目 · Group 6 · 故事的文字与画面由 AI 辅助生成，作者审核后发布</span></div></section>
+    </div>
+    <div class="row" style="padding: 16px 30px; justify-content: flex-end; border-top: 1px solid var(--line)"><a class="btn" href="#">逛逛社区</a><a class="btn btn-primary" href="#">开始创作 <span class="kbd">CREATE</span></a></div>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

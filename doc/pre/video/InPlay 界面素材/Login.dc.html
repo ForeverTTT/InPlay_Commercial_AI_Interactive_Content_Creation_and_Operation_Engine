@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>登录</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 900px">
+ <div class="win" style="height: 868px">
+  <aside class="side" style="width: 420px; padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 16px">
+    <a class="brand" href="#" style="padding-left: 6px"><i><b></b></i>InPlay</a>
+    <img class="img" src="./assets/eda15feeadbbfb3b648fbcc164cb6437.webp" alt="" style="flex: 1; width: 100%; min-height: 0; border-radius: 20px">
+    <div class="between"><a class="btn btn-sm" href="#">← 返回首页</a><div class="seg"><span class="on">浅色</span><span>深色</span></div></div>
+  </aside>
+  <main class="main" style="align-items: center; justify-content: center; gap: 14px">
+    <div class="panel" style="width: 440px; padding: 34px 34px 28px; display: flex; flex-direction: column; gap: 18px">
+      <div class="stack" style="gap: 6px"><span class="kicker">InPlay · Account</span><h1 class="h1" style="font-size: 26px">登录</h1><p class="p">登录后可以创作故事、查看自己作品的数据</p></div>
+      <div class="field"><label class="label" for="l-user">用户名或邮箱</label><input class="input" id="l-user"></div>
+      <div class="field"><label class="label" for="l-pw">密码</label><input class="input" id="l-pw" type="password"></div>
+      <div class="between" style="padding-top: 4px"><a href="#" style="font-size: 13px; text-decoration: none">忘记密码</a><button class="btn btn-primary" style="width: 120px">登录</button></div>
+    </div>
+    <div class="panel between" style="width: 440px; padding: 16px 20px">
+      <div><div style="font-size: 14px; font-weight: 500">第一次来 InPlay？</div><div class="small">注册后就能创作、发布自己的互动故事</div></div>
+      <a class="btn btn-sm" href="#">创建账号 <span class="kbd-l">SIGN UP</span></a>
+    </div>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

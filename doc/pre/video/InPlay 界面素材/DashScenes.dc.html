@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>看板 · 场景</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2f56c8}a:hover{color:#1c2541}
+</style>
+</helmet>
+<div class="app">
+ <div class="win">
+  <aside class="side"><dc-import name="Sidebar" active="board" hint-size="248px,868px"></dc-import></aside>
+  <main class="main">
+    <div class="between"><span class="crumb">ANALYTICS / 全部作品 / <b style="color: var(--ink); font-weight: 500">本作</b></span><span class="kicker">Reel 01 · V1 · 7 Days</span></div>
+    <div class="panel" style="padding: 22px 24px 0">
+      <div class="between" style="align-items: flex-start">
+        <div class="row" style="gap: 18px"><img class="img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="封面" style="width: 96px; height: 70px; border-radius: 14px"><div class="stack" style="gap: 6px"><h1 class="h1" style="font-size: 26px">关账前四十八小时</h1><span class="small">第 1 版 · 不公开（只能通过链接）　2026-11-25 发布</span></div></div>
+        <div class="row" style="gap: 8px"><div class="seg"><span>今天</span><span class="on">7 天</span><span>30 天</span><span>全部</span></div><span class="btn btn-sm">版本　v1（当前）▾</span><a class="btn btn-sm" href="#">在工坊打开</a><a class="btn btn-sm btn-primary" href="#">复制分享链接</a></div>
+      </div>
+      <div role="tablist" aria-label="分页" class="row" style="gap: 26px; font-size: 14px; margin-top: 16px">
+        <span role="tab" style="padding: 12px 0; color: var(--ink2)">概览</span><span role="tab" style="padding: 12px 0; color: var(--ink2)">选择流量</span><span role="tab" aria-selected="true" style="padding: 12px 0; font-weight: 600; border-bottom: 2px solid var(--navy)">场景</span><span role="tab" style="padding: 12px 0; color: var(--ink2)">培训报告</span><span role="tab" aria-disabled="true" style="padding: 12px 0; color: var(--ink4)">路线 · 下一期</span><span role="tab" aria-disabled="true" style="padding: 12px 0; color: var(--ink4)">版本对比 · 下一期</span>
+      </div>
+    </div>
+    <section class="panel" style="padding: 0; overflow: hidden">
+      <div style="overflow-x: auto"><table class="tbl">
+        <thead><tr><th>场景</th><th class="r" style="color: var(--ink)">到达次数 ↓</th><th class="r">到达人数</th><th>到达率</th><th class="r">停留中位数</th><th class="r">流失人数</th><th class="r">流失率</th><th class="r">选项数</th></tr></thead>
+        <tbody>
+          <tr><td><b style="color: var(--ink)">启程</b></td><td class="r num">14</td><td class="r num">14</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">100%</span><span class="bar" style="width: 100px"><i style="width: 100%"></i></span></span></td><td class="r num">8.9 秒</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">2</td></tr>
+          <tr><td><b style="color: var(--ink)">第一个难题</b></td><td class="r num">9</td><td class="r num">9</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">64%</span><span class="bar" style="width: 100px"><i style="width: 64%"></i></span></span></td><td class="r num">7.7 秒</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">2</td></tr>
+          <tr><td><b style="color: var(--ink)">转机</b></td><td class="r num">7</td><td class="r num">7</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">50%</span><span class="bar" style="width: 100px"><i style="width: 50%"></i></span></span></td><td class="r num">7.1 秒</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">2</td></tr>
+          <tr><td><b style="color: var(--ink)">各自的路</b> <span class="tag">ENDING</span></td><td class="r num">6</td><td class="r num">6</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">43%</span><span class="bar" style="width: 100px"><i style="width: 43%"></i></span></span></td><td class="r num">—</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">0</td></tr>
+          <tr><td><b style="color: var(--ink)">意外的消息</b></td><td class="r num">5</td><td class="r num">5</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">36%</span><span class="bar" style="width: 100px"><i style="width: 36%"></i></span></span></td><td class="r num">6.4 秒</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">2</td></tr>
+          <tr><td><b style="color: var(--ink)">冒险一试</b></td><td class="r num">5</td><td class="r num">5</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">36%</span><span class="bar" style="width: 100px"><i style="width: 36%"></i></span></span></td><td class="r num">7.5 秒</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">2</td></tr>
+          <tr><td><b style="color: var(--ink)">代价</b></td><td class="r num">5</td><td class="r num">5</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">36%</span><span class="bar" style="width: 100px"><i style="width: 36%"></i></span></span></td><td class="r num">9.8 秒</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">3</td></tr>
+          <tr><td><b style="color: var(--ink)">求助</b></td><td class="r num">4</td><td class="r num">4</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">29%</span><span class="bar" style="width: 100px"><i style="width: 29%"></i></span></span></td><td class="r num">9.6 秒</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">2</td></tr>
+          <tr><td><b style="color: var(--ink)">正面交涉</b></td><td class="r num">3</td><td class="r num">3</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">21%</span><span class="bar" style="width: 100px"><i style="width: 21%"></i></span></span></td><td class="r num">4.5 秒</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">2</td></tr>
+          <tr><td><b style="color: var(--ink)">归途</b> <span class="tag tag-good">ENDING</span></td><td class="r num">3</td><td class="r num">3</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">21%</span><span class="bar" style="width: 100px"><i style="width: 21%"></i></span></span></td><td class="r num">—</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">0</td></tr>
+          <tr><td><b style="color: var(--ink)">暗中观察</b></td><td class="r num">2</td><td class="r num">2</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">14%</span><span class="bar" style="width: 100px"><i style="width: 14%"></i></span></span></td><td class="r num">4.6 秒</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">2</td></tr>
+          <tr><td><b style="color: var(--ink)">出局</b> <span class="tag tag-bad">ENDING</span></td><td class="r num">2</td><td class="r num">2</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">14%</span><span class="bar" style="width: 100px"><i style="width: 14%"></i></span></span></td><td class="r num">—</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">0</td></tr>
+          <tr><td><b style="color: var(--ink)">迷失</b> <span class="tag tag-bad">ENDING</span></td><td class="r num">1</td><td class="r num">1</td><td><span style="display: flex; gap: 8px; align-items: center"><span class="num" style="width: 38px">7%</span><span class="bar" style="width: 100px"><i style="width: 7%"></i></span></span></td><td class="r num">—</td><td class="r num">0</td><td class="r num">0%</td><td class="r num">0</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

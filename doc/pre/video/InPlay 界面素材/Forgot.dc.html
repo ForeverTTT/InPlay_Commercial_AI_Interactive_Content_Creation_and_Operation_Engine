@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>重设密码</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 900px">
+ <div class="win" style="height: 868px">
+  <aside class="side" style="width: 420px; padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 16px">
+    <a class="brand" href="#" style="padding-left: 6px"><i><b></b></i>InPlay</a>
+    <img class="img" src="./assets/05e8de5d945c07c5a475229154f07e09.webp" alt="" style="flex: 1; width: 100%; min-height: 0; border-radius: 20px">
+    <div class="between"><a class="btn btn-sm" href="#">← 返回首页</a><div class="seg"><span class="on">浅色</span><span>深色</span></div></div>
+  </aside>
+  <main class="main" style="align-items: center; justify-content: center; gap: 14px">
+    <div class="panel" style="width: 480px; padding: 32px 34px 28px; display: flex; flex-direction: column; gap: 16px">
+      <div class="stack" style="gap: 6px"><span class="kicker">InPlay · Account</span><h1 class="h1" style="font-size: 26px">重设密码</h1><p class="p">改完后，所有设备上的登录都会失效</p></div>
+      <div class="field"><label class="label" for="f-mail">注册时用的邮箱</label><div class="row" style="gap: 8px"><input class="input" id="f-mail" type="email"><button class="btn" style="height: 44px">发送验证码</button></div></div>
+      <div class="field"><label class="label" for="f-code">验证码</label><input class="input" id="f-code"></div>
+      <div class="field"><label class="label" for="f-pw">新密码</label><input class="input" id="f-pw" type="password"><span class="small">8–64 位，同时包含字母和数字</span></div>
+      <button class="btn btn-primary" style="height: 46px; margin-top: 4px">重设密码</button>
+    </div>
+    <div class="panel between" style="width: 480px; padding: 16px 20px">
+      <div><div style="font-size: 14px; font-weight: 500">想起密码了？</div><div class="small">回到登录页，用原来的密码登录</div></div>
+      <a class="btn btn-sm" href="#">返回登录 <span class="kbd-l">SIGN IN</span></a>
+    </div>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

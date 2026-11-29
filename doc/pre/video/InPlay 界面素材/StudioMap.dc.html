@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>工坊 · 故事地图</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+.mapbg{background-image:radial-gradient(rgba(22,28,43,.09) 1px, transparent 1.2px),linear-gradient(160deg,rgba(255,255,255,.55),rgba(232,238,248,.35));background-size:18px 18px,100% 100%}
+.sn{position:absolute;width:130px;height:76px;border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;color:#fff;background-size:cover;background-position:center;box-shadow:0 8px 20px rgba(20,27,45,.18),inset 0 0 0 1px rgba(255,255,255,.35);overflow:hidden}
+.sn small{font-size:10px;color:rgba(255,255,255,.78)}
+.sn b{font-size:13px;font-weight:600;line-height:1.2}
+.sn .t{display:inline-flex;align-items:center;height:17px;padding:0 7px;border-radius:999px;font-size:10px;background:rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(6px)}
+.i1{background-image:linear-gradient(180deg,rgba(20,27,45,.05) 10%,rgba(20,27,45,.78)),url(./assets/938d535443d2b452409a9ea511ba6985.webp)}
+.i2{background-image:linear-gradient(180deg,rgba(20,27,45,.05) 10%,rgba(20,27,45,.78)),url(./assets/a1ff24a1b0b4a9e6c441b95901e64624.webp)}
+.i3{background-image:linear-gradient(180deg,rgba(20,27,45,.05) 10%,rgba(20,27,45,.78)),url(./assets/05e8de5d945c07c5a475229154f07e09.webp)}
+.i4{background-image:linear-gradient(180deg,rgba(20,27,45,.05) 10%,rgba(20,27,45,.78)),url(./assets/eda15feeadbbfb3b648fbcc164cb6437.webp)}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 900px">
+ <div class="win" style="height: 868px">
+  <aside class="side" style="width: 280px"><dc-import name="StudioSide" step="{{ four }}" hint-size="280px,868px"></dc-import></aside>
+  <main class="main" style="position: relative; padding: 18px 20px">
+    <div class="panel mapbg" style="position: relative; flex: 1; overflow: hidden">
+      <div class="row" style="position: absolute; left: 16px; top: 14px; padding: 5px 12px 5px 5px; gap: 6px; border-radius: 999px; background: rgba(255,255,255,.7); border: 1px solid #fff"><img class="img" src="./assets/cc9b19ea6136b582a3c01baed86908ed.webp" alt="" style="width: 28px; height: 28px; border-radius: 50%"><img class="img" src="./assets/fbf50bd815ec5981ebd6d954c795e7a5.webp" alt="" style="width: 28px; height: 28px; border-radius: 50%"><img class="img" src="./assets/a445e8f9a1ef6b44b83f42ab4d65b0d6.webp" alt="" style="width: 28px; height: 28px; border-radius: 50%"><span class="small" style="margin-left: 4px">角色已锁定</span></div>
+      <!-- 幕：磨砂分栏 -->
+      <div style="position: absolute; left: 10px; top: 70px; width: 330px; height: 540px; border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.2)); border: 1px solid rgba(255,255,255,.7); backdrop-filter: blur(6px)"></div>
+      <div style="position: absolute; left: 360px; top: 70px; width: 170px; height: 540px; border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.2)); border: 1px solid rgba(255,255,255,.7); backdrop-filter: blur(6px)"></div>
+      <div style="position: absolute; left: 540px; top: 70px; width: 170px; height: 540px; border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.2)); border: 1px solid rgba(255,255,255,.7); backdrop-filter: blur(6px)"></div>
+      <div style="position: absolute; left: 720px; top: 70px; width: 170px; height: 540px; border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.2)); border: 1px solid rgba(255,255,255,.7); backdrop-filter: blur(6px)"></div>
+      <span class="small" style="position: absolute; left: 26px; top: 84px">ACT I · 第一幕</span>
+      <span class="small" style="position: absolute; left: 376px; top: 84px">ACT II · 第二幕</span>
+      <span class="small" style="position: absolute; left: 556px; top: 84px">ACT III · 第三幕</span>
+      <span class="small" style="position: absolute; left: 736px; top: 84px">FINALE · 终幕</span>
+      <svg aria-hidden="true" width="900" height="620" viewBox="0 0 900 620" style="position: absolute; left: 0; top: 0; fill: none; stroke-linecap: round">
+        <defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fa6d8"></stop><stop offset="1" stop-color="#c3cfe8"></stop></linearGradient></defs>
+        <g stroke="url(#eg)" stroke-width="2">
+          <path d="M320 288 C350 288 350 178 380 178"></path><path d="M320 288 C350 288 350 288 380 288"></path><path d="M320 438 C350 438 350 398 380 398"></path><path d="M320 438 C350 438 350 508 380 508"></path>
+          <path d="M510 178 C535 178 535 288 560 288"></path><path d="M510 178 C535 178 535 438 560 438"></path><path d="M510 288 C535 288 535 288 560 288"></path><path d="M510 288 C535 288 535 438 560 438"></path><path d="M510 398 C535 398 535 288 560 288"></path><path d="M510 508 C535 508 535 288 560 288"></path><path d="M510 508 C535 508 535 438 560 438"></path>
+          <path d="M690 288 C715 288 715 178 740 178"></path><path d="M690 288 C715 288 715 288 740 288"></path><path d="M690 438 C715 438 715 288 740 288"></path><path d="M690 438 C715 438 715 398 740 398"></path><path d="M690 438 C715 438 715 508 740 508"></path>
+        </g>
+        <g stroke="#141b2d" stroke-width="2.4"><path d="M154 368 C172 368 172 288 190 288"></path><path d="M154 368 C172 368 172 438 190 438"></path></g>
+      </svg>
+      <!-- 场景节点：背景就是场景图 -->
+      <div class="sn i1" style="left: 24px; top: 330px; box-shadow: 0 0 0 2.5px #141b2d, 0 12px 26px rgba(20,27,45,.3)"><small>SC.01 · ACT I</small><b>启程</b><span class="row" style="gap: 4px"><span class="t">知识点 1</span><span class="t">序</span></span></div>
+      <div class="inset" style="position: absolute; left: 24px; top: 414px; width: 200px; padding: 6px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,.88); box-shadow: 0 10px 24px rgba(40,55,90,.12)"><div style="padding: 6px 8px; border-radius: 10px; background: rgba(22,28,43,.04)">I　先处理眼前的事<div class="small">→ 第一个难题</div></div><div style="padding: 6px 8px">II　先打听消息<div class="small">→ 意外的消息</div></div></div>
+      <div class="sn i2" style="left: 190px; top: 250px"><small>SC.02 · ACT I</small><b>第一个难题</b><span class="t" style="align-self: flex-start">知识点 1</span></div>
+      <div class="sn i3" style="left: 190px; top: 400px"><small>SC.03 · ACT I</small><b>意外的消息</b><span class="t" style="align-self: flex-start">知识点 1</span></div>
+      <div class="sn i4" style="left: 380px; top: 140px"><small>SC.04 · ACT II</small><b>求助</b><span class="row" style="gap: 4px"><span class="t">知识点 1</span><span class="t">填写</span></span></div>
+      <div class="sn i1" style="left: 380px; top: 250px"><small>SC.05 · ACT II</small><b>冒险一试</b><span class="t" style="align-self: flex-start">知识点 1</span></div>
+      <div class="sn i2" style="left: 380px; top: 360px"><small>SC.06 · ACT II</small><b>暗中观察</b><span class="t" style="align-self: flex-start">知识点 1</span></div>
+      <div class="sn i3" style="left: 380px; top: 470px"><small>SC.07 · ACT II</small><b>正面交涉</b><span class="t" style="align-self: flex-start">知识点 1</span></div>
+      <div class="sn i4" style="left: 560px; top: 250px"><small>SC.08 · ACT III</small><b>转机</b><span class="t" style="align-self: flex-start">知识点 1</span></div>
+      <div class="sn i1" style="left: 560px; top: 400px"><small>SC.09 · ACT III</small><b>代价</b><span class="t" style="align-self: flex-start">知识点 1</span></div>
+      <div class="sn i2" style="left: 740px; top: 140px"><small>SC.10 · FINALE</small><b>归途</b><span class="t" style="align-self: flex-start">GOOD</span></div>
+      <div class="sn i3" style="left: 740px; top: 250px"><small>SC.11 · FINALE</small><b>各自的路</b><span class="t" style="align-self: flex-start">OPEN</span></div>
+      <div class="sn i4" style="left: 740px; top: 360px"><small>SC.12 · FINALE</small><b>迷失</b><span class="t" style="align-self: flex-start">BAD</span></div>
+      <div class="sn i1" style="left: 740px; top: 470px; box-shadow: 0 0 0 2px #d99996, 0 8px 20px rgba(20,27,45,.18)"><small>SC.13 · FINALE</small><b>出局</b><span class="row" style="gap: 4px"><span class="t">OUT · 出局</span><span class="t">知识点 1</span></span></div>
+      <div class="row" style="position: absolute; left: 16px; bottom: 54px; gap: 0; background: rgba(255,255,255,.85); border: 1px solid #fff; border-radius: 12px; font-size: 13px; color: var(--ink2); box-shadow: 0 4px 14px rgba(40,55,90,.08)"><span style="padding: 8px 12px">−</span><span class="num" style="padding: 8px 6px">81%</span><span style="padding: 8px 12px; border-right: 1px solid var(--line)">+</span><span style="padding: 8px 12px; border-right: 1px solid var(--line)">适应画面</span><span style="padding: 8px 12px; border-right: 1px solid var(--line)">按幕整理</span><span style="padding: 8px 12px">跳到场景 <span class="kbd-l">CTRL K</span></span></div>
+      <div class="row" style="position: absolute; left: 18px; bottom: 16px; gap: 16px; font-size: 13px; color: var(--ink2)"><span class="row" style="gap: 6px"><span class="dot" style="background: var(--good)"></span>结构没有问题</span><span>最长路线 4 步</span><span class="small">13 SCENES · 3 ENDINGS · 1 GAME OVER · AUTOSAVED</span></div>
+    </div>
+    <!-- 场景抽屉 -->
+    <aside aria-label="场景详情" class="panel" style="position: absolute; top: 18px; right: 20px; bottom: 18px; width: 400px; background: linear-gradient(180deg, rgba(255,255,255,.93), rgba(255,255,255,.86)); box-shadow: 0 24px 60px rgba(40, 55, 90, 0.16); display: flex; flex-direction: column; overflow: hidden">
+      <div class="between" style="padding: 18px 20px; border-bottom: 1px solid var(--line)"><div class="stack" style="gap: 4px"><b style="font-size: 17px; font-weight: 600">启程</b><span class="row" style="gap: 6px"><span class="small">SC.01 · ACT I</span><span class="tag">起点</span></span></div><button class="iconbtn" aria-label="关闭">✕</button></div>
+      <div style="flex: 1; overflow: hidden; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px">
+        <div style="position: relative"><img class="img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="启程场景图" style="width: 100%; height: 150px; border-radius: 16px"><span class="tag" style="position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.85)">中景</span><button class="btn btn-sm" style="position: absolute; right: 10px; bottom: 10px">重绘</button></div>
+        <div class="field"><label class="label" for="d-t">标题</label><input class="input" id="d-t" value="启程"></div>
+        <div class="field"><label class="label" for="d-s">场景描述</label><div id="d-s" class="input" style="height: auto; padding: 10px 14px; line-height: 1.6">启程。你站在原地，四周的一切都在等待你的决定。</div></div>
+        <div class="field"><span class="label">出场角色</span><div class="row" style="gap: 6px; flex-wrap: wrap"><span class="chip on">林夏</span><span class="chip">Lena</span><span class="chip">王先生</span><span class="chip">周老师</span></div></div>
+        <div class="field"><span class="label">对白</span><div class="inset row" style="padding: 8px 10px; gap: 8px"><span class="tag">林夏 ▾</span><span style="font-size: 14px; flex: 1">（启程）林夏：我们得想清楚下一步。</span><span class="small">✕</span></div></div>
+        <div class="field"><span class="label">选项 <span class="small" style="font-weight: 400">2 个选项</span></span>
+          <div class="inset row" style="padding: 9px 12px; gap: 8px; font-size: 14px"><span style="flex: 1">先处理眼前的事</span><span class="small">通往 第一个难题</span><span class="tag tag-good">合规</span></div>
+          <div class="inset row" style="padding: 9px 12px; gap: 8px; font-size: 14px"><span style="flex: 1">先打听消息</span><span class="small">通往 意外的消息</span><span class="tag tag-bad">违规</span></div></div>
+        <div class="sunk stack" style="padding: 12px 14px; gap: 4px"><span class="small">Knowledge · 知识点与出处</span><span style="font-size: 13px">知识点　01·01 基本原则</span><span class="small">引用的原文 · 选项判定 · 判定理由 · 依据原文</span></div>
+      </div>
+      <div class="row" style="padding: 14px 20px; border-top: 1px solid var(--line)"><button class="btn btn-sm btn-ai">续写这一段</button><button class="btn btn-sm">从这里试玩</button><button class="btn btn-sm btn-danger" style="margin-left: auto">删除节点</button></div>
+    </aside>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return { four: 4 }; }
+}
+</script>
+</body>
+</html>

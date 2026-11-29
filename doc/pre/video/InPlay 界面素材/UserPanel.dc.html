@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>个人侧栏</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2d55c4}a:hover{color:#141b2d}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 900px; position: relative">
+ <div class="win" style="height: 868px">
+  <aside class="side"><dc-import name="Sidebar" active="discover" hint-size="248px,868px"></dc-import></aside>
+  <main class="main"></main>
+ </div>
+ <div class="scrim" style="position: absolute; inset: 16px; border-radius: 28px"></div>
+ <aside aria-label="个人侧栏" class="panel" style="position: absolute; top: 28px; right: 28px; bottom: 28px; width: 400px; border-radius: 26px; background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.8)); box-shadow: 0 30px 80px rgba(40, 55, 90, 0.2); display: flex; flex-direction: column; overflow: hidden">
+    <div class="row" style="padding: 22px; gap: 14px; border-bottom: 1px solid var(--line)">
+      <span class="avatar" style="width: 48px; height: 48px; font-size: 18px">U</span>
+      <div style="flex: 1" class="stack"><span style="font-size: 17px; font-weight: 600">uidesign_mpfrkf</span><span class="small" style="margin-top: -8px">点击昵称可以修改</span></div>
+      <button class="iconbtn" aria-label="关闭">✕</button>
+    </div>
+    <div class="stack" style="padding: 18px 22px; gap: 10px">
+      <span class="small">我的作品</span>
+      <a href="#" class="inset row" style="padding: 10px; gap: 12px; text-decoration: none; color: var(--ink)"><img class="img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="" style="width: 44px; height: 54px; border-radius: 10px"><div class="stack" style="gap: 6px"><b style="font-size: 14px; font-weight: 600">关账前四十八小时</b><span class="row" style="gap: 8px"><span class="tag">不公开</span><span class="small">游玩 14</span></span></div></a>
+      <a href="#" class="row" style="padding: 10px; gap: 12px; text-decoration: none; color: var(--ink)"><img class="img" src="./assets/05e8de5d945c07c5a475229154f07e09.webp" alt="" style="width: 44px; height: 54px; border-radius: 10px"><div class="stack" style="gap: 6px"><b style="font-size: 14px; font-weight: 600">一个刚到德国的留学生</b><span class="row" style="gap: 8px"><span class="tag">草稿</span><span class="small">3 分钟前</span></span></div></a>
+    </div>
+    <div class="stack" style="padding: 6px 22px 18px; gap: 8px"><span class="small">玩过的故事</span><span class="p">还没有玩过故事。</span></div>
+    <div style="padding: 0 22px"><a class="nav-item" href="#" style="background: rgba(255,255,255,.7)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"></path></svg>数据看板</a></div>
+    <div class="between" style="margin-top: auto; padding: 16px 22px; border-top: 1px solid var(--line)"><span class="small">@uidesign_mpfrkf · ui***@example.com</span><a href="#" style="font-size: 13px; color: var(--bad); text-decoration: none">退出登录</a></div>
+ </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

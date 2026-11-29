@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>看板 · 游玩记录</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2f56c8}a:hover{color:#1c2541}
+</style>
+</helmet>
+<div class="app">
+ <div class="win">
+  <aside class="side"><dc-import name="Sidebar" active="board" hint-size="248px,868px"></dc-import></aside>
+  <main class="main">
+    <div class="panel" style="padding: 24px 28px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px">
+      <div style="display: flex; gap: 20px; align-items: center"><img class="img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="封面" style="width: 110px; height: 80px; border-radius: 14px"><div style="display: flex; flex-direction: column; gap: 8px"><span class="small">MY RECORD / <b style="color: var(--ink)">游玩记录</b></span><h1 class="h1" style="font-size: 32px">关账前四十八小时</h1><div style="display: flex; gap: 8px"><span class="chip">已解锁 <b class="num">0 / 4</b> 个结局</span><span class="chip">去过 <b class="num">0 / 13</b> 个场景</span><span class="chip">玩了 <b class="num">0</b> 局</span></div></div></div>
+      <div style="display: flex; gap: 10px"><a class="btn" href="#">← 我玩过的</a><a class="btn btn-primary" href="#">再玩一次</a></div>
+    </div>
+    <section class="panel" style="padding: 22px 26px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end"><div style="display: flex; flex-direction: column; gap: 6px"><span class="kicker">The Map · 故事地图</span><h2 class="h2">你走过的路</h2></div><span style="display: flex; gap: 16px" class="small"><span style="display: flex; gap: 6px; align-items: center"><span style="width: 16px; height: 3px; background: var(--blue)"></span>走过的选择</span><span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--blue); background: var(--blue-soft)"></span>去过的场景</span><span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 3px; border: 1.5px dashed var(--line2)"></span>未解锁</span></span></div>
+      <div style="position: relative; height: 400px; border-radius: 18px; background: rgba(255,255,255,.45)">
+        <svg aria-hidden="true" width="1240" height="400" viewBox="0 0 1240 400" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; fill: none; stroke: #c3cbd9; stroke-width: 1.4; stroke-dasharray: 4 4" preserveAspectRatio="none">
+          <path d="M150 200 C190 200 190 120 230 120"></path><path d="M150 200 C190 200 190 280 230 280"></path>
+          <path d="M340 120 C380 120 380 60 430 60"></path><path d="M340 120 C380 120 380 150 430 150"></path><path d="M340 280 C380 280 380 250 430 250"></path><path d="M340 280 C380 280 380 340 430 340"></path>
+          <path d="M540 60 C590 60 590 150 640 150"></path><path d="M540 150 C590 150 590 150 640 150"></path><path d="M540 150 C590 150 590 270 640 270"></path><path d="M540 250 C590 250 590 150 640 150"></path><path d="M540 340 C590 340 590 270 640 270"></path>
+          <path d="M750 150 C800 150 800 60 850 60"></path><path d="M750 150 C800 150 800 150 850 150"></path><path d="M750 270 C800 270 800 240 850 240"></path><path d="M750 270 C800 270 800 330 850 330"></path>
+        </svg>
+        <div style="position: absolute; left: 40px; top: 172px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">START<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 230px; top: 92px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">LOCKED<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 230px; top: 252px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">LOCKED<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 430px; top: 32px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">LOCKED<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 430px; top: 122px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">LOCKED<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 430px; top: 222px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">LOCKED<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 430px; top: 312px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">LOCKED<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 640px; top: 122px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">LOCKED<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 640px; top: 242px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">LOCKED<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 850px; top: 32px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">ENDING<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 850px; top: 122px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">ENDING<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 850px; top: 212px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">ENDING<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+        <div style="position: absolute; left: 850px; top: 302px; width: 110px; height: 56px; border: 1.5px dashed var(--line2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--ink4)">ENDING<br><b style="font-size: 13px; color: var(--ink3)">？？？</b> 未解锁</div>
+      </div>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 6px"><span class="kicker">The Endings · 结局图鉴</span><h2 class="h2">已解锁 0 / 4</h2></div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+        <div style="border: 1.5px dashed var(--line2); border-radius: 20px; background: rgba(255,255,255,.3); padding: 20px; display: flex; flex-direction: column; gap: 10px"><span class="tag" style="align-self: flex-start">I</span><span class="small">LOCKED · 未解锁</span><b style="font-size: 16px; color: var(--ink3)">还没走到这里</b></div>
+        <div style="border: 1.5px dashed var(--line2); border-radius: 20px; background: rgba(255,255,255,.3); padding: 20px; display: flex; flex-direction: column; gap: 10px"><span class="tag" style="align-self: flex-start">II</span><span class="small">LOCKED · 未解锁</span><b style="font-size: 16px; color: var(--ink3)">还没走到这里</b></div>
+        <div style="border: 1.5px dashed var(--line2); border-radius: 20px; background: rgba(255,255,255,.3); padding: 20px; display: flex; flex-direction: column; gap: 10px"><span class="tag" style="align-self: flex-start">III</span><span class="small">LOCKED · 未解锁</span><b style="font-size: 16px; color: var(--ink3)">还没走到这里</b></div>
+        <div style="border: 1.5px dashed var(--line2); border-radius: 20px; background: rgba(255,255,255,.3); padding: 20px; display: flex; flex-direction: column; gap: 10px"><span class="tag" style="align-self: flex-start">IV</span><span class="small">LOCKED · 未解锁</span><b style="font-size: 16px; color: var(--ink3)">还没走到这里</b></div>
+      </div>
+    </section>
+    <section class="panel" style="padding: 22px 26px; display: flex; flex-direction: column; gap: 10px">
+      <span class="kicker">Play Log · 游玩记录</span><h2 class="h2">每一局</h2><span class="p">还没有记录</span>
+    </section>
+  </main>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

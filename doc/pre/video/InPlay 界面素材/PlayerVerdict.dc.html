@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>游玩 · 判定提示</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 900px">
+<div class="pl">
+  <img class="pl-img" src="./assets/938d535443d2b452409a9ea511ba6985.webp" alt="启程场景">
+  <div class="pl-shade"></div>
+  <div style="position: absolute; inset: 0; background: rgba(10,13,22,.28)"></div>
+  <div class="pl-top"><button class="pl-btn"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><rect x="2" y="2" width="3" height="8" rx="1" fill="#fff"></rect><rect x="7" y="2" width="3" height="8" rx="1" fill="#fff"></rect></svg>暂停</button><span><span class="pl-key">L</span>回看　·　<span class="pl-key">A</span>自动</span></div>
+  <div style="position: absolute; left: 72px; bottom: 72px; width: 620px; display: flex; flex-direction: column; gap: 16px">
+    <span class="pl-label">启程</span>
+    <p class="pl-line pl-serif">空气里有一种说不清的紧张。</p>
+  </div>
+  <!-- 判定卡 -->
+  <section aria-label="判定提示" class="pl-paper" style="position: absolute; right: 48px; bottom: 48px; width: 500px; padding: 26px 28px 22px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; justify-content: space-between; align-items: center"><span class="pl-rose" style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em"><span style="width: 7px; height: 7px; border-radius: 50%; background: #c99390"></span>VIOLATION · 违规</span><span style="font-size: 12px; color: var(--ink3)">你的选择：<b style="color: var(--ink); font-weight: 600">先打听消息</b></span></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; color: var(--ink3)">依据　<b style="color: var(--ink); font-weight: 600">01·01</b> · 礼品与招待</span><b class="pl-serif" style="font-size: 24px; font-weight: 700">基本原则</b><p class="p" style="font-size: 14px">员工不得索取任何礼品、招待或其他利益。对于主动提供的礼品与招待，只有在价值适度、</p></div>
+    <p class="pl-quote pl-serif">员工不得索取任何礼品、招待或其他利益。</p>
+    <details open="" style="border-top: 1px solid rgba(22,28,43,.08); padding-top: 12px"><summary style="font-size: 12px; color: var(--ink3); cursor: pointer">收起原文 ▴</summary><p class="p" style="margin-top: 8px; font-size: 13px">礼品与招待 › 基本原则 · 第 9 行<br><mark style="background: #efe3bf; color: var(--ink); border-radius: 3px; padding: 0 2px">员工不得索取任何礼品、招待或其他利益。</mark>对于主动提供的礼品与招待，只有在价值适度、……</p></details>
+    <div style="display: flex; justify-content: space-between; align-items: center"><span class="small"><span class="kbd-l">空格</span> / <span class="kbd-l">回车</span> 继续</span><button class="btn btn-primary" style="border-radius: 999px; padding: 0 22px">继续</button></div>
+  </section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

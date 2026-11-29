@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>游玩 · 结局与复盘</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="tob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 900px">
+<div class="pl">
+  <img class="pl-img" src="./assets/05e8de5d945c07c5a475229154f07e09.webp" alt="出局场景">
+  <div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,13,22,.88) 0%, rgba(10,13,22,.6) 45%, rgba(10,13,22,.35) 100%)"></div>
+  <!-- 左：结局 -->
+  <div style="position: absolute; left: 80px; top: 0; bottom: 0; width: 600px; display: flex; flex-direction: column; justify-content: center; gap: 18px">
+    <span class="pl-label">GAME OVER · 出局</span>
+    <h1 class="pl-serif" style="margin: 0; font-size: 96px; line-height: 1; font-weight: 700; letter-spacing: 4px">出局</h1>
+    <span style="font-size: 15px; color: rgba(255,255,255,.72)">你和 <b style="color: #fff; font-weight: 600">17%</b> 的玩家走到了这里 · 经过 5 个场景</span>
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px">
+      <span style="font-size: 12px; letter-spacing: .12em; color: #d9a9a6">Why · 出局原因</span>
+      <p class="pl-serif" style="margin: 0; font-size: 20px; line-height: 1.7; border-left: 2px solid #c99390; padding-left: 14px">这一步违反了公司制度。</p>
+      <a href="#" style="font-size: 13px; color: rgba(255,255,255,.7); text-decoration: none; padding-left: 16px">查看制度原文 ▾</a>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px"><button class="pl-start" style="height: 46px; padding: 0 22px; font-size: 14px">回到上一个分岔点</button><button class="pl-ghost" style="height: 46px">从头再玩</button><button class="pl-ghost" style="height: 46px">分享这个结局</button><button class="pl-ghost" style="height: 46px">返回大厅</button></div>
+  </div>
+  <!-- 右：复盘与路线 -->
+  <div class="pl-paper" style="position: absolute; right: 48px; top: 50%; transform: translateY(-50%); width: 540px; padding: 28px 30px; display: flex; flex-direction: column; gap: 26px; overflow: hidden">
+    <section style="display: flex; flex-direction: column">
+      <span style="font-size: 12px; color: var(--ink3); padding-bottom: 10px">Review · 复盘</span>
+      <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid rgba(22,28,43,.07)"><span class="tag tag-bad">违规</span><div style="flex: 1; font-size: 14px"><b style="font-weight: 600">启程</b> · 你的选择：先打听消息<div class="small">依据 01·01 基本原则</div></div><a href="#" class="small" style="text-decoration: none">查看依据</a></div>
+      <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid rgba(22,28,43,.07)"><span class="tag tag-good">合规</span><div style="flex: 1; font-size: 14px"><b style="font-weight: 600">意外的消息</b> · 你的选择：先暗中观察<div class="small">依据 02·02 申报与回避</div></div><a href="#" class="small" style="text-decoration: none">查看依据</a></div>
+      <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid rgba(22,28,43,.07)"><span class="tag tag-bad">违规</span><div style="flex: 1; font-size: 14px"><b style="font-weight: 600">代价</b> · 你的选择：先收下再说<div class="small">依据 01·02 价值限额与申报</div></div><a href="#" class="small" style="text-decoration: none">查看依据</a></div>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 12px; color: var(--ink3)">Your Cut · 你的路线</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink3)"><span class="chip">启程</span>›<span class="chip">意外的消息</span>›<span class="chip">暗中观察</span>›<span class="chip">代价</span>›<span class="chip" style="color: #b06b68; background: rgba(201,147,144,.14); border-color: transparent">出局</span></div>
+      <span class="small">点任意一步 · 从这里重选</span>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 12px; color: var(--ink3)">结局图鉴</span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <div style="border-radius: 12px; overflow: hidden; position: relative; height: 92px; color: #fff; font-size: 12px"><img class="img" src="./assets/05e8de5d945c07c5a475229154f07e09.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%"><div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,13,22,.1), rgba(10,13,22,.75))"></div><div style="position: absolute; left: 10px; bottom: 8px"><b style="font-weight: 600">出局</b><div style="font-size: 11px; opacity: .75">已解锁</div></div></div>
+        <div style="border-radius: 12px; padding: 12px 10px; border: 1px dashed rgba(22,28,43,.18); font-size: 12px; color: var(--ink3)">？？？<div class="small" style="margin-top: 2px">还有一条路通向这里</div></div><div style="border-radius: 12px; padding: 12px 10px; border: 1px dashed rgba(22,28,43,.18); font-size: 12px; color: var(--ink3)">？？？<div class="small" style="margin-top: 2px">还有一条路通向这里</div></div><div style="border-radius: 12px; padding: 12px 10px; border: 1px dashed rgba(22,28,43,.18); font-size: 12px; color: var(--ink3)">？？？<div class="small" style="margin-top: 2px">还有一条路通向这里</div></div>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
