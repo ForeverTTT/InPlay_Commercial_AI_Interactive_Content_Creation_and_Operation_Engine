@@ -9,6 +9,7 @@ import { characters as charApi, friendly } from "@/lib/api";
 import { useStudio } from "@/lib/store/studio";
 import type { CharacterProfile } from "@/lib/types";
 import { LIMITS } from "@inplay/story-schema";
+import { remember } from "../ApiChoice";
 import { useJobEta } from "../WaitingStage";
 
 const FN: Record<string, string> = { protagonist: "主角", ally: "同伴", antagonist: "对手", mentor: "引路人", foil: "映衬", other: "其他" };
@@ -99,8 +100,8 @@ export function CharacterDrawer() {
       <Drawer open={open} onClose={close} title={sel?.kind === "new-character" ? "新角色" : c?.name ?? "角色"}
         footer={c && !readOnly ? (
           <>
-            <Button size="sm" variant="primary" busy={busy} onClick={() => job(() => charApi.complete(c.id!))}>续写简介</Button>
-            <Button size="sm" busy={busy} onClick={() => job(() => charApi.avatar(c.id!))}>{c.avatar_url ? "重绘头像" : "画头像"}</Button>
+            <Button size="sm" variant="primary" busy={busy} onClick={() => job(async () => { await remember(s.storyId!, s.detail?.settings, "characters"); return charApi.complete(c.id!); })}>续写简介</Button>
+            <Button size="sm" busy={busy} onClick={() => job(async () => { await remember(s.storyId!, s.detail?.settings, "visual"); return charApi.avatar(c.id!); })}>{c.avatar_url ? "重绘头像" : "画头像"}</Button>
             <Button size="sm" variant="danger" className="ml-auto" disabled={count <= LIMITS.CHARACTERS_MIN} onClick={() => setDel(true)}>删除角色</Button>
           </>
         ) : undefined}>

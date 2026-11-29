@@ -30,6 +30,7 @@ import { focusOn, StoryMap } from "./map/StoryMap";
 import { PublishedBanner } from "./publish/PublishedBanner";
 import { PublishModal } from "./publish/PublishModal";
 import { Checklist, FilmStrip, remainingText, useWaiting, WaitingStage } from "./WaitingStage";
+import { ApiSelect, remember } from "./ApiChoice";
 import { stageAtLeast, allowedStep, maxStep, useStudioParams, type Step } from "./steps";
 import { Stepper, UnpublishedBadge, ViewToggle } from "./stepper/Stepper";
 import { VisibilityMenu } from "./stepper/VisibilityMenu";
@@ -198,6 +199,7 @@ export function StudioShell({ id }: { id: string }) {
   async function doConfirmChars() {
     setBusy(true);
     try {
+      await remember(id, useStudio.getState().detail?.settings, "storyline");
       const r = await charApi.confirm(id);
       setConfirmChars(false);
       await s.refresh(); // 先出现小锁标记
@@ -214,6 +216,7 @@ export function StudioShell({ id }: { id: string }) {
   async function doConfirmStoryline() {
     setBusy(true);
     try {
+      await remember(id, useStudio.getState().detail?.settings, "visual");
       const r = await graphApi.confirm(id, s.revision);
       await s.refresh();
       if (r.job) s.watchJob(r.job);
@@ -227,6 +230,7 @@ export function StudioShell({ id }: { id: string }) {
   }
   async function doRedraw() {
     try {
+      await remember(id, useStudio.getState().detail?.settings, "visual");
       const r = await render.all(id);
       if ("id" in r) s.watchJob(r);
       else s.say("没有需要重绘的节点");
@@ -298,6 +302,14 @@ export function StudioShell({ id }: { id: string }) {
           {!mini && <span className="px-3 pb-1.5 pt-2 text-xs text-t3">创作步骤</span>}
           {mini && <span aria-hidden className="my-2 h-px w-7 bg-line" />}
           <Stepper current={step} max={maxStep(stage)} onPick={go} badge={step !== "visual" ? needRedraw : 0} mini={mini} />
+          {!mini && (
+            <div className="flex flex-col gap-1.5 px-3 pt-3">
+              <span className="text-xs text-t3">这一步用的接口</span>
+              {step === "characters" && (<><ApiSelect step="characters" label="角色" /><ApiSelect step="treatment" label="文字版" /><ApiSelect step="storyline" label="故事线" /></>)}
+              {step === "storyline" && (<><ApiSelect step="storyline" label="故事线" /><ApiSelect step="visual" label="画面" /></>)}
+              {(step === "visual" || step === "publish") && <ApiSelect step="visual" label="画面" />}
+            </div>
+          )}
           {!mini && <span className="px-3 pb-1.5 pt-3.5 text-xs text-t3">视图</span>}
           {mini && <span aria-hidden className="my-2 h-px w-7 bg-line" />}
           <div className={mini ? "" : "px-3"}>

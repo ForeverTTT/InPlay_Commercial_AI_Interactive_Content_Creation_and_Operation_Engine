@@ -66,8 +66,10 @@ export function WorksOverview() {
   const [err, setErr] = useState<string | null>(null);
 
   const byId = useMemo(() => Object.fromEntries((mine.data ?? []).map((s) => [s.id, s])), [mine.data]);
-  const works = ov.data?.works ?? [];
-  const drafts = (mine.data ?? []).filter((s) => !s.published);
+  const samples = (mine.data ?? []).filter((s) => s.sample);
+  const sampleIds = new Set(samples.map((s) => s.id));
+  const works = (ov.data?.works ?? []).filter((w) => !sampleIds.has(w.story_id));
+  const drafts = (mine.data ?? []).filter((s) => s.mine !== false && !s.published && !s.sample);
   const loading = ov.isLoading || mine.isLoading;
 
   async function doDelete() {
@@ -90,7 +92,7 @@ export function WorksOverview() {
         action={<Link href="/#create" className="btn-gold h-10 px-4"><span className="text-sm">写一个新故事</span><span className="kbd">NEW</span></Link>} />
 
       {loading && <Skeleton className="h-28 !rounded-[22px]" />}
-      {!loading && !works.length && !drafts.length && (
+      {!loading && !works.length && !drafts.length && !samples.length && (
         <EmptyState title="你还没有讲过故事">
           <Link href="/#create" className="text-sm font-medium text-teal hover:text-t1">回到首页，从一句话开始</Link>
         </EmptyState>
@@ -118,6 +120,14 @@ export function WorksOverview() {
             {drafts.map((d, i) => <DraftRow key={d.id} d={d} n={works.length + i + 1} onDelete={() => setDel(d)} />)}
           </ol>
         </>
+      )}
+      {!loading && samples.length > 0 && (
+        <section aria-label="样例作品">
+          <h2 className="m-0 mb-3 text-lg font-semibold text-t1">样例作品</h2>
+          <ol className="panel m-0 list-none py-1.5 pl-0 pr-0">
+            {samples.map((d) => <SampleRow key={d.id} d={d} />)}
+          </ol>
+        </section>
       )}
       <ConfirmDialog open={!!del} onClose={() => { setDel(null); setErr(null); }} title="删除草稿" danger confirmText="删除" busy={busy} onConfirm={doDelete}
         message={err ?? `「${del?.title || "未命名的故事"}」会被删除，无法恢复。`} />
@@ -198,6 +208,32 @@ function DraftRow({ d, n, onDelete }: { d: MyStory; n: number; onDelete: () => v
       <div className="flex flex-col items-end gap-1.5">
         <Link href={`/studio/${d.id}`} className="btn-glass h-[34px] px-3 text-[13px]">继续创作 ›</Link>
         <button type="button" onClick={onDelete} className="text-xs text-bad hover:opacity-80">删除</button>
+      </div>
+    </li>
+  );
+}
+
+function SampleRow({ d }: { d: MyStory }) {
+  return (
+    <li className={ROW} style={ROW_COLS}>
+      <Photo src={d.cover_url} alt={`${d.title}封面`} className="h-[66px] w-[88px] rounded-[14px]" position="44% 40%" />
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="flex items-center gap-1.5 text-xs text-t3">
+          <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: "var(--gold)" }} />SAMPLE · 样例
+        </span>
+        <span className="truncate text-[17px] font-semibold text-t1">{d.title || "未命名的故事"}</span>
+        <span className="text-xs text-t3">{d.published ? "可以游玩" : "尚未发布"}</span>
+      </div>
+      <span className="text-xs text-t3">样例作品供所有用户查看</span>
+      <span />
+      <div className="flex flex-col items-end gap-1.5">
+        {d.published && <Link href={`/play/${d.id}`} className="btn-gold h-[34px] px-3 text-[13px]">去游玩 ›</Link>}
+        {d.mine && (
+          <span className="flex gap-1.5 text-xs text-t3">
+            <Link href={`/studio/${d.id}`} className="text-t2 hover:text-t1">工坊</Link>
+            {d.published && <><span>·</span><Link href={`/dashboard/${d.id}`} className="text-t2 hover:text-t1">看板</Link></>}
+          </span>
+        )}
       </div>
     </li>
   );

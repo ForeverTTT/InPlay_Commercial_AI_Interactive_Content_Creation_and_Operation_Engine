@@ -46,8 +46,10 @@ async def create_kb(body: KbIn, request: Request, player: Player = UserDep):
 
 @router.get("/kb/{kid}")
 async def get_kb(kid: str, request: Request, player: Player = UserDep):
-    kb = await kb_svc.owned_kb(P(request), kid, player.id)
-    return await kb_svc.get(P(request), kb["id"])
+    kb = await kb_svc.visible_kb(P(request), kid, player.id)
+    data = await kb_svc.get(P(request), kb["id"])
+    data["mine"] = str(kb["owner_id"]) == str(player.id)
+    return data
 
 
 @router.patch("/kb/{kid}")
@@ -85,8 +87,8 @@ async def delete_document(did: str, request: Request, player: Player = UserDep):
 
 @router.get("/kb/{kid}/outline")
 async def outline(kid: str, request: Request, player: Player = UserDep):
-    kb = await kb_svc.owned_kb(P(request), kid, player.id)
-    return await kb_svc.outline(P(request), kb)
+    kb = await kb_svc.visible_kb(P(request), kid, player.id)
+    return await kb_svc.outline(P(request), kb, player.id)
 
 
 @router.patch("/kb/categories/{cid}")

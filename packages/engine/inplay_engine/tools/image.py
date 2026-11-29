@@ -200,6 +200,63 @@ class OpenAIImageClient(_RetryingImageClient):
                 openai_image_cost(request["model"], d.get("usage")))
 
 
+class QwenImageClient:
+    """通义千问生图（DashScope）。返回的是图片地址，下载后再交给原来的存库流程。参考图带不上就去掉重试。"""
+
+    provider = "qwen"
+    _SIZES = {"16:9": "1664*928", "3:4": "1104*1472"}
+
+    def __init__(self, base_url: str, api_key: str, model: str = "qwen-image-3.0", timeout_s: float = 180):
+        host = base_url.split("/compatible-mode")[0].rstrip("/")
+        self.endpoint = host + "/api/v1/services/aigc/multimodal-generation/generation"
+        self.api_key = api_key
+        self.model = model
+        self.timeout = timeout_s
+
+    async def generate(self, prompt, *, negative="", refs=None, seed=0, aspect="16:9") -> ImageResult:
+        content: list[dict] = [{"text": _with_negative(prompt, negative)}]
+        for url in (refs or [])[:3]:
+            content.insert(0, {"image": url})
+        for _ in range(2):
+            body = {"model": self.model,
+                    "input": {"messages": [{"role": "user", "content": content}]},
+                    "parameters": {"size": self._SIZES.get(aspect, "1664*928"), "watermark": False, "n": 1,
+                                   "prompt_extend": False}}
+            t0 = time.perf_counter()
+            try:
+                async with httpx.AsyncClient(timeout=self.timeout) as c:
+                    r = await c.post(self.endpoint, headers={"Authorization": f"Bearer {self.api_key}",
+                                                            "Content-Type": "application/json"}, json=body)
+            except (httpx.TimeoutException, httpx.TransportError) as e:
+                raise ImageError(f"生图服务连接失败：{type(e).__name__}", retryable=True) from e
+            if r.status_code == 400 and len(content) > 1:
+                content = [content[-1]]  # 参考图格式不被接受：只留文字再试一次
+                continue
+            if r.status_code != 200:
+                msg = r.text[:300]
+                try:
+                    d = r.json()
+                    err = d.get("error")
+                    msg = (err.get("message") if isinstance(err, dict) else None) or d.get("message") or msg
+                except ValueError:
+                    pass
+                raise ImageError(f"生图失败（{r.status_code}）：{msg}", retryable=r.status_code >= 500 or r.status_code == 429)
+            url = ""
+            for part in (((r.json().get("output") or {}).get("choices") or [{}])[0].get("message") or {}).get("content") or []:
+                if isinstance(part, dict) and part.get("image"):
+                    url = part["image"]
+                    break
+            if not url:
+                raise ImageError("生图失败：没有返回图片")
+            async with httpx.AsyncClient(timeout=60) as c:
+                img = await c.get(url)
+            if img.status_code != 200:
+                raise ImageError(f"生图失败：图片下载失败（{img.status_code}）", retryable=True)
+            ctype = img.headers.get("content-type", "image/png").split(";")[0]
+            return ImageResult(img.content, ctype, 0.0, self.model, self.provider, int((time.perf_counter() - t0) * 1000))
+        raise ImageError("生图失败")
+
+
 class FakeImageClient:
     """按画风色调生成渐变图（IMAGE_PROVIDER=fake）。"""
 
@@ -257,4 +314,7 @@ def make_image_client(settings, headers: dict[str, str], palette: list[str] | No
     if settings.image_provider == "openai":
         return OpenAIImageClient(settings.image_base_url or settings.base_url, settings.image_api_key or settings.api_key,
                                  settings.image_model_avatar, settings.image_model_scene, settings.image_quality)
+    if settings.image_provider == "qwen":
+        return QwenImageClient(settings.image_base_url or settings.base_url, settings.image_api_key or settings.api_key,
+                               settings.image_model)
     return FakeImageClient(palette)

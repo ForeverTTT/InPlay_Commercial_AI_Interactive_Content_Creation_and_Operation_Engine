@@ -15,6 +15,7 @@ import { ExamplePicker } from "./ExamplePicker";
 import { LIMITS } from "@inplay/story-schema";
 import type { StoryKnowledgeItem } from "@/lib/types";
 import { KnowledgePicker } from "../knowledge/KnowledgePicker";
+import { API_CHOICES, rememberLocal, savedChoice, type ApiChoice } from "../workshop/ApiChoice";
 
 const PLACEHOLDER = "一个新入职的银行柜员，第一次独自接待一位情绪激动、坚持要大额转账的老人……";
 
@@ -33,10 +34,12 @@ export function IdeaInput() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   // 引入的知识库（ToB）：作者自己选，不自动引入；不记在本机，每个故事单独选
   const [knowledge, setKnowledge] = useState<StoryKnowledgeItem[]>([]);
+  const [provider, setProvider] = useState<ApiChoice>("openai");
   const { user } = useIdentity();
   const changed = JSON.stringify(settings) !== JSON.stringify(DEFAULT_SETTINGS);
 
   // 高级设置记在本机：下次创作沿用
+  useEffect(() => { setProvider(savedChoice("characters")); }, []);
   useEffect(() => {
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
@@ -86,7 +89,11 @@ export function IdeaInput() {
     setBusy(true);
     setErr(null);
     try {
-      const r = await stories.create(value.trim(), changed ? settings : undefined, knowledge);
+      (["characters", "storyline", "visual", "treatment"] as const).forEach((k) => rememberLocal(k, provider));
+      const r = await stories.create(value.trim(), {
+        ...settings,
+        providers: { characters: provider, storyline: provider, visual: provider, treatment: provider },
+      }, knowledge);
       try { sessionStorage.setItem(IDEA_KEY, value.trim()); } catch { /* 忽略 */ }
       setLifting(true); // 这句话"浮起"，然后过渡到故事工坊
       setTimeout(() => router.push(`/studio/${r.story.id}?step=characters`), 420);
@@ -178,6 +185,14 @@ export function IdeaInput() {
         <span className={clsx("text-xs", err ? "text-bad" : "text-t3")}>
           {err ?? `${user ? "" : "需要登录 · "}约 5 分钟可以试玩`}
         </span>
+        <label className="flex items-center gap-2 text-xs text-t3">
+          这一步用
+          <select aria-label="这一步用的接口" value={provider} disabled={busy}
+            onChange={(e) => setProvider(e.target.value as ApiChoice)}
+            className="h-9 rounded-lg border border-line bg-sunk px-2 text-sm text-t1">
+            {API_CHOICES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select>
+        </label>
         <button type="submit" disabled={busy} className="btn-gold h-[46px] pl-6 pr-[18px]">
           <span className="text-[15px]">{busy ? "正在落笔" : "开始创作"}</span>
           <span className="kbd">CTRL ENTER</span>

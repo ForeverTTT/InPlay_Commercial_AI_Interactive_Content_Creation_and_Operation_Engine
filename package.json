@@ -6,6 +6,7 @@
   "scripts": {
     "bootstrap": "node scripts/setup.mjs",
     "dev": "node scripts/dev.mjs",
+    "start": "node scripts/prod.mjs",
     "check-env": "node scripts/check-env.mjs",
     "db:migrate": "node scripts/db.mjs migrate",
     "db:seed": "node scripts/db.mjs seed",

@@ -37,7 +37,7 @@ function RegisterForm() {
       cd.start();
       if (r.dev_code) {
         setCode(r.dev_code);
-        setNote("开发模式：还没有配置邮件服务，验证码已自动填入");
+        setNote(`验证码是 ${r.dev_code}，已填入下方，10 分钟内有效`);
       } else setNote(`验证码已发送到 ${email.trim()}，10 分钟内有效`);
     } catch (e) {
       setErr(friendly(e));

@@ -15,6 +15,7 @@ import { useStudio } from "@/lib/store/studio";
 import type { GraphNode } from "@/lib/types";
 import { LIMITS } from "@inplay/story-schema";
 import { nodeTags } from "../map/StoryMap";
+import { remember } from "../ApiChoice";
 import { useJobEta } from "../WaitingStage";
 import { KnowledgeSection } from "./KnowledgeSection";
 
@@ -99,7 +100,7 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
         footer={
           <>
             <span title={generating ? LOCK_HINT : undefined}>
-              <Button size="sm" variant="primary" busy={filling} disabled={generating} onClick={() => job(() => graphApi.fill(node.id))}>
+              <Button size="sm" variant="primary" busy={filling} disabled={generating} onClick={() => job(async () => { await remember(s.storyId!, s.detail?.settings, "storyline"); return graphApi.fill(node.id); })}>
                 {filling ? `正在落笔${fillEta ? ` · ${fillEta}` : ""}` : "续写这一段"}
               </Button>
             </span>
@@ -135,7 +136,7 @@ export function NodeDrawer({ visual, onPreview }: { visual: boolean; onPreview: 
                 <span className={clsx("text-xs", node.image_status === "failed" ? "text-ember" : "text-t3")}>
                   {node.image_status === "failed" ? "这一张没能画成，再试一次" : node.visual_brief?.composition ?? ""}
                 </span>
-                <Button size="sm" busy={rendering} disabled={generating} onClick={() => job(() => render.node(node.id))}>重绘</Button>
+                <Button size="sm" busy={rendering} disabled={generating} onClick={() => job(async () => { await remember(s.storyId!, s.detail?.settings, "visual"); return render.node(node.id); })}>重绘</Button>
               </div>
             </div>
           )}

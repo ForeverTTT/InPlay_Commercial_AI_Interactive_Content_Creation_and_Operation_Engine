@@ -28,7 +28,7 @@ export default function ForgotPage() {
       cd.start();
       if (r.dev_code) {
         setCode(r.dev_code);
-        setNote("开发模式：验证码已自动填入");
+        setNote(`验证码是 ${r.dev_code}，已填入下方，10 分钟内有效`);
       } else setNote("如果这个邮箱注册过，验证码已经发过去了");
     } catch (e) {
       setErr(friendly(e));

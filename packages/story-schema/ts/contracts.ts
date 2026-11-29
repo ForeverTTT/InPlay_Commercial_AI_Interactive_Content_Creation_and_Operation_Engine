@@ -960,6 +960,8 @@ export interface GenerationSettings {
   choices?: Choices;
   depth?: Depth1;
   dialogue?: Dialogue;
+  /** 每一步用哪家接口：openai（GPT）/ openrouter / qwen。没填的步骤用服务器默认 */
+  providers?: { characters?: string; storyline?: string; visual?: string; treatment?: string };
 }
 /**
  * This interface was referenced by `InPlayContracts`'s JSON-Schema

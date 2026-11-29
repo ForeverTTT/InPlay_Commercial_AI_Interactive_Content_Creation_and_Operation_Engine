@@ -166,6 +166,8 @@ async def update(pool: asyncpg.Pool, story, patch) -> dict:
 
 async def delete(pool: asyncpg.Pool, story_id: str) -> None:
     """软删除 + 下架 + 取消排队中和运行中的任务。"""
+    if await pool.fetchval("select is_sample from stories where id = $1", story_id):
+        raise AppError("validation_error", "样例作品不能删除")
     await pool.execute("""
       with c as (update generation_jobs set status = 'cancelled', finished_at = now()
                  where story_id = $1 and status in ('queued', 'running'))
@@ -174,7 +176,8 @@ async def delete(pool: asyncpg.Pool, story_id: str) -> None:
 
 async def list_mine(pool: asyncpg.Pool, player_id: str) -> list[dict]:
     rows = await pool.fetch("""
-      select s.id, s.title, s.idea, s.stage, s.visibility, s.updated_at, s.revision, v.draft_revision, v.cover_url,
+      select s.id, s.owner_id, s.is_sample, s.title, s.idea, s.stage, s.visibility, s.updated_at, s.revision,
+        v.draft_revision, v.cover_url,
         (select count(*) from play_sessions p where p.story_id = s.id and not p.is_author and p.parent_session_id is null) as plays,
         (select avg((p.status = 'completed')::int) from play_sessions p
            where p.story_id = s.id and not p.is_author and p.parent_session_id is null and p.status <> 'playing') as completion_rate,
@@ -182,8 +185,8 @@ async def list_mine(pool: asyncpg.Pool, player_id: str) -> list[dict]:
         (select a.id from assets a join characters c on c.avatar_asset_id = a.id where c.story_id = s.id
            order by c.sort_order limit 1) as first_avatar
       from stories s left join story_versions v on v.id = s.current_version_id
-      where s.owner_id = $1 and s.deleted_at is null
-      order by s.updated_at desc""", player_id)
+      where (s.owner_id = $1 or s.is_sample) and s.deleted_at is null
+      order by s.is_sample desc, s.updated_at desc""", player_id)
     out = []
     for r in rows:
         cover = r["cover_url"] or (f"/api/assets/{r['start_image']}" if r["start_image"] else
@@ -192,5 +195,6 @@ async def list_mine(pool: asyncpg.Pool, player_id: str) -> list[dict]:
                     "visibility": r["visibility"], "cover_url": cover, "plays": r["plays"],
                     "completion_rate": float(r["completion_rate"]) if r["completion_rate"] is not None else None,
                     "has_unpublished_changes": r["draft_revision"] is not None and r["draft_revision"] != r["revision"],
-                    "published": r["draft_revision"] is not None, "updated_at": r["updated_at"].isoformat()})
+                    "published": r["draft_revision"] is not None, "updated_at": r["updated_at"].isoformat(),
+                    "sample": r["is_sample"], "mine": str(r["owner_id"]) == str(player_id)})
     return out

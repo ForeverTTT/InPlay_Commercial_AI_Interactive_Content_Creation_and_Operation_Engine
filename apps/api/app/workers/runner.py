@@ -71,14 +71,20 @@ async def run_job(pool, redis, arq, job_id: str) -> None:
         return
 
     sid = str(job["story_id"])
-    llm_settings = settings.llm
     store = SqlStoryStore(pool)
+    generation = await store.load_settings(sid)
+    # 角色 / 文字版 / 故事线 / 画面各自记住作者选的接口；没选过就用服务器默认
+    step = {
+        "intent_characters": "characters", "complete_character": "characters", "treatment": "treatment",
+        "storyline": "storyline", "fill_node": "storyline",
+        "visual": "visual", "render_node": "visual", "avatar": "visual",
+    }.get(job["system"])
+    llm_settings = settings.llm_for(generation.providers.get(step) if step else None)
     events = RedisEventSink(redis, prefix, job_id)
     router = LLMRouter(llm_settings)
     caller = StructuredCaller(router, record=store.record_call, job_id=job_id, story_id=sid)
     loaded = await store.load_brief(sid)
     palette = loaded[1].art_style.palette if loaded else None
-    generation = await store.load_settings(sid)
     deps = EngineDeps(
         store=store, assets=PgAssetStore(pool), events=events, llm=caller,
         images=make_image_client(llm_settings, router.headers, palette),

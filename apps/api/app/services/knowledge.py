@@ -1,6 +1,6 @@
 """KnowledgeService：私有知识库（ToB 技术设计第 2、3、10 节）。
 
-- 知识库挂在作者账号下，所有接口只允许所有者访问；
+- 知识库挂在作者账号下。样例知识库（is_sample）所有登录用户都能查看和引用，修改和删除仍只允许所有者；
 - 上传 TXT → 规范化存全文 → 入队 run_kb_index（bulk 队列）：解析 → 分层分块 → 向量化（缓存）→ 知识点总结；
   同一文件（内容指纹相同）不重复处理；作者改过的分类和知识点不会被覆盖；
 - 故事 ⟷ 知识库多对多（story_kbs）：制作故事时作者自己选引入哪些知识库、哪些知识点，不自动引入。
@@ -38,7 +38,7 @@ def _iso(v):
 
 # —— 知识库 ——
 KB_JSON = """json_build_object('id', k.id, 'name', k.name, 'domain', k.domain, 'status', k.status, 'progress', k.progress,
-  'error', k.error, 'updated_at', k.updated_at,
+  'error', k.error, 'updated_at', k.updated_at, 'sample', k.is_sample,
   'documents', (select count(*) from kb_documents d where d.kb_id = k.id),
   'points', (select count(*) from kb_points p where p.kb_id = k.id),
   'used_by', (select count(*) from story_kbs sk join stories s on s.id = sk.story_id
@@ -55,10 +55,28 @@ async def owned_kb(pool, kb_id: str, owner_id: str):
     return row
 
 
+async def visible_kb(pool, kb_id: str, owner_id: str):
+    """查看：自己的知识库，或标记为样例的知识库。"""
+    try:
+        row = await pool.fetchrow(
+            "select * from knowledge_bases where id = $1::uuid and (owner_id = $2 or is_sample)", kb_id, owner_id)
+    except (asyncpg.DataError, ValueError):
+        row = None
+    if row is None:
+        raise not_found("找不到这个知识库")
+    return row
+
+
 async def list_mine(pool, owner_id: str) -> list[dict]:
-    rows = await pool.fetch(f"select {KB_JSON} as kb from knowledge_bases k where k.owner_id = $1 order by k.created_at desc",
-                            owner_id)
-    return [r["kb"] for r in rows]
+    rows = await pool.fetch(
+        f"""select {KB_JSON} as kb, (k.owner_id = $1) as mine from knowledge_bases k
+            where k.owner_id = $1 or k.is_sample order by k.is_sample desc, k.created_at desc""", owner_id)
+    out = []
+    for r in rows:
+        kb = r["kb"]
+        kb["mine"] = r["mine"]
+        out.append(kb)
+    return out
 
 
 async def get(pool, kb_id: str) -> dict:
@@ -78,15 +96,23 @@ async def update(pool, kb, name: str | None, domain: str | None) -> dict:
     return await get(pool, kb["id"])
 
 
-async def used_by(pool, kb_id) -> list[dict]:
-    rows = await pool.fetch("""select s.id, coalesce(s.title, left(s.idea, 16)) as title, s.stage
-                               from story_kbs sk join stories s on s.id = sk.story_id
-                               where sk.kb_id = $1 and s.deleted_at is null order by s.updated_at desc""", kb_id)
+async def used_by(pool, kb_id, viewer_id: str | None = None) -> list[dict]:
+    if viewer_id:
+        rows = await pool.fetch("""select s.id, coalesce(s.title, left(s.idea, 16)) as title, s.stage
+                                   from story_kbs sk join stories s on s.id = sk.story_id
+                                   where sk.kb_id = $1 and s.deleted_at is null and s.owner_id = $2
+                                   order by s.updated_at desc""", kb_id, viewer_id)
+    else:
+        rows = await pool.fetch("""select s.id, coalesce(s.title, left(s.idea, 16)) as title, s.stage
+                                   from story_kbs sk join stories s on s.id = sk.story_id
+                                   where sk.kb_id = $1 and s.deleted_at is null order by s.updated_at desc""", kb_id)
     return [{"story_id": str(r["id"]), "title": r["title"], "stage": r["stage"]} for r in rows]
 
 
 async def delete(pool, kb, force: bool = False) -> None:
     """被草稿故事引用时先提示（409 + 故事列表）；作者确认（force）后先解除关联再删。已发布的故事用的是快照，不受影响。"""
+    if kb["is_sample"]:
+        raise AppError("validation_error", "样例知识库不能删除")
     users = await used_by(pool, kb["id"])
     if users and not force:
         raise AppError("kb_in_use", f"有 {len(users)} 个故事引用了这个知识库", {"stories": users})
@@ -158,7 +184,7 @@ async def enqueue_index(pool, arq, kb_id) -> dict:
 
 
 # —— 清单（分类 + 知识点）——
-async def outline(pool, kb) -> dict:
+async def outline(pool, kb, viewer_id: str | None = None) -> dict:
     cats = await pool.fetch("select id, name, description, sort, edited_by_author from kb_categories where kb_id = $1 "
                             "order by sort, name", kb["id"])
     pts = await pool.fetch("""
@@ -178,8 +204,11 @@ async def outline(pool, kb) -> dict:
             continue
         out.append({"id": str(cid) if cid else None, "name": c["name"] if c else "未分类",
                     "description": c["description"] if c else "", "points": items})
-    return {"kb": await get(pool, kb["id"]), "documents": await documents(pool, kb["id"]), "categories": out,
-            "used_by": await used_by(pool, kb["id"])}
+    data = {"kb": await get(pool, kb["id"]), "documents": await documents(pool, kb["id"]), "categories": out,
+            "used_by": await used_by(pool, kb["id"], viewer_id)}
+    if viewer_id is not None:
+        data["kb"]["mine"] = str(kb["owner_id"]) == str(viewer_id)
+    return data
 
 
 async def update_category(pool, cid: str, owner_id: str, body) -> dict:
@@ -237,14 +266,15 @@ async def update_point(pool, pid: str, owner_id: str, body) -> dict:
 
 
 async def chunk_view(pool, cid: str, owner_id: str) -> dict:
-    """出处弹窗：被引用段落 + 所在小节全文（仅作者）。"""
+    """出处弹窗：被引用段落 + 所在小节全文（作者，或样例知识库的读者）。"""
     try:
         r = await pool.fetchrow("""
           select c.text, c.line_start, c.line_end, c.char_start, c.char_end, s.heading_path, d.title as doc,
                  substring(d.content from s.char_start + 1 for s.char_end - s.char_start) as section_text,
                  s.char_start as section_start
           from kb_chunks c join kb_sections s on s.id = c.section_id join kb_documents d on d.id = s.doc_id
-          join knowledge_bases k on k.id = d.kb_id where c.id = $1::uuid and k.owner_id = $2""", cid, owner_id)
+          join knowledge_bases k on k.id = d.kb_id
+          where c.id = $1::uuid and (k.owner_id = $2 or k.is_sample)""", cid, owner_id)
     except (asyncpg.DataError, ValueError):
         r = None
     if r is None:
@@ -266,16 +296,17 @@ async def story_knowledge(pool, story_id) -> dict:
 
 
 async def set_story_knowledge(pool, story_id, owner_id: str, items: list, conn=None) -> None:
-    """写 story_kbs：只能引用自己的知识库；point_ids 只保留属于该知识库的知识点；空列表 = 该库全部知识点。"""
+    """写 story_kbs：可以引用自己的知识库和样例知识库；point_ids 只保留属于该知识库的知识点；空列表 = 该库全部知识点。"""
     c = conn or pool
     await c.execute("delete from story_kbs where story_id = $1", story_id)
     for it in items:
         try:
-            ok = await c.fetchval("select 1 from knowledge_bases where id = $1::uuid and owner_id = $2", it.kb_id, owner_id)
+            ok = await c.fetchval(
+                "select 1 from knowledge_bases where id = $1::uuid and (owner_id = $2 or is_sample)", it.kb_id, owner_id)
         except (asyncpg.DataError, ValueError):
             ok = None
         if not ok:
-            raise AppError("validation_error", "只能引入自己的知识库")
+            raise AppError("validation_error", "只能引入自己的知识库或样例知识库")
         pts = await c.fetch("select id from kb_points where kb_id = $1::uuid and (cardinality($2::uuid[]) = 0 or id = any($2::uuid[]))",
                             it.kb_id, [p for p in it.point_ids])
         await c.execute("insert into story_kbs (story_id, kb_id, point_ids) values ($1, $2::uuid, $3::uuid[])",

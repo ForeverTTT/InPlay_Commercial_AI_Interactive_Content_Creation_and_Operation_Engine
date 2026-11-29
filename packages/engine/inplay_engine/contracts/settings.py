@@ -43,6 +43,8 @@ class GenerationSettings(BaseModel):
     choices: list[int] = Field(default_factory=lambda: [2, 3], description="每个场景的选项数")
     depth: list[int] = Field(default_factory=lambda: [4, 7], description="从起点到结局经过几个选择")
     dialogue: Literal["short", "medium", "long"] = "medium"
+    # 每一步用哪家接口。空着的步骤沿用服务器的 LLM_BACKEND
+    providers: dict[str, Literal["openai", "openrouter", "qwen"]] = Field(default_factory=dict)
 
     @model_validator(mode="before")
     @classmethod
@@ -61,6 +63,11 @@ class GenerationSettings(BaseModel):
                 d["acts"] = 3
         if isinstance(d.get("art_style"), str):
             d["art_style"] = d["art_style"].strip()[:120]
+        picked = d.get("providers") if isinstance(d.get("providers"), dict) else {}
+        d["providers"] = {
+            k: v for k, v in picked.items()
+            if k in ("characters", "storyline", "visual", "treatment") and v in ("openai", "openrouter", "qwen")
+        }
         return d
 
     @model_validator(mode="after")

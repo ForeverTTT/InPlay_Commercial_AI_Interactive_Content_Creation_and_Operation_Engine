@@ -11,6 +11,7 @@ import { characters as charApi, friendly, graph as graphApi, stories } from "@/l
 import { refreshStoryLists } from "@/lib/queries";
 import { useStudio } from "@/lib/store/studio";
 import type { Visibility } from "@/lib/types";
+import { remember } from "../ApiChoice";
 import { stageAtLeast } from "../steps";
 
 const item = "flex cursor-pointer select-none items-center justify-between gap-6 px-4 py-2 text-sm text-t2 outline-none data-[disabled]:cursor-not-allowed data-[disabled]:text-t3 data-[highlighted]:bg-bg2 data-[highlighted]:text-t1";
@@ -46,8 +47,14 @@ export function VisibilityMenu() {
         router.push("/");
         return;
       }
-      if (confirm === "regen-chars") s.watchJob(await charApi.regenerate(s.storyId!));
-      if (confirm === "regen-story") s.watchJob(await graphApi.regenerate(s.storyId!));
+      if (confirm === "regen-chars") {
+        await remember(s.storyId!, s.detail?.settings, "characters");
+        s.watchJob(await charApi.regenerate(s.storyId!));
+      }
+      if (confirm === "regen-story") {
+        await remember(s.storyId!, s.detail?.settings, "storyline");
+        s.watchJob(await graphApi.regenerate(s.storyId!));
+      }
       await s.refresh();
     } catch (e) {
       s.say(friendly(e), "warn");

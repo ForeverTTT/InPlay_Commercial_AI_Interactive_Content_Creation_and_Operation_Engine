@@ -56,12 +56,22 @@ class Settings(BaseSettings):
     def flags(self) -> FeatureFlags:
         return FeatureFlags.from_json(self.feature_flags)
 
-    @property
-    def llm(self) -> LLMSettings:
+    def _llm_env(self) -> dict:
         raw = {k: v for k, v in dotenv_values(ENV_FILE).items() if v is not None} if ENV_FILE.exists() else {}
         import os
-        raw.update({k: v for k, v in os.environ.items() if k.startswith(("LLM_", "OPENAI_", "OPENROUTER_", "IMAGE_", "MODERATION_", "USD_"))})
+        raw.update({k: v for k, v in os.environ.items() if k.startswith(("LLM_", "OPENAI_", "OPENROUTER_", "QWEN_", "IMAGE_", "MODERATION_", "USD_"))})
+        return raw
+
+    def llm_for(self, provider: str | None) -> LLMSettings:
+        """这一步单独换接口：文字和配图都走这一家。不传就用 .env 里的默认。"""
+        raw = self._llm_env()
+        if provider in ("openai", "openrouter", "qwen"):
+            raw = {**raw, "LLM_BACKEND": provider, "IMAGE_PROVIDER": provider}
         return LLMSettings.from_env(raw)
+
+    @property
+    def llm(self) -> LLMSettings:
+        return self.llm_for(None)
 
     @property
     def redis_prefix(self) -> str:

@@ -28,6 +28,35 @@ const cn = (i: number) => CN[i] ?? String(i + 1);
 const two = (n: number) => String(n).padStart(2, "0");
 const lines = (s: KbSource) => (s.lines[0] === s.lines[1] ? `第 ${s.lines[0]} 行` : `第 ${s.lines[0]}–${s.lines[1]} 行`);
 
+function KbNav({ title, items, current, onPick }: { title: string; items: KnowledgeBase[]; current: string | null; onPick: (id: string) => void }) {
+  if (!items.length) return null;
+  return (
+    <section className="mb-4">
+      <h2 className="m-0 mb-1 text-xs font-semibold text-t3">{title}</h2>
+      <ol className="m-0 list-none border-t border-line p-0">
+        {items.map((k) => {
+          const on = current === k.id;
+          const st = STATUS[k.status] ?? STATUS.empty;
+          const step = STEPS.findIndex(([s]) => s === k.progress?.step);
+          return (
+            <li key={k.id} className="border-b border-line">
+              <button type="button" onClick={() => onPick(k.id)} aria-current={on ? "true" : undefined}
+                className="block w-full bg-transparent py-3.5 text-left">
+                <span className={clsx("block text-sm", on ? "font-semibold text-t1" : "text-t2")}>{k.name}</span>
+                <span className="block text-[13px] text-t3">
+                  {k.domain ? `${k.domain} · ` : ""}
+                  <span className={st.c}>{k.status === "indexing" && step >= 0 ? `处理中 · 第 ${step + 1} 步，共 4 步` : st.zh}</span>
+                  {k.status === "ready" && ` · ${k.points} 个知识点`}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 function toBase64(buf: ArrayBuffer): string {
   const bytes = new Uint8Array(buf);
   let s = "";
@@ -61,29 +90,11 @@ export function KnowledgeHome() {
     <div className="flex items-start gap-[18px] px-[30px] pb-10 pt-[26px]">
       <aside className="panel sticky top-8 w-[248px] shrink-0 px-4 py-5">
         <Kicker en="LIBRARY">
-          <h1 className="m-0 mb-3 mt-1 text-lg font-semibold text-t1">我的知识库</h1>
+          <h1 className="m-0 mb-3 mt-1 text-lg font-semibold text-t1">知识库</h1>
         </Kicker>
         {list.isLoading && <LoadingRing size={22} />}
-        <ol className="m-0 list-none border-t border-line p-0">
-          {(list.data ?? []).map((k) => {
-            const on = current === k.id;
-            const st = STATUS[k.status] ?? STATUS.empty;
-            const step = STEPS.findIndex(([s]) => s === k.progress?.step);
-            return (
-              <li key={k.id} className="border-b border-line">
-                <button type="button" onClick={() => setSel(k.id)} aria-current={on ? "true" : undefined}
-                  className="block w-full bg-transparent py-3.5 text-left">
-                  <span className={clsx("block text-sm", on ? "font-semibold text-t1" : "text-t2")}>{k.name}</span>
-                  <span className="block text-[13px] text-t3">
-                    {k.domain ? `${k.domain} · ` : ""}
-                    <span className={st.c}>{k.status === "indexing" && step >= 0 ? `处理中 · 第 ${step + 1} 步，共 4 步` : st.zh}</span>
-                    {k.status === "ready" && ` · ${k.points} 个知识点`}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        <KbNav title="样例知识库" items={(list.data ?? []).filter((k) => k.sample)} current={current} onPick={setSel} />
+        <KbNav title="我的知识库" items={(list.data ?? []).filter((k) => !k.sample)} current={current} onPick={setSel} />
         <button type="button" onClick={() => setCreating(true)} className="btn-glass mt-3 h-9 w-full text-[13px]"
          >＋ 新建知识库</button>
 
@@ -166,6 +177,7 @@ function KbDetail({ o, say, onChanged, onDeleted }: { o: KbOutline; say: (t: str
   const points = categories.flatMap((c) => c.points);
   const rules = points.filter((p) => p.must_rule).length;
   const sections = documents.reduce((a, d) => a + d.sections, 0);
+  const readonly = !!k.sample && k.mine !== true;
 
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -191,30 +203,42 @@ function KbDetail({ o, say, onChanged, onDeleted }: { o: KbOutline; say: (t: str
     <div>
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0 flex-1">
-          <Kicker en="KNOWLEDGE BASE" />
-          <CommitInput value={k.name} maxLength={40} aria-label="知识库名称"
-            className="!h-auto w-full !border-transparent !bg-transparent !px-1 !py-1 !text-[30px] font-semibold !leading-[1.2] text-t1 !shadow-none hover:!border-line focus:!border-teal"
-            onCommit={(v) => v.trim() && void kb.patch(k.id, { name: v.trim() }).then(refresh).catch((e) => say(friendly(e), "warn"))} />
+          <Kicker en={readonly ? "SAMPLE" : "KNOWLEDGE BASE"} />
+          {readonly ? (
+            <h2 className="m-0 px-1 py-1 text-[30px] font-semibold leading-[1.2] text-t1">{k.name}</h2>
+          ) : (
+            <CommitInput value={k.name} maxLength={40} aria-label="知识库名称"
+              className="!h-auto w-full !border-transparent !bg-transparent !px-1 !py-1 !text-[30px] font-semibold !leading-[1.2] text-t1 !shadow-none hover:!border-line focus:!border-teal"
+              onCommit={(v) => v.trim() && void kb.patch(k.id, { name: v.trim() }).then(refresh).catch((e) => say(friendly(e), "warn"))} />
+          )}
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 text-t2">
-            <CommitInput value={k.domain} maxLength={40} placeholder="填写领域，例如金融合规" aria-label="领域"
-              className="!h-7 w-[8em] !border-transparent !bg-sunk !px-2.5 !text-[13px] text-t2 !shadow-none hover:!border-line focus:!border-teal"
-              onCommit={(v) => void kb.patch(k.id, { domain: v.trim() }).then(refresh).catch((e) => say(friendly(e), "warn"))} />
-            <span className="text-[13px] text-t3">· 来源于 {documents.length} 份文件</span>
+            {readonly ? (
+              <span className="px-2.5 text-[13px] text-t2">{k.domain || "样例知识库"}</span>
+            ) : (
+              <CommitInput value={k.domain} maxLength={40} placeholder="填写领域，例如金融合规" aria-label="领域"
+                className="!h-7 w-[8em] !border-transparent !bg-sunk !px-2.5 !text-[13px] text-t2 !shadow-none hover:!border-line focus:!border-teal"
+                onCommit={(v) => void kb.patch(k.id, { domain: v.trim() }).then(refresh).catch((e) => say(friendly(e), "warn"))} />
+            )}
+            <span className="text-[13px] text-t3">· 来源于 {documents.length} 份文件{readonly ? " · 可以查看和引用" : ""}</span>
           </div>
         </div>
         <div className="flex gap-3">
-          <input ref={fileRef} type="file" accept=".txt,text/plain" multiple className="hidden" onChange={(e) => void upload(e.target.files)} />
-          {k.status === "failed" && (
-            <button type="button" onClick={() => void kb.reindex(k.id).then(refresh).catch((e) => say(friendly(e), "warn"))}
-              className="btn-glass h-10 px-4 text-sm">重新处理</button>
+          {!readonly && (
+            <>
+              <input ref={fileRef} type="file" accept=".txt,text/plain" multiple className="hidden" onChange={(e) => void upload(e.target.files)} />
+              {k.status === "failed" && (
+                <button type="button" onClick={() => void kb.reindex(k.id).then(refresh).catch((e) => say(friendly(e), "warn"))}
+                  className="btn-glass h-10 px-4 text-sm">重新处理</button>
+              )}
+              <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="btn-gold h-10 px-5 text-sm">
+                {uploading ? "正在上传" : "上传 TXT"}
+              </button>
+              <button type="button" aria-label="删除知识库" onClick={() => setDel({})}
+                className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[color-mix(in_srgb,var(--ember)_40%,transparent)] bg-[var(--soft-bad)] text-bad hover:bg-[color-mix(in_srgb,var(--ember)_18%,transparent)]">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+              </button>
+            </>
           )}
-          <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="btn-gold h-10 px-5 text-sm">
-            {uploading ? "正在上传" : "上传 TXT"}
-          </button>
-          <button type="button" aria-label="删除知识库" onClick={() => setDel({})}
-            className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[color-mix(in_srgb,var(--ember)_40%,transparent)] bg-[var(--soft-bad)] text-bad hover:bg-[color-mix(in_srgb,var(--ember)_18%,transparent)]">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-          </button>
         </div>
       </header>
 
@@ -231,7 +255,7 @@ function KbDetail({ o, say, onChanged, onDeleted }: { o: KbOutline; say: (t: str
       {k.status === "indexing" && <Progress k={k} sections={sections} />}
       {k.status === "failed" && <p className="mt-5 rounded-2xl bg-[var(--soft-bad)] px-4 py-2.5 text-sm text-bad">{k.error}</p>}
 
-      {categories.map((c, i) => <CategorySection key={c.id ?? c.name} c={c} i={i} all={points} onSaved={refresh} say={say} indexing={k.status === "indexing"} />)}
+      {categories.map((c, i) => <CategorySection key={c.id ?? c.name} c={c} i={i} all={points} onSaved={refresh} say={say} indexing={k.status === "indexing"} readonly={readonly} />)}
       {!categories.length && k.status !== "indexing" && (
         <p className="mt-12 text-t2">还没有知识点。上传 TXT 后，AI 会逐节总结知识点，供制作故事时选择。用 # 写一级章节（会成为分类）、## 写小节、空行分段，效果最好。</p>
       )}
@@ -248,14 +272,17 @@ function KbDetail({ o, say, onChanged, onDeleted }: { o: KbOutline; say: (t: str
               <span className={clsx("text-[13px]", d.status === "ready" ? "text-t2" : d.status === "failed" ? "text-bad" : "text-goldtext")}>
                 {d.status === "ready" ? "已处理" : d.status === "failed" ? "失败" : "待处理"}
               </span>
-              <button type="button" className="bg-transparent py-2 text-right text-bad hover:underline"
-                onClick={() => void kb.removeDocument(d.id).then(() => { refresh(); say("已删除文件，正在更新知识点"); }).catch((e) => say(friendly(e), "warn"))}>
-                删除
-              </button>
+              {!readonly ? (
+                <button type="button" className="bg-transparent py-2 text-right text-bad hover:underline"
+                  onClick={() => void kb.removeDocument(d.id).then(() => { refresh(); say("已删除文件，正在更新知识点"); }).catch((e) => say(friendly(e), "warn"))}>
+                  删除
+                </button>
+              ) : <span />}
             </div>
           ))}
           <p className="m-0 mt-4 text-sm text-t2">
-            {documents.length ? "点击上方「上传 TXT」追加文件。已处理过的内容不会重复计费，你改过的知识点不会被覆盖。"
+            {readonly ? "样例知识库供所有用户查看和引用，内容由原作者维护。"
+              : documents.length ? "点击上方「上传 TXT」追加文件。已处理过的内容不会重复计费，你改过的知识点不会被覆盖。"
               : "还没有文件。上传 TXT（UTF-8 或 GB18030），单个文件不超过 5 MB。"}
           </p>
         </div>
@@ -317,15 +344,15 @@ function Progress({ k, sections }: { k: KnowledgeBase; sections: number }) {
   );
 }
 
-function CategorySection({ c, i, all, onSaved, say, indexing }:
-  { c: KbCategory; i: number; all: KbPoint[]; onSaved: () => void; say: (t: string, tone?: "info" | "warn") => void; indexing: boolean }) {
+function CategorySection({ c, i, all, onSaved, say, indexing, readonly }:
+  { c: KbCategory; i: number; all: KbPoint[]; onSaved: () => void; say: (t: string, tone?: "info" | "warn") => void; indexing: boolean; readonly?: boolean }) {
   const rules = c.points.filter((p) => p.must_rule).length;
   return (
     <section id={`cat-${i}`} aria-labelledby={`cat-h-${i}`} className="mt-10 scroll-mt-8">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h2 id={`cat-h-${i}`} className="m-0 flex min-w-0 items-baseline text-xl font-semibold text-t1">
           <span className="mr-3 shrink-0 text-t3">{cn(i)}</span>
-          {c.id ? (
+          {c.id && !readonly ? (
             <CommitInput value={c.name} maxLength={40} aria-label="分类名称"
               className="!h-auto min-w-0 !border-transparent !bg-transparent !px-1 !py-0 !text-xl font-semibold text-t1 !shadow-none hover:!border-line focus:!border-teal"
               onCommit={(v) => v.trim() && void kb.patchCategory(c.id!, { name: v.trim() }).then(onSaved).catch((e) => say(friendly(e), "warn"))} />
@@ -334,7 +361,7 @@ function CategorySection({ c, i, all, onSaved, say, indexing }:
         <span className="text-xs text-t3">{c.points.length ? `${c.points.length} 个知识点${rules ? `，其中 ${rules} 条硬性规定` : ""}` : indexing ? "正在总结…" : "暂无知识点"}</span>
       </div>
       <ol className="m-0 mt-5 list-none border-t border-line p-0">
-        {c.points.map((p, j) => <PointRow key={p.id} p={p} no={`${two(i + 1)}·${two(j + 1)}`} onSaved={onSaved} say={say} />)}
+        {c.points.map((p, j) => <PointRow key={p.id} p={p} no={`${two(i + 1)}·${two(j + 1)}`} onSaved={onSaved} say={say} readonly={readonly} />)}
         {!c.points.length && indexing && [0, 1].map((n) => (
           <li key={n} className="grid gap-6 border-b border-line py-6" style={{ gridTemplateColumns: "56px minmax(0,1fr)" }}>
             <span className="font-mono text-[13px] text-t4">{two(i + 1)}·{two(n + 1)}</span>
@@ -346,7 +373,7 @@ function CategorySection({ c, i, all, onSaved, say, indexing }:
   );
 }
 
-function PointRow({ p, no, onSaved, say }: { p: KbPoint; no: string; onSaved: () => void; say: (t: string, tone?: "info" | "warn") => void }) {
+function PointRow({ p, no, onSaved, say, readonly }: { p: KbPoint; no: string; onSaved: () => void; say: (t: string, tone?: "info" | "warn") => void; readonly?: boolean }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const save = (body: Parameters<typeof kb.patchPoint>[1]) => void kb.patchPoint(p.id, body).then(onSaved).catch((e) => say(friendly(e), "warn"));
@@ -391,11 +418,12 @@ function PointRow({ p, no, onSaved, say }: { p: KbPoint; no: string; onSaved: ()
                 {open ? "收起原文" : "查看原文"}
               </button>
             )}
-            {/* 编辑 / 完成 是同一个按钮，位置固定不跳 */}
-            <button type="button" onClick={() => setEditing((v) => !v)} aria-pressed={editing}
-              className={clsx("bg-transparent py-1", editing ? "text-t1 hover:text-goldtext" : "text-t2 hover:text-t1")}>
-              {editing ? "完成" : "编辑"}
-            </button>
+            {!readonly && (
+              <button type="button" onClick={() => setEditing((v) => !v)} aria-pressed={editing}
+                className={clsx("bg-transparent py-1", editing ? "text-t1 hover:text-goldtext" : "text-t2 hover:text-t1")}>
+                {editing ? "完成" : "编辑"}
+              </button>
+            )}
           </div>
         </div>
       </div>

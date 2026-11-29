@@ -13,6 +13,7 @@ import type { StoryKnowledgeItem } from "@/lib/types";
 import { KnowledgePicker } from "@/components/knowledge/KnowledgePicker";
 import { withDefaults, type Settings } from "@/lib/settings";
 import { useStudio } from "@/lib/store/studio";
+import { remember } from "../ApiChoice";
 import { useJobEta } from "../WaitingStage";
 
 export function TreatmentPanel() {
@@ -47,6 +48,7 @@ export function TreatmentPanel() {
   const regenerate = async () => {
     setAsk(false);
     try {
+      await remember(s.storyId!, s.detail?.settings, "treatment");
       const r = await stories.regenerateTreatment(s.storyId!);
       s.watchJob(r.job);
     } catch (e) { s.say(friendly(e), "warn"); }
@@ -128,7 +130,7 @@ export function StoryParamsPanel() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
       try {
-        const d = await stories.putSettings(s.storyId!, v);
+        const d = await stories.putSettings(s.storyId!, { ...v, providers: useStudio.getState().detail?.settings?.providers ?? {} });
         useStudio.setState({ detail: d });
         setSaved(true);
       } catch (e) { s.say(friendly(e), "warn"); }

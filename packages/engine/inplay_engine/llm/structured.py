@@ -81,6 +81,13 @@ def _drop_optional(opts: dict[str, Any], temperature: float | None, message: str
     if "reasoning" in extra:
         opts["extra_body"] = {k: v for k, v in extra.items() if k != "reasoning"}
         return "reasoning"
+    if "enable_thinking" in message and "enable_thinking" in extra:
+        rest = {k: v for k, v in extra.items() if k != "enable_thinking"}
+        if rest:
+            opts["extra_body"] = rest
+        else:
+            opts.pop("extra_body", None)
+        return "enable_thinking"
     return None
 
 
@@ -179,11 +186,14 @@ class StructuredCaller:
         js = schema.model_json_schema()
         schema_text = json.dumps(js, ensure_ascii=False)
         msgs = [dict(m) for m in messages]
-        hint = ("\n\n只输出一个 JSON 对象，不要输出任何解释或 Markdown。JSON 必须符合下面的 JSON Schema：\n" + schema_text)
+        # 千问用 json_object 时会检查 messages 里有没有小写单词 json，大写 JSON 不算
+        hint = ("\n\n只输出一个 json 对象，不要输出任何解释或 Markdown。json 必须符合下面的 schema：\n" + schema_text)
 
         def add_schema_hint() -> None:
             # 结构化输出（json_schema）可用时 schema 已经随 response_format 发送，不再重复拼进提示词（省 token，
             # ToB 技术设计 12.2 第 8 条）；服务商不支持 json_schema、退回 json_object 时才拼
+            if "只输出一个 json 对象" in json.dumps(msgs, ensure_ascii=False):
+                return
             if msgs and msgs[0]["role"] == "system":
                 msgs[0]["content"] += hint
             else:
@@ -192,6 +202,9 @@ class StructuredCaller:
             "type": "json_schema",
             "json_schema": {"name": schema.__name__, "schema": js, "strict": False},
         }
+        if self.settings.backend == "qwen":
+            response_format = {"type": "json_object"}
+            add_schema_hint()
         model = self.router.model(role)
         opts = self.router.request_options(role, node)
         temp: float | None = temperature
@@ -233,6 +246,17 @@ class StructuredCaller:
                     raise StructuredOutputError(f"模型服务暂时不可用：{type(e).__name__}") from e
                 await asyncio.sleep(2 ** transient)
                 continue
+            except openai.APIError as e:
+                # 千问有时把 400 收成普通 APIError，走不到上面的 BadRequest 分支
+                if not (str(e).startswith("<400>") or getattr(e, "status_code", None) == 400):
+                    raise
+                if response_format["type"] == "json_schema" or "json" not in json.dumps(msgs, ensure_ascii=False):
+                    log.warning("%s: json format rejected (%s), retry with json in the prompt", agent_node, e)
+                    response_format = {"type": "json_object"}
+                    add_schema_hint()
+                    continue
+                await self._record(agent_node, role, 0, 0, 0, t0, False, str(e)[:500])
+                raise StructuredOutputError(f"模型请求被拒绝：{e}") from e
             tin, tout, cached, cost = _usage_numbers(usage)
             cost = self.router.cost_usd(model, usage, cost)
             cents = usd_to_cents(cost, self.settings.usd_cny_rate)

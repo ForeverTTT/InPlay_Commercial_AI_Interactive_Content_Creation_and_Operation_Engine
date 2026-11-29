@@ -19,6 +19,7 @@ from inplay_engine.tools.image import (
     FakeImageClient,
     OpenAIImageClient,
     OpenRouterImageClient,
+    QwenImageClient,
     make_image_client,
     to_data_url,
 )
@@ -205,6 +206,9 @@ def test_make_image_client_follows_settings():
     assert isinstance(make_image_client(orr, {}), OpenRouterImageClient)
     fake = LLMSettings.from_env({**OLD_ENV, "IMAGE_PROVIDER": "fake"})
     assert isinstance(make_image_client(fake, {}), FakeImageClient)
+    qwen = LLMSettings.from_env({**OLD_ENV, "LLM_BACKEND": "qwen", "QWEN_API_KEY": "qwen-key"})
+    assert qwen.backend == "qwen" and qwen.models["mid"] == "qwen-plus" and qwen.image_model == "qwen-image-3.0"
+    assert isinstance(make_image_client(qwen, {}), QwenImageClient)
 
 
 def test_image_retry_waits_for_retry_after(monkeypatch):

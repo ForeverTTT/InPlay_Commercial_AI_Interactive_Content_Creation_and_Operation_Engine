@@ -44,6 +44,7 @@ export function KnowledgePicker({ value, onChange, disabled, compact }:
               <button type="button" onClick={() => toggle(k.id)} disabled={disabled} className="flex min-w-0 flex-1 items-baseline gap-2 text-left">
                 <BookOpen size={13} strokeWidth={1.5} className="shrink-0 self-center text-goldtext" />
                 <span className="truncate text-[13px] text-t1">{k.name}</span>
+                {k.sample && <span className="shrink-0 text-[11px] text-goldtext">样例</span>}
                 {k.domain && !compact && <span className="shrink-0 text-[11px] text-t3">{k.domain}</span>}
               </button>
               <span className="shrink-0 font-mono text-[10px] text-t3">

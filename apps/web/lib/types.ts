@@ -86,6 +86,10 @@ export interface MyStory {
   has_unpublished_changes: boolean;
   published: boolean;
   updated_at: string;
+  /** 样例作品：每个登录用户都能看到 */
+  sample?: boolean;
+  /** 当前用户是不是作者 */
+  mine?: boolean;
 }
 
 export interface MyPlay {
@@ -214,6 +218,10 @@ export interface KnowledgeBase {
   id: string; name: string; domain: string; status: "empty" | "indexing" | "ready" | "failed";
   progress: { step?: string; label?: string; done?: number; total?: number }; error: string | null;
   updated_at: string; documents: number; points: number; used_by: number;
+  /** 样例知识库：每个登录用户都能查看和引用 */
+  sample?: boolean;
+  /** 当前用户是不是所有者 */
+  mine?: boolean;
 }
 export interface KbSource { chunk_id: string; doc: string; path: string; lines: [number, number] }
 export interface KbPoint { id: string; title: string; summary: string; kind: string; must_rule: string | null; edited_by_author: boolean; stale: boolean; sources: KbSource[] }

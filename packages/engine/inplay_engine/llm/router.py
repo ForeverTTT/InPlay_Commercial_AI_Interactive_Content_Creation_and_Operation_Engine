@@ -12,7 +12,7 @@ from .cost import openai_text_cost
 
 ModelRole = Literal["strong", "mid", "cheap", "vision"]
 ROLES: tuple[ModelRole, ...] = ("strong", "mid", "cheap", "vision")
-BACKENDS = ("openai", "openrouter")
+BACKENDS = ("openai", "openrouter", "qwen")
 REASONING_LEVELS = ("off", "low", "medium", "high", "default")
 
 DEFAULT_MODELS: dict[str, dict[str, str]] = {
@@ -23,6 +23,7 @@ DEFAULT_MODELS: dict[str, dict[str, str]] = {
         "cheap": "deepseek/deepseek-v4-flash",
         "vision": "qwen/qwen3-vl-30b-a3b-instruct",
     },
+    "qwen": {"strong": "qwen-max", "mid": "qwen-plus", "cheap": "qwen-plus", "vision": "qwen-plus"},
 }
 # 思考模式：off / low / medium / high / default（服务商默认）。默认关闭：结构由 graph_validator / repairer 兜底，
 # 思考会让结构化输出慢好几倍（LLM_REASONING_<ROLE> 可以改）
@@ -31,9 +32,14 @@ DEFAULT_REASONING = {"strong": "off", "mid": "off", "cheap": "off", "vision": "d
 DEFAULT_NODE_REASONING: dict[str, dict[str, str]] = {
     "openai": {"plot_planner": "low", "graph_builder": "low"},
     "openrouter": {},
+    "qwen": {},
 }
-DEFAULT_BASE_URL = {"openai": "https://api.openai.com/v1", "openrouter": "https://openrouter.ai/api/v1"}
-DEFAULT_IMAGE_CONCURRENCY = {"openai": 10, "openrouter": 16}  # OpenAI 受账号等级的每分钟张数限制；实测 13 张同时发没有被限流，429 会按 Retry-After 退避重试
+DEFAULT_BASE_URL = {
+    "openai": "https://api.openai.com/v1",
+    "openrouter": "https://openrouter.ai/api/v1",
+    "qwen": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+}
+DEFAULT_IMAGE_CONCURRENCY = {"openai": 10, "openrouter": 16, "qwen": 4}
 
 
 def _openai_reasoning_model(model: str) -> bool:
@@ -90,7 +96,7 @@ class LLMSettings:
     def from_env(cls, env: dict) -> LLMSettings:
         backend = (env.get("LLM_BACKEND") or "openai").strip().lower()
         if backend not in BACKENDS:
-            raise ValueError(f"LLM_BACKEND={backend} 不支持，只能是 openai 或 openrouter")
+            raise ValueError(f"LLM_BACKEND={backend} 不支持，只能是 openai、openrouter 或 qwen")
         p = backend.upper()  # OPENAI_ / OPENROUTER_
 
         def creds(b: str) -> tuple[str, str]:
@@ -141,6 +147,8 @@ class LLMSettings:
                 s.reasoning[role] = r
         if env.get(f"{p}_REASONING_NODES") is not None:
             s.node_reasoning = _parse_nodes(env.get(f"{p}_REASONING_NODES"))
+        if image_provider == "qwen":
+            s.image_model = env.get("QWEN_IMAGE_MODEL") or "qwen-image-3.0"
         return s
 
     def reasoning_level(self, role: str, node: str | None = None) -> str:
@@ -186,6 +194,9 @@ class LLMRouter:
             if body is not None:
                 extra["reasoning"] = body
             return {"extra_body": extra}
+        if s.backend == "qwen":
+            # 千问 3 默认会先思考，结构化 JSON 会空着或变慢。关掉；旧模型不认这个参数时由调用方去掉重试
+            return {"extra_body": {"enable_thinking": False}}
         out: dict[str, Any] = {}
         level = s.reasoning_level(role, node)
         if _openai_reasoning_model(self.model(role)) and level != "default":

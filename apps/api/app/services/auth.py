@@ -108,8 +108,8 @@ async def send_code(pool, redis, s: Settings, email: str, purpose: str, ip: str)
                           values ($1, $2, $3, now() + make_interval(mins => $4), $5)""",
                        email, purpose, _code_hash(email, purpose, code), CODE_TTL_MIN, ip)
     await mailer.send_code(s, email, code, purpose)
-    if s.email_provider != "smtp" and s.app_env != "prod":
-        out["dev_code"] = code  # 开发模式没有邮件服务：直接返回验证码，方便本地注册和自动测试
+    if s.email_provider != "smtp":
+        out["dev_code"] = code  # 没配 SMTP：把验证码返回给页面显示
     return out
 
 
